@@ -4,8 +4,8 @@ Dockerfile text eol=lf
 *.png binary
 *.ico binary
 *.exe binary
-# made from src/ by "npm run build"
-assets/js/*.js linguist-generated
-sw.js linguist-generated
-desktop/main.js linguist-generated
-docker/live.mjs linguist-generated
+# made from src/ by "npm run build", which writes them like this on every computer
+assets/js/*.js text eol=lf linguist-generated
+sw.js text eol=lf linguist-generated
+desktop/main.js text eol=lf linguist-generated
+docker/live.mjs text eol=lf linguist-generated
