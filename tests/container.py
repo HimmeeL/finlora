@@ -1,7 +1,7 @@
 """Finlora from outside, the way a browser meets it: the pages open, private files stay private, somebody signs up and saves
 something, and another open page hears of it over the live line. It writes test data: never point it at the real website.
 
-    python3 tests/container.py http://127.0.0.1:10000
+    python3 tests/container.py http://127.0.0.1:10000 [seconds a change may take until another page knows it: 3]
 
 .github/workflows/check.yml runs it after every push, against the container and an empty PostgreSQL.
 """
@@ -15,6 +15,7 @@ import urllib.parse
 SITE = urllib.parse.urlsplit(sys.argv[1])
 if SITE.hostname not in ("127.0.0.1", "localhost"):
     sys.exit("Only for a test server on this computer.")
+SOON = float(sys.argv[2]) if len(sys.argv) > 2 else 3
 bad = 0
 
 
@@ -116,7 +117,7 @@ while not heard.startswith(b"data:"):
         break
 took = time.time() - start
 after = me.open("/pages/dashboard.php")
-check(f"the open page hears of it (after {took:.2f} s, saving included)", heard == f"data: {seen(after.text).split('-')[1][:8]}\n".encode() and took < 3, heard)
+check(f"the open page hears of it (after {took:.2f} s, saving included)", heard == f"data: {seen(after.text).split('-')[1][:8]}\n".encode() and took < SOON, heard)
 check("the money is there", "250.000" in after.text and "Found on the street" in after.text)
 for mark, changed in ((seen(page.text), 1), (seen(after.text), 0)):
     answer = me.open("/changes.php", X_Finote_Seen=mark)

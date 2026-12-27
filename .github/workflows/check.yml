@@ -77,3 +77,17 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/auth/login.php)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/live)" = 404
           docker rm -f plain
+      - name: As small as Render's free plan, 512 MB and a tenth of a processor
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          docker run -d --name small --memory 512m --memory-swap 512m --cpus 0.1 $START finlora
+          until curl -sf -o /dev/null http://127.0.0.1:10000/health.php; do sleep 0.5; test $(($(date +%s) - start)) -lt 60; done
+          echo "ready after $(($(date +%s) - start)) s"
+          python3 tests/container.py http://127.0.0.1:10000 10 | grep -v '  ok .*: '
+          echo "the front page 80 times, for 8 people at once:"
+          seq 80 | xargs -P 8 -I{} curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://127.0.0.1:10000/ | sort -n | awk '{n[$1]++; s[n[200]] = $2} END {for (c in n) print n[c] " answers " c; print "half of them within " s[int(NR / 2)] " s, all within " s[NR] " s"}'
+          docker stats --no-stream --format '{{.MemUsage}} now' small
+          echo "at most $(($(docker exec small cat /sys/fs/cgroup/memory.peak) / 1048576)) MB"
+          docker inspect -f '{{.State.OOMKilled}} {{.State.Running}}' small | grep 'false true'
+          docker rm -f small

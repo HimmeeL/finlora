@@ -238,7 +238,8 @@ GitHub runs `.github/workflows/check.yml` on its own computers, free for a publi
 the made files belong to the TypeScript beside them. Then it builds the container, starts it with an empty PostgreSQL, and
 `tests/container.py` visits it like a browser: the pages open, private files stay private, somebody signs up, and what one page
 saves another open page hears at once. The live line is also killed, and Node taken away, to see that Finlora goes on without
-them. None of this knows the live website or its data. On a laptop the same script visits any test copy:
+them; and once it runs with no more than Render's free plan gives, 512 MB and a tenth of a processor (2026-12-28: ready after
+3 seconds, 58 MB at most). None of this knows the live website or its data. On a laptop the same script visits any test copy:
 `python tests/container.py http://127.0.0.1:<port>`.
 
 ## Password reset email (free, through Gmail)
