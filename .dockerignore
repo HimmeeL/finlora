@@ -12,6 +12,8 @@ storage/*
 !storage/.htaccess
 router.php
 src
+tests
+.github
 node_modules
 package.json
 package-lock.json

@@ -29,7 +29,7 @@ foreach ($aiRoutes as $re => [$file, $get]) {
         return true;
     }
 }
-$private = '#^/(app|config|database|desktop|mail|storage|docker|src|node_modules|router\.php|Dockerfile|.*\.(sql|md|log|ps1|cs|ini|json|lock|exe|sh|ya?ml|dist|m?ts|mjs)$)|/\.#i';
+$private = '#^/(app|config|database|desktop|mail|storage|docker|src|tests|node_modules|router\.php|Dockerfile|.*\.(sql|md|log|ps1|cs|ini|json|lock|exe|sh|ya?ml|dist|m?ts|mjs)$)|/\.#i';
 if (preg_match($private, $path) || str_contains($path, '..')) {
     http_response_code(404);
     header('Content-Type: text/plain');

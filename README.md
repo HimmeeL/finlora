@@ -90,7 +90,8 @@ script is made as small as it can be: together less than half of what they were,
 - **Once:** `npm install` (Node 22 or newer; it brings only the TypeScript compiler, esbuild and Node's types, nothing that
   reaches a visitor). Then `npm run build` after every change, or `npm run watch` while working.
 - **Commit the made files too.** The website and a copy on a laptop run from a plain checkout, without Node. Never edit them
-  by hand; each says on its first line where it comes from.
+  by hand; each says on its first line where it comes from. A push with files that don't belong together is reported (see
+  *Checked after every push*).
 - `src/page/lib/dom.ts` finds things on a page: `$('form')` is a form and `$$('.card input[name="id"]')` are input fields, as
   the selector says. `src/page/finlora.d.ts` holds what the scripts share: `window.Finote`, their own events, one entry.
 - **Why the pages stay PHP.** Measured on the running site, PHP adds 10 to 30 thousandths of a second to an answer; what people
@@ -230,6 +231,15 @@ about a minute; whoever visited before sees Finlora's own waiting screen, see *P
 month for all its services together, enough for Finlora and Finote as long as they may sleep. A Supabase free project pauses
 after a week without activity; open the Supabase dashboard to wake it. An admin can always make a one-time password reset link:
 `php -d extension=pdo_pgsql database/reset-link.php someone@email.com` (or their username).
+
+## Checked after every push
+
+GitHub runs `.github/workflows/check.yml` on its own computers, free for a public repository. It checks every type and that
+the made files belong to the TypeScript beside them. Then it builds the container, starts it with an empty PostgreSQL, and
+`tests/container.py` visits it like a browser: the pages open, private files stay private, somebody signs up, and what one page
+saves another open page hears at once. The live line is also killed, and Node taken away, to see that Finlora goes on without
+them. None of this knows the live website or its data. On a laptop the same script visits any test copy:
+`python tests/container.py http://127.0.0.1:<port>`.
 
 ## Password reset email (free, through Gmail)
 
@@ -423,6 +433,7 @@ Dockerfile, docker/       the Render container (Node in front of PHP 8.3 + Apach
 render.yaml               Render Blueprint
 firebase-link/            short link finlora-app.web.app (a Firebase Hosting redirect, not part of the app)
 mail/finlora-mailer.gs    Google Apps Script that sends the reset-code email (see "Password reset email")
+tests/container.py        visits a running container like a browser; .github/workflows/check.yml does it after every push
 router.php                rules for PHP's built-in server (keeps private folders private)
 desktop/                  the Windows app: installer, icons and build.ps1
 download.php              gives people the Windows app, and the app its updates

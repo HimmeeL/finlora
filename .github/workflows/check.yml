@@ -1,0 +1,79 @@
+# After every push, on GitHub's computers: the types are right, the made files belong to the TypeScript beside them, and
+# Finlora runs in its container with a real PostgreSQL. Nothing here reaches the live website or its data.
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund --no-package-lock
+      - run: npm run build
+      - name: The made files are the ones in the repository
+        run: git diff --stat --exit-code
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PGPASSWORD: only-for-this-test
+      START: >-
+        --network host -e PORT=10000 -e DB_DRIVER=pgsql -e SUPABASE_SSLMODE=disable
+        -e SUPABASE_DB_HOST=127.0.0.1 -e SUPABASE_DB_PORT=5432 -e SUPABASE_DB_NAME=postgres
+        -e SUPABASE_DB_USER=postgres -e SUPABASE_DB_PASSWORD=only-for-this-test
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: only-for-this-test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: An empty database, with the two roles that Supabase has
+        run: |
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon' -c 'CREATE ROLE authenticated'
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -f database/supabase.sql
+      - run: docker build -t finlora .
+      - run: docker run -d --name finlora $START finlora
+      - name: From outside, like a browser
+        run: python3 tests/container.py http://127.0.0.1:10000
+      - name: The live line falls over, and comes back by itself
+        run: |
+          sudo pkill -9 -f 'docker/live[.]mjs'
+          sleep 3
+          python3 tests/container.py http://127.0.0.1:10000 | tail -1 | grep 'all right'
+          pgrep -fa 'live[.](mjs|php)'
+          test "$(pgrep -fc 'app/live[.]php')" = 1
+      - name: It stops when it is told to
+        run: |
+          start=$(date +%s)
+          docker stop -t 30 finlora
+          took=$(($(date +%s) - start))
+          echo "stopped after $took s"
+          test $took -lt 15
+      - name: What it wrote meanwhile, without anything wrong in it
+        if: always()
+        run: |
+          docker logs finlora 2>&1 | grep -v '" 200 \|" 30[0-9] ' | tail -60
+          ! docker logs finlora 2>&1 | grep -iE 'PHP (warning|notice|deprecated|fatal|parse)|Finlora live: app/live.php ended|segmentation'
+      - name: Without Node it still works, only without the line
+        run: |
+          docker run -d --name plain $START finlora sh -c 'rm /usr/local/bin/node && exec finote-start'
+          for i in $(seq 30); do curl -sf http://127.0.0.1:10000/health.php && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/auth/login.php)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/live)" = 404
+          docker rm -f plain

@@ -25,6 +25,7 @@ PHP 8 tanpa framework, yang berjalan di browser dan di aplikasi Windows ditulis 
 6. Setiap rilis: naikkan `FINOTE_VERSION` dan `FINOTE_RELEASED` di `app/bootstrap.php`, tambah satu baris di
    tabel *Versions* di `README.md`, dan pastikan aplikasi HP dan Windows tetap sama dengan situs. Folder kerja, `git push`,
    dan pemeriksaan sesudahnya selalu di repo Finlora, bukan di repo Finote.
+7. Setelah push, lihat hasil pemeriksaan otomatis di GitHub (`.github/workflows/check.yml`). Kalau merah, perbaiki dulu.
 
 ## Kode
 
