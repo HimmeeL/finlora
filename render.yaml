@@ -1,0 +1,57 @@
+# Render Blueprint for Finlora: Render dashboard -> New -> Blueprint -> pick this repository -> Apply.
+#
+# Finlora uses the same database as Finote and takes its secrets from Finote's service in the same Render workspace
+# (fromService), so nobody has to copy them. Without such a service, replace each "fromService" by "sync: false":
+# Render then asks for the values. The two MAIL_ ones are for "Forgot password" emails (README: Password reset email),
+# the two GOOGLE_ ones turn on "Sign in with Google" (README: Sign in with Google); Finlora also runs without them.
+services:
+  - type: web
+    name: finlora
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /
+    envVars:
+      - key: DB_DRIVER
+        value: pgsql
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SUPABASE_DB_PORT
+        value: "5432"
+      - key: SUPABASE_DB_NAME
+        value: postgres
+      - key: SUPABASE_DB_HOST
+        fromService:
+          type: web
+          name: finote
+          envVarKey: SUPABASE_DB_HOST
+      - key: SUPABASE_DB_USER
+        fromService:
+          type: web
+          name: finote
+          envVarKey: SUPABASE_DB_USER
+      - key: SUPABASE_DB_PASSWORD
+        fromService:
+          type: web
+          name: finote
+          envVarKey: SUPABASE_DB_PASSWORD
+      - key: MAIL_SCRIPT_URL
+        fromService:
+          type: web
+          name: finote
+          envVarKey: MAIL_SCRIPT_URL
+      - key: MAIL_SCRIPT_SECRET
+        fromService:
+          type: web
+          name: finote
+          envVarKey: MAIL_SCRIPT_SECRET
+      - key: GOOGLE_CLIENT_ID
+        fromService:
+          type: web
+          name: finote
+          envVarKey: GOOGLE_CLIENT_ID
+      - key: GOOGLE_CLIENT_SECRET
+        fromService:
+          type: web
+          name: finote
+          envVarKey: GOOGLE_CLIENT_SECRET

@@ -1,0 +1,23 @@
+# Secrets and machine-specific settings
+config/local.php
+
+# Logs and runtime files
+storage/*
+!storage/.htaccess
+
+# What desktop/build.ps1 downloads and makes on the way (Finlora-Setup.exe itself is committed)
+desktop/build/
+
+# Who publishes in the Microsoft Store (desktop/store/identity.json has test values only)
+desktop/store/identity.local.json
+
+# The tools that make the scripts (npm install)
+node_modules/
+
+# Local tool folders
+.remember/
+.claude/
+
+# Firebase CLI cache and logs (firebase-link/)
+.firebase/
+firebase-debug.log

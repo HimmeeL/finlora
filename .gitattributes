@@ -1,0 +1,11 @@
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.png binary
+*.ico binary
+*.exe binary
+# made from src/ by "npm run build"
+assets/js/*.js linguist-generated
+sw.js linguist-generated
+desktop/main.js linguist-generated
+docker/live.mjs linguist-generated

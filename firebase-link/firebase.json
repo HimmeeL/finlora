@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "finlora-app",
+    "public": "public",
+    "ignore": ["firebase.json", "**/.*"],
+    "redirects": [
+      { "source": "/", "destination": "https://finlora.onrender.com/", "type": 302 },
+      { "source": "/:path*", "destination": "https://finlora.onrender.com/:path*", "type": 302 }
+    ]
+  }
+}

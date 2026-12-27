@@ -1,0 +1,25 @@
+/* Inside the window on the front page where Finlora uses itself (src/page/show.ts). Everything else there is the app's own look. */
+html, body { user-select: none; -webkit-user-select: none; }
+* { scrollbar-width: none !important; }
+::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
+*, ::before, ::after { caret-color: transparent !important; }
+.modal, .pick-veil, .topbar, .tabbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* small as it is, nobody would see it, and it is the costly part */
+.page-scroll { display: none; }
+
+/* Charts, here as drawings: they grow in when they come into sight */
+.show-chart { display: block; }
+.show-chart text { font-family: inherit; }
+.show-chart.is-waiting .data { opacity: 0; }
+.show-chart.is-growing .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: show-up .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+.show-chart--line.is-growing .data { animation: show-along 1.1s cubic-bezier(.4, 0, .2, 1) backwards; }
+.show-chart--doughnut.is-growing .data { transform-box: fill-box; transform-origin: 50% 50%; animation: show-round .9s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes show-up { from { transform: scaleY(0); } }
+@keyframes show-along { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+@keyframes show-round { from { opacity: 0; transform: rotate(-110deg) scale(.8); } }
+
+.hand { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.hand.is-there { opacity: 1; }
+.hand i { position: absolute; left: -1.75rem; top: -1.75rem; width: 3.5rem; height: 3.5rem; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(45, 140, 240, .1) 40%, rgba(45, 140, 240, .45) 62%, transparent 66%); }
+.hand svg { position: absolute; left: -4px; top: -2.5px; max-width: none; transform-origin: 4px 3px; filter: drop-shadow(0 3px 5px rgba(10, 30, 20, .35)); }
+.hand path { fill: #17211C; stroke: #fff; stroke-width: 2.4; stroke-linejoin: round; }
+.hand b { position: absolute; left: -1.1875rem; top: -1.1875rem; width: 2.375rem; height: 2.375rem; border-radius: 50%; background: rgba(23, 33, 28, .26); border: 2px solid rgba(255, 255, 255, .92); box-shadow: 0 .25rem .75rem rgba(10, 30, 20, .28); }

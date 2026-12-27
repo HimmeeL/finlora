@@ -1,0 +1,9 @@
+{
+  "name": "Finlora",
+  "productName": "Finlora",
+  "version": "2.0.0",
+  "description": "Finlora",
+  "author": "Finlora",
+  "main": "main.js",
+  "private": true
+}

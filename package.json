@@ -1,0 +1,17 @@
+{
+    "name": "finlora",
+    "version": "2.0.0",
+    "private": true,
+    "description": "Personal finance manager. The TypeScript half: what runs in the browser, in the Windows app and in the live line.",
+    "engines": { "node": ">=22" },
+    "scripts": {
+        "check": "tsc -p src/page && tsc -p src/sw && tsc -p src/desktop && tsc -p src/server",
+        "build": "npm run check && node src/build.mjs",
+        "watch": "node src/build.mjs --watch"
+    },
+    "devDependencies": {
+        "@types/node": "26.6.12",
+        "esbuild": "0.28.1",
+        "typescript": "5.9.3"
+    }
+}
