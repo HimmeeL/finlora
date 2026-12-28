@@ -8,12 +8,11 @@ Finlora adalah aplikasi pencatat keuangan pribadi, gratis dan terbuka untuk semu
 PHP 8 tanpa framework, yang berjalan di browser dan di aplikasi Windows ditulis dalam TypeScript, datanya di PostgreSQL
 (Supabase), online di Render. Susunan foldernya ada di `README.md`, bagian *Folder layout*.
 
-**Finote tetap hidup dan memakai database yang sama** (`README.md`, bagian *Finlora and Finote*):
+**Finote tetap hidup dan terpisah sepenuhnya** (`README.md`, bagian *Finlora and Finote*):
 
-- Repo, layanan Render, dan aplikasi Windows milik Finote tidak diubah dari sini.
-- Tabel hanya boleh ditambah, atau diberi kolom baru yang boleh kosong. Jangan mengganti nama, menghapus, atau mengubah
-  arti kolom yang sudah ada, karena Finote 1.11 masih membacanya.
-- Di dalam kode, nama lama sengaja tetap: cookie, simpanan browser, tabel, `FINOTE_*`, objek JavaScript `Finote`.
+- Repo, layanan Render, database, dan aplikasi Windows milik Finote tidak diubah dan tidak dibaca dari sini.
+- Finlora punya proyek Supabase dan akun-akunnya sendiri. Jangan pernah menyambungkannya ke database Finote.
+- Di dalam kode, nama lama sengaja tetap: cookie, simpanan browser, `FINOTE_*`, objek JavaScript `Finote`.
 
 ## Cara bekerja
 
@@ -71,6 +70,6 @@ PHP 8 tanpa framework, yang berjalan di browser dan di aplikasi Windows ditulis 
   `database/schema.sql` membuat database `finote` sendiri, jadi jangan diimpor ke database tes.
 - Coba di komputer dan HP (lebar 390 px), tema terang dan gelap, bahasa Inggris dan Indonesia.
 - `php -l` untuk setiap berkas PHP dan `npm run build` (tipe diperiksa ketat) harus bersih.
-- Perubahan pada tabel atau tanda perubahan diuji juga dengan Finote 1.11 di database uji yang sama.
+- Perubahan pada tabel harus aman untuk database yang sudah berisi: tabel baru, atau kolom baru yang boleh kosong.
 - Browser uji harus memakai folder profil yang sudah disiapkan. Profil kosong dihitung Windows sebagai salah
   kata sandi, dan sepuluh kali mengunci laptop selama 10 menit.

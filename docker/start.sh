@@ -7,6 +7,10 @@ PORT="${PORT:-10000}"
 INSIDE=8080
 [ "$PORT" = "$INSIDE" ] && INSIDE=8081
 
+# A new database gets its tables, or the log says what it still needs (database/first-start.php). Without root's
+# rights and without root's home, where PostgreSQL's library would look for a certificate and give up.
+env -u HOME setpriv --reuid=www-data --regid=www-data --clear-groups php /var/www/html/database/first-start.php &
+
 apache_on() {
     sed -i "s/^Listen .*/Listen $1/" /etc/apache2/ports.conf
     sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:$2>/" /etc/apache2/sites-available/000-default.conf

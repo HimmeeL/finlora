@@ -1254,15 +1254,12 @@ import { $, $$, target } from './lib/dom';
     tickInApp();
     OWN_WINDOW.addEventListener?.('change', tickInApp);
 
-    // The Dashboard's cards that stay until they are closed, one at a time: the app's new name, and on phones how to
-    // put it among the apps (not when the app is in use).
-    [['#new-name', 'finote-renamed'], ['#install-hint', 'finote-install']].some(([id, key]) => {
-        const card = $(id);
-        if (!card || kept(key) === 'no' || (id === '#install-hint' && asApp())) return false;
-        card.hidden = false;
-        $('[data-hint-close]', card)!.addEventListener('click', () => { keep(key, 'no'); card.remove(); });
-        return true;
-    });
+    // On phones the Dashboard says how to put Finlora among the apps, until that is closed (not when the app is in use).
+    const hint = $('#install-hint');
+    if (hint && !asApp() && kept('finote-install') !== 'no') {
+        hint.hidden = false;
+        $('[data-hint-close]', hint)!.addEventListener('click', () => { keep('finote-install', 'no'); hint.remove(); });
+    }
 
     // What an address opens: #add the form for a new transaction ("Add a transaction", held on the app's icon),
     // #entry-tx-12 the details of that entry (a click on it on the Dashboard), #budget-3 of that budget, #adjust-3 "Adjust balance" of that account.

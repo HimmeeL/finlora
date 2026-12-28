@@ -251,8 +251,8 @@ function mcp_accepted(): never
 
 function mcp_instructions(): string
 {
-    return 'Finlora is the user\'s own money notebook, in Indonesian rupiah (IDR). It is the new version of Finote and the same notebook: '
-        . 'when both are connected, record an entry in only one of them. Start with get_overview: it gives today\'s date '
+    return 'Finlora is the user\'s own money notebook, in Indonesian rupiah (IDR). '
+        . 'Start with get_overview: it gives today\'s date '
         . 'and the accounts and categories with their IDs, plus this month\'s totals, budgets, savings goals and debts. '
         . 'Amounts are whole rupiah, without decimals or separators (25rb = 25000, 1,5 juta = 1500000). An account with a '
         . '"currency" (such as USD, SGD or USDC) is different: amounts in it are in that currency, decimals allowed '

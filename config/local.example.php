@@ -2,14 +2,14 @@
 /**
  * Copy this file to config/local.php and fill it in (local.php stays on this laptop only).
  *
- * Supabase: open your project -> Connect -> "Session pooler" and copy host and user from there.
- * The password is the database password you chose when you created the project.
+ * Supabase: open your project -> Connect -> "Session pooler" and copy the host from there. User and password:
+ * run  php -d extension=pdo_pgsql database/first-start.php  and it says what the database has to be told.
  */
 return [
     'DB_DRIVER'            => 'pgsql',          // 'mysql' = Laragon on this laptop, 'pgsql' = Supabase
-    'SUPABASE_DB_HOST'     => '',               // e.g. aws-0-ap-southeast-1.pooler.supabase.com
-    'SUPABASE_DB_USER'     => '',               // e.g. postgres.abcdefghijklmnop
-    'SUPABASE_DB_PASSWORD' => '',
+    'DB_HOST'              => '',               // e.g. aws-0-ap-southeast-1.pooler.supabase.com
+    'DB_USER'              => '',               // e.g. finlora.abcdefghijklmnop
+    'DB_PASSWORD'          => '',               // any long random text
     'DB_PERSISTENT'        => '1',              // keep the Supabase connection open between pages (faster here)
     'APP_URL'              => '',               // after Render: https://your-app.onrender.com
     // Forgot-password email through Gmail (README: Password reset email)

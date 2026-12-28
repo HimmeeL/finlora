@@ -1,22 +1,16 @@
 -- =============================================================================
--- FINOTE - DATABASE SCHEMA FOR SUPABASE (PostgreSQL)
+-- FINLORA - THE TABLES FOR POSTGRESQL (Supabase)
 -- Same tables, columns and rules as schema.sql (MySQL). Money model: see schema.sql.
 --
--- Run it once: Supabase -> SQL Editor -> paste -> Run, or let
---   php database/migrate-to-supabase.php
--- create it for you. Re-running drops and recreates every Finlora table.
+-- database/first-start.php runs it once, in an empty database, as Finlora's own user. That user
+-- owns the tables, and nobody else may read or write them. Nothing here deletes anything: where
+-- the tables exist already, it stops at the first one.
 --
--- Row Level Security is ON with no policies: the public "anon" API key cannot read
--- or write anything. Only the Finlora PHP app, connecting as the database owner, can.
+-- Row Level Security is ON with no policies: with Supabase's public "anon" key nothing can be
+-- read or written. Only the server of Finlora can, connecting as the owner of the tables.
 -- =============================================================================
 
-DROP TABLE IF EXISTS form_keys, hyperliquid_links, foreign_amounts, account_currency, exchange_rates, ai_grants, usernames, google_accounts, reset_codes, remember_tokens, login_attempts, password_resets, debt_entries, debts, savings_entries,
-                     savings_goals, budgets, transactions, transfers, categories, accounts, users CASCADE;
-
--- Dates and times are Indonesian (WIB) for every connection.
-ALTER DATABASE postgres SET timezone TO 'Asia/Jakarta';
-
-CREATE OR REPLACE FUNCTION finote_touch() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
+CREATE FUNCTION finote_touch() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN NEW.updated_at := now(); RETURN NEW; END $$;
 
 CREATE TABLE users (
@@ -336,9 +330,10 @@ ALTER TABLE foreign_amounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE exchange_rates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE hyperliquid_links ENABLE ROW LEVEL SECURITY;
 ALTER TABLE form_keys ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
-REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;
--- Tables, sequences and functions created later stay closed to the public API as well.
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN   -- (only Supabase has the two)
+        REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+        REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;
+    END IF;
+END $$;

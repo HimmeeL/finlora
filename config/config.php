@@ -7,9 +7,9 @@
  * GitHub and the web server never serves it. Anything not set uses the Laragon default.
  *
  *   DB_DRIVER              mysql (Laragon on this laptop) | pgsql (Supabase)
- *   SUPABASE_DB_HOST       Supabase -> Connect -> Session pooler -> host
- *   SUPABASE_DB_USER       ... user (postgres.xxxxxxxx)
- *   SUPABASE_DB_PASSWORD   the database password you chose for the project
+ *   DB_HOST                Supabase -> Connect -> Session pooler -> host
+ *   DB_USER                finlora.xxxxxxxx: Finlora's own user, a dot, and the project's reference
+ *   DB_PASSWORD            made up by Render; database/first-start.php tells how the database gets to know it
  *   APP_URL                the public address, e.g. https://finlora.onrender.com
  *   TRUST_PROXY            1 behind Render's proxy (so HTTPS and visitor IPs are seen correctly)
  *   APP_DEBUG              1 shows the technical message on error pages
@@ -41,19 +41,19 @@ return [
         'charset' => 'utf8mb4',
     ],
 
-    // Supabase (PostgreSQL), "Session pooler" connection.
-    'supabase' => [
-        'host'    => $env('SUPABASE_DB_HOST'),
-        'port'    => (int) $env('SUPABASE_DB_PORT', '5432'),
-        'name'    => $env('SUPABASE_DB_NAME', 'postgres'),
-        'user'    => $env('SUPABASE_DB_USER'),
-        'pass'    => $env('SUPABASE_DB_PASSWORD'),
+    // Supabase (PostgreSQL), "Session pooler" connection: Finlora's own project, which no other app uses.
+    'postgres' => [
+        'host'    => $env('DB_HOST'),
+        'port'    => (int) $env('DB_PORT', '5432'),
+        'name'    => $env('DB_NAME', 'postgres'),
+        'user'    => $env('DB_USER'),
+        'pass'    => $env('DB_PASSWORD'),
         // verify-full: the connection is encrypted AND the server must prove it is Supabase, using
         // the certificate authority in config/supabase-ca.crt. Without that check, someone on the
         // same Wi-Fi could pose as the database and catch its password. Emergency switch if Supabase
-        // ever changes its certificates: set SUPABASE_SSLMODE=require (Render -> Environment).
-        'sslmode' => $env('SUPABASE_SSLMODE', is_file(__DIR__ . '/supabase-ca.crt') ? 'verify-full' : 'require'),
-        'sslrootcert' => $env('SUPABASE_SSLROOTCERT', __DIR__ . '/supabase-ca.crt'),
+        // ever changes its certificates: set DB_SSLMODE=require (Render -> Environment).
+        'sslmode' => $env('DB_SSLMODE', is_file(__DIR__ . '/supabase-ca.crt') ? 'verify-full' : 'require'),
+        'sslrootcert' => $env('DB_SSLROOTCERT', __DIR__ . '/supabase-ca.crt'),
         // 1 = keep the connection open between pages (only for the single local server on this laptop)
         'persistent' => $env('DB_PERSISTENT', '0') === '1',
     ],
@@ -87,10 +87,9 @@ return [
     ],
 
     // The owner's Hyperliquid balance (app/hyperliquid.php): read-only, and only for the Finlora account
-    // with this id. 30 is the owner's account in the shared database; in any other database nobody has
-    // it. HYPERLIQUID_OWNER_ID=0 switches it off. HYPERLIQUID_TEST_SERVER: Finlora's test suite only.
+    // with this id. Without HYPERLIQUID_OWNER_ID nobody has it. HYPERLIQUID_TEST_SERVER: Finlora's test suite only.
     'hyperliquid' => [
-        'owner_id'    => (int) $env('HYPERLIQUID_OWNER_ID', $env('DB_DRIVER', 'mysql') === 'pgsql' ? '30' : '0'),
+        'owner_id'    => (int) $env('HYPERLIQUID_OWNER_ID', '0'),
         'test_server' => $env('HYPERLIQUID_TEST_SERVER'),
     ],
 

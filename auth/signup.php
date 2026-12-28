@@ -49,7 +49,7 @@ if (is_post()) {
     if (!$errors) {
         try {
             $uid = db_transaction(function () use ($name, $username, $email, $password) {
-                $id = insert_id('INSERT INTO users (fullname, email, password) VALUES (?, ?, ?)', [$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+                $id = insert_id('INSERT INTO users (fullname, email, password) VALUES (?, ?, ?)', [$name, $email, password_keep($password)]);
                 username_save($id, $username);
                 seed_user_defaults($id);
                 return $id;

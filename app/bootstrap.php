@@ -16,11 +16,8 @@ const FINOTE_VERSION = '2.0.0';
 const FINOTE_RELEASED = '2026-12-28';
 // The short address people type on their phone (firebase-link/: it only sends them on to the website).
 const FINOTE_LINK = 'finlora-app.web.app';
-// Finlora grew out of Finote, which stays online as it is and uses the same database: one account, the same notes in
-// both (README, "Finlora and Finote"; that is also why the code still has the old name in many places). Accounts from
-// before this day are told once, on the Dashboard; '' ends that.
-const EARLIER_APP = 'Finote';
-const FINLORA_SINCE = '2026-12-28';
+// (Finlora grew out of Finote, a website of its own with its own accounts: that is why the code still has the old name
+// in many places. README, "Finlora and Finote".)
 
 $GLOBALS['__finote_config'] = require FINOTE_ROOT . '/config/config.php';
 
@@ -206,7 +203,7 @@ function db(): PDO
     if ($pdo instanceof PDO) {
         return $pdo;
     }
-    $c = db_driver() === 'pgsql' ? config('supabase') : config('db');
+    $c = db_driver() === 'pgsql' ? config('postgres') : config('db');
     $opts = [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -230,8 +227,8 @@ function db(): PDO
             }
             // One round trip per query (no separate prepare step): matters when the database is far away.
             $noPrepare = defined('Pdo\Pgsql::ATTR_DISABLE_PREPARES') ? constant('Pdo\Pgsql::ATTR_DISABLE_PREPARES') : constant('PDO::PGSQL_ATTR_DISABLE_PREPARES');
-            // The free database lets in 15 connections, for Finlora and Finote together. A page needs one for some
-            // hundredths of a second, so when every place is taken one is free again in a moment.
+            // The free database lets in 15 connections. A page needs one for some hundredths of a second, so when
+            // every place is taken one is free again in a moment.
             for ($try = 1; $pdo === null; $try++) {
                 try {
                     $pdo = new PDO($dsn, $c['user'], $c['pass'], $opts + [$noPrepare => true]);
@@ -761,6 +758,16 @@ function clear_old(): void
 // ---------------------------------------------------------------------------
 // Auth
 // ---------------------------------------------------------------------------
+// Passwords are kept as Argon2id (19 MB, two rounds: what OWASP asks at least, and what a small server can do at once).
+const PASSWORD_COST = ['memory_cost' => 19456, 'time_cost' => 2, 'threads' => 1];
+// Compared where there is no such user, so that the answer takes as long as for a wrong password.
+const PASSWORD_OF_NOBODY = '$argon2id$v=19$m=19456,t=2,p=1$VHEya3hpei85WDRDVFdmbg$/eL0Z0nwAcV5gUc5Eb/F14mwlpBLbQHyTqQ/r+n7CnE';
+
+function password_keep(string $password): string
+{
+    return password_hash($password, PASSWORD_ARGON2ID, PASSWORD_COST);
+}
+
 const SESSION_IDLE = 7200;   // a session ends after 2 hours without activity
 const SESSION_MAX  = 43200;  // and 12 hours after it began, whatever happens
                              // (with "Remember me" a new one then starts by itself, see below)
@@ -774,7 +781,7 @@ const REMEMBER_DAYS = 400;   // "Remember me" lasts until Sign out: use moves it
  */
 function session_fingerprint(int $userId, string $passwordHash): string
 {
-    $c = (array) config(db_driver() === 'pgsql' ? 'supabase' : 'db', []);
+    $c = (array) config(db_driver() === 'pgsql' ? 'postgres' : 'db', []);
     return hash('sha256', implode('|', [db_driver(), $c['host'] ?? '', $c['port'] ?? '', $c['name'] ?? '',
         $c['user'] ?? '', $userId, $passwordHash]));
 }

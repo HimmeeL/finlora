@@ -46,7 +46,7 @@ db_transaction(function () {
     q('DELETE FROM users WHERE email = ?', [DEMO_EMAIL]);
     q('INSERT INTO users (fullname, email, password, created_at) VALUES (?, ?, ?, ?)',
         [DEMO_EMAIL === 'demo@finote.test' ? 'Demo Student' : 'Test ' . explode('@', DEMO_EMAIL)[0], DEMO_EMAIL,
-         password_hash(DEMO_PASSWORD, PASSWORD_DEFAULT), date('Y-m-d H:i:s', strtotime('-7 months'))]);
+         password_keep(DEMO_PASSWORD), date('Y-m-d H:i:s', strtotime('-7 months'))]);
     $uid = (int) db()->lastInsertId();
 
     username_save($uid, DEMO_USERNAME);

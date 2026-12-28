@@ -26,7 +26,7 @@ if ($reset && is_post()) {
             if ($claim->rowCount() !== 1) {
                 return false;
             }
-            q('UPDATE users SET password = ? WHERE id = ?', [password_hash($pw, PASSWORD_DEFAULT), $reset['user_id']]);
+            q('UPDATE users SET password = ? WHERE id = ?', [password_keep($pw), $reset['user_id']]);
             return true;
         });
         if ($done) {

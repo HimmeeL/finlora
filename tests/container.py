@@ -82,7 +82,7 @@ front = guest.open("/")
 for path in sorted({p.lstrip("/") for p in re.findall(r'(?:src|href)="([^"]*assets/(?:js|css)/[^"]+)"', front.text)}) + ["sw.js", "manifest.webmanifest"]:
     answer = guest.open("/" + path.replace("&amp;", "&"))
     check(f"a file of the front page: {path.split('?')[0]}", answer.status == 200 and len(answer.text) > 200, answer.status)
-for path in ("/app/bootstrap.php", "/app/live.php", "/config/config.php", "/config/supabase-ca.crt", "/database/supabase.sql", "/docker/live.mjs",
+for path in ("/app/bootstrap.php", "/app/live.php", "/config/config.php", "/config/supabase-ca.crt", "/database/supabase.sql", "/database/first-start.php", "/docker/live.mjs",
              "/docker/start.sh", "/desktop/Finlora-Setup.exe", "/desktop/latest.json", "/storage/", "/.htaccess", "/.git/config", "/Dockerfile", "/render.yaml",
              "/README.md", "/src/server/live.mts", "/tests/container.py", "/server-status"):
     status = guest.open(path).status
@@ -123,6 +123,16 @@ for mark, changed in ((seen(page.text), 1), (seen(after.text), 0)):
     answer = me.open("/changes.php", X_Finote_Seen=mark)
     check(f"asked instead of told, the answer is the same: changed {changed}", json.loads(answer.text) == {"finote": 1, "changed": changed}, answer.text)
 check("somebody else doesn't get in", guest.open("/pages/dashboard.php").status == 302)
+
+# ---- The same person on another device: a wrong password first, then the right one ----
+phone = Visitor()
+for password, right in (("not the password", False), ("only for this test", True)):
+    form = hidden(phone.open("/auth/login.php").text, 'name="password"')
+    login = re.search(r'name="(email|login|username)"', phone.open("/auth/login.php").text)[1]
+    answer = phone.open("/auth/login.php", form={**form, login: name, "password": password})
+    got_in = phone.open("/pages/dashboard.php").status == 200
+    check("signs in elsewhere" if right else "a wrong password doesn't get in", got_in == right, (answer.status, got_in))
+check("and finds the same notes there", "Found on the street" in phone.open("/pages/dashboard.php").text)
 
 print("all right" if not bad else f"{bad} wrong")
 sys.exit(bool(bad))

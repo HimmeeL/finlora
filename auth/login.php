@@ -33,11 +33,11 @@ if (is_post()) {
         // Same work whether or not the account exists (or has a password: accounts made with Google
         // may not), so timing doesn't reveal accounts.
         $real = $user && has_password((string) $user['password']);
-        $ok = password_verify($password, $real ? (string) $user['password'] : '$2y$10$usesomesillystringforsaltOh7l7bW1vRgAhT0cVnXVYwB8DpxhkAm') && $real;
+        $ok = password_verify($password, $real ? (string) $user['password'] : PASSWORD_OF_NOBODY) && $real;
         if ($ok) {
             q('DELETE FROM login_attempts WHERE email = ?', [$login]);
-            if (password_needs_rehash($user['password'], PASSWORD_DEFAULT)) {
-                q('UPDATE users SET password = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $user['id']]);
+            if (password_needs_rehash($user['password'], PASSWORD_ARGON2ID, PASSWORD_COST)) {
+                q('UPDATE users SET password = ? WHERE id = ?', [password_keep($password), $user['id']]);
             }
             login_user($user, $remember);   // Remember me: signed in on this device until Sign out
             flash('success', t('Welcome back, {name}.', ['name' => explode(' ', $user['fullname'])[0]]));

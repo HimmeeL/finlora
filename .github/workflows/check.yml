@@ -30,10 +30,8 @@ jobs:
     env:
       PGPASSWORD: only-for-this-test
       START: >-
-        --network host -e PORT=10000 -e DB_DRIVER=pgsql
-        -v /tmp/tls:/tls:ro -e SUPABASE_SSLROOTCERT=/tls/ca.crt
-        -e SUPABASE_DB_HOST=localhost -e SUPABASE_DB_PORT=5432 -e SUPABASE_DB_NAME=postgres
-        -e SUPABASE_DB_USER=postgres -e SUPABASE_DB_PASSWORD=only-for-this-test
+        --network host -e PORT=10000 -e DB_DRIVER=pgsql -v /tmp/tls:/tls:ro -e DB_SSLROOTCERT=/tls/ca.crt
+        -e DB_HOST=localhost -e DB_USER=finlora -e DB_PASSWORD=another-one-for-this-test
     steps:
       - uses: actions/checkout@v5
       - name: An empty database, asked over an encrypted line with a checked certificate and with the two roles, like Supabase
@@ -48,9 +46,18 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           for i in $(seq 60); do psql -h 127.0.0.1 -U postgres -qc 'SELECT 1' >/dev/null 2>&1 && break; sleep 0.5; done
           psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon' -c 'CREATE ROLE authenticated'
-          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -f database/supabase.sql
       - run: docker build -t finlora .
-      - run: docker run -d --name finlora $START finlora
+      - name: A new database, the way it goes on Render (the log says what it has to be told, and the tables come by themselves)
+        run: |
+          docker run -d --name finlora $START finlora
+          for i in $(seq 40); do docker logs finlora 2>&1 | grep '^CREATE ROLE' >/tmp/line && break; sleep 0.5; done
+          ! grep -q another-one /tmp/line   # the password itself is not in it
+          sed 's/.*PASSWORD/... PASSWORD/' /tmp/line | cut -c1-60
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f /tmp/line
+          for i in $(seq 80); do docker logs finlora 2>&1 | grep 'its tables are ready' && break; sleep 0.5; done
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -Atc "SELECT count(*), count(*) FILTER (WHERE pg_get_userbyid(relowner) = 'finlora'),
+            count(*) FILTER (WHERE relrowsecurity), count(*) FILTER (WHERE has_table_privilege('anon', oid, 'SELECT,INSERT,UPDATE,DELETE'))
+            FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace" | tee /tmp/tables | grep '^22|22|22|0$'
       - name: From outside, like a browser
         run: python3 tests/container.py http://127.0.0.1:10000
       - name: The live line falls over, and comes back by itself

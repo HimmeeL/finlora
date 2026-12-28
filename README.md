@@ -8,7 +8,8 @@ money calculation · PostgreSQL on Supabase (or MySQL 8 on Laragon).
 Finlora is the new version of **[Finote](https://github.com/HimmeeL/finote)**, the final project for *Penerapan Kecerdasan
 Buatan* (Applied AI), Universitas Internasional Batam, odd semester 2026/2027, by the group **Huawei**; its first version was
 made by a student team in semester 3. Finote stays as it was handed in, with its plan and its tests, in that repository.
-What is new comes to Finlora (see [Finlora and Finote](#finlora-and-finote)). The rules for the AI are in `CLAUDE.md`.
+What is new comes to Finlora, which has its own data (see [Finlora and Finote](#finlora-and-finote)). The rules for the AI are in
+`CLAUDE.md`.
 
 Finlora tracks where your money lives (accounts), what comes in and goes out (transactions and
 transfers), what you plan to spend (monthly budgets), what you put aside (savings goals) and who
@@ -16,24 +17,16 @@ owes whom (debts and receivables).
 
 ## Finlora and Finote
 
-Two websites with the same accounts and the same data: both use one database at Supabase. Whoever has a Finote account signs
-in to Finlora with it, and what is saved in one is in the other at once. Each has its own address, its own repository, its own
-service at Render and its own Windows app, so a change here never reaches Finote.
+Finlora grew out of Finote, and since then the two have nothing in common any more: each has its own address, its own
+repository, its own service at Render, its own Windows app, and **its own database with its own accounts**. Whoever has a Finote
+account signs up for Finlora anew, and what is saved in one never appears in the other.
 
-**What that means for changes here:**
+Only two things are still used by both: the sign-in client at Google (its screen says Finote) and the Google script that
+sends the reset codes. Neither knows anything about accounts or notes.
 
-- A table may only change in a way Finote 1.11 can live with: new tables, or new columns that may stay empty. Never rename or
-  delete a column, and never give an old one a new meaning.
-- Money is worked out in the same way in both (`app/finance.php`). A correction of a calculation belongs in both.
-- What is counted in the database is counted for both together: wrong passwords, reset codes, downloads of the Windows app.
-- Accounts from before `FINLORA_SINCE` (`app/bootstrap.php`) are told once, on the Dashboard; an empty `EARLIER_APP` ends that.
-
-**The old name stays inside the code.** Changing it would only make the two harder to compare:
-
-- cookies and what browsers keep: `finote_session`, `finote_remember`, `finote_lang`, `finote_menu`, the `finote-*` keys in
-  localStorage, the `finote-notes` database;
-- the schema `finote`, the constants and environment variables `FINOTE_*`;
-- the object `Finote` in the scripts, the headers `X-Finote-*`, the `FinoteApp/` a Windows program says it is.
+**The old name stays inside the code**, where only programmers see it: the cookies `finote_*`, the `finote-*` keys and the
+`finote-notes` database in the browser, the constants and environment variables `FINOTE_*`, the object `Finote` in the scripts,
+the headers `X-Finote-*`, and the `FinoteApp/` a Windows program says it is. Renaming them would only sign everybody out.
 
 ## Design: "Aurora" (2026-11 redesign)
 
@@ -187,8 +180,7 @@ the existing tables are unchanged, and rupiah accounts have no row in the new on
 ## Hyperliquid balance (one account, read-only)
 
 *Settings -> Hyperliquid* exists for **one** Finlora account only: the user id in
-`HYPERLIQUID_OWNER_ID` (default: the owner's account in the shared database, nobody in any other
-database, `0` switches it off). For everybody else there is no tab and no button, and a request made by
+`HYPERLIQUID_OWNER_ID` (Render -> Environment; without it nobody has it). For everybody else there is no tab and no button, and a request made by
 hand does nothing: every function in `app/hyperliquid.php` asks `hyperliquid_allowed()` first.
 
 - It takes the wallet's **public address** and the Finlora password (or a fresh Google check). Finlora
@@ -205,22 +197,22 @@ hand does nothing: every function in `app/hyperliquid.php` asks `hyperliquid_all
 ## Online: Render + Supabase
 
 The public site runs on **Render** (free web service, Docker, region Singapore) and keeps its data in
-**Supabase** (PostgreSQL, region Singapore). Nothing secret is in this repository: the database
-password is set in Render's dashboard and, on a laptop, in `config/local.php` (git-ignored).
+**Supabase** (PostgreSQL, region Singapore), in a project of its own. Nothing secret is in this repository.
 
-1. **Supabase** → New project (region *Southeast Asia (Singapore)*). Project → *Connect* → *Session
-   pooler* gives the host and user.
-2. **Create the tables and copy existing data** from a Laragon MySQL database:
-   `php -d extension=pdo_pgsql database/migrate-to-supabase.php [--exclude=email1,email2]`
-   (needs the Supabase values in `config/local.php`; copy `config/local.example.php`). For an empty
-   database, paste `database/supabase.sql` into Supabase's SQL editor instead.
-3. **Render** → New → *Blueprint* → this repository. Render reads `render.yaml`: the database, Google and email values are
-   taken from Finote's service in the same workspace (`fromService`), so no secret has to be copied. In another workspace
-   replace those by `sync: false`, and Render asks for them. Every push to `main` redeploys.
+1. **Supabase** → New project (region *Southeast Asia (Singapore)*). *Connect* → *Session pooler* shows the host and the
+   project's reference.
+2. **Render** → New → *Blueprint* → this repository, and type in what it asks for: `DB_HOST` is that host, `DB_USER` is
+   `finlora.` followed by the reference. The Google and email values are taken from the service `finote` in the same workspace
+   (`fromService`); in another workspace replace those by `sync: false`, and Render asks for them as well.
+3. **The password** is made up by Render, and nobody has to see or copy it. The first start writes one line `CREATE ROLE finlora …`
+   to the log (Render → *Logs*): run it in Supabase's *SQL Editor*. It holds only what a database keeps to check a password. Half a
+   minute later Finlora is in and makes its tables (`database/first-start.php`, `database/supabase.sql`).
+
+The user `finlora` owns those tables and has no other rights; Supabase's public API can't reach them. A new version comes with
+*Manual Deploy* → *Deploy latest commit*, or by itself after every push to `main` once Render's GitHub app may see the repository.
 
 In the container Apache with PHP makes the pages, and a small Node program stands in front of it for the live line
-(`docker/start.sh`). At most 8 pages are made at the same time, so that Finlora and Finote together don't use up the 15
-connections of the free database.
+(`docker/start.sh`). At most 8 pages are made at the same time; the free database lets in 15 connections.
 
 Short link: **https://finlora-app.web.app** (Firebase Hosting) only redirects to the Render address, keeping the path. Its
 settings are in `firebase-link/`; after changing them, run `npx firebase-tools deploy --only hosting:finlora-app` in that
@@ -228,7 +220,7 @@ folder. (`finlora.web.app` belongs to somebody else's project, so it cannot be u
 
 Notes: Render's free service sleeps after 15 minutes without visitors (the first visit then takes
 about a minute; whoever visited before sees Finlora's own waiting screen, see *Phone app*). A free workspace has 750 hours a
-month for all its services together, enough for Finlora and Finote as long as they may sleep. A Supabase free project pauses
+month for all its services together (Finote's too), enough as long as they may sleep. A Supabase free project pauses
 after a week without activity; open the Supabase dashboard to wake it. An admin can always make a one-time password reset link:
 `php -d extension=pdo_pgsql database/reset-link.php someone@email.com` (or their username).
 
@@ -327,8 +319,7 @@ website's database (`DB_DRIVER=pgsql`): Claude can't reach a laptop, and the dat
 - **Connect Claude** (web, desktop, phone): *Settings -> Connectors -> Add custom connector*, name
   Finlora, address `https://finlora.onrender.com/mcp`, then *Connect*: Finlora's "Allow access"
   page opens; sign in and press *Allow*. **Claude Code**:
-  `claude mcp add --transport http finlora https://finlora.onrender.com/mcp`, then `/mcp`. (Whoever has connected Finote
-  already: one of the two is enough, they write into the same notebook.)
+  `claude mcp add --transport http finlora https://finlora.onrender.com/mcp`, then `/mcp`.
 - **Tools**: `get_overview` (today's date, accounts with balances, categories with IDs, the month's
   totals, budgets, goals, debts), `list_transactions`, `add_transactions` (1 to 100 entries, all or
   none), `update_transaction`, `delete_transaction`. They save through the same
@@ -429,7 +420,7 @@ assets/js/, sw.js         made from src/ (npm run build), as are docker/live.mjs
 manifest*.webmanifest     Finlora as an app on a phone (English, Indonesian); pictures in assets/images/app/
 config/config.php         settings (from environment variables or config/local.php)
 database/supabase.sql     PostgreSQL schema (Supabase)       database/schema.sql  MySQL schema
-database/*.php            data migration, demo data, admin password-reset link
+database/*.php            first start of a new database, demo data, admin password-reset link
 Dockerfile, docker/       the Render container (Node in front of PHP 8.3 + Apache)
 render.yaml               Render Blueprint
 firebase-link/            short link finlora-app.web.app (a Firebase Hosting redirect, not part of the app)
@@ -487,7 +478,7 @@ Hardening added after the December 2026 security review:
 - **Database connection** uses `sslmode=verify-full` with Supabase's root certificate
   (`config/supabase-ca.crt`, valid until 2031): the server must prove it is Supabase before the
   password is sent. If Supabase ever changes certificates and the site shows "database unavailable",
-  set `SUPABASE_SSLMODE=require` in Render → Environment (still encrypted, just not checked).
+  set `DB_SSLMODE=require` in Render → Environment (still encrypted, just not checked).
 - **Every UPDATE/DELETE also names the owner** (`AND user_id = ?`), even after the ownership check,
   and ids from the request go through `input_id()` (whole numbers up to 2147483647, else 0).
 - **Reset links work once**, even if the form is sent several times at the same moment: the link
@@ -534,7 +525,7 @@ After something is saved, changed or deleted, the page is not loaded again: `src
 same page once more and changes only what is different in it. How far it is scrolled, what is typed and a dialog that is
 open stay as they are. Pages and handlers are written as always; whatever a page shows is followed.
 
-- **From elsewhere, at once.** What is saved on another device, in another tab, by an AI app or in Finote appears by itself,
+- **From elsewhere, at once.** What is saved on another device, in another tab or by an AI app appears by itself,
   as a rule within half a second. An open page keeps a line to the server (`GET /live`, server-sent events), and
   `src/server/live.mts` tells it when the account's mark has changed. The marks are one row per account in `form_keys`, and
   `app/live.php` looks at them twice a second, with one question for everybody who waits. Over the line go eight digits of
@@ -631,7 +622,7 @@ in `app/bootstrap.php`.
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
-| 2.0.0   | 28 Dec 2026 | **Finlora**: the new version of Finote, a website of its own with the same accounts and notes (see *Finlora and Finote*), a new name and a new logo. What is saved somewhere else now appears within half a second instead of up to five seconds. The scripts are written in TypeScript and are less than half as large. The landing page is new: the app itself at work in a window, and a coin that goes down the page with you. New next to the privacy policy: the terms of use. The Windows app stands beside Finote's |
+| 2.0.0   | 28 Dec 2026 | **Finlora**: the new version of Finote, a website of its own with its own accounts (see *Finlora and Finote*), a new name and a new logo. What is saved somewhere else now appears within half a second instead of up to five seconds. The scripts are written in TypeScript and are less than half as large. The landing page is new: the app itself at work in a window, and a coin that goes down the page with you. New next to the privacy policy: the terms of use. The Windows app stands beside Finote's |
 | *Finote* | | *Up to here Finlora and Finote are the same program* |
 | 1.11.0  | 26 Dec 2026 | Whoever signs in with Google no longer needs the Finote password to clear the data, delete the account or choose a new password: a check with Google is enough. Finote's own lists and calendar instead of the browser's, with icons, groups and a search; on a phone they come up from the bottom edge. Press a budget and its details open: what is left, six months against the limit and what the money went to, with *Edit* and *Remove* below. The command for Claude Code has its own *Copy* button |
 | 1.10.1  | 25 Dec 2026 | The sign-in and sign-up pages say what people agree to; signing in fits the shortest phones without scrolling, and signing up scrolls less; English says good evening; the Windows app can also be packaged for the Microsoft Store (see *Microsoft Store*) |

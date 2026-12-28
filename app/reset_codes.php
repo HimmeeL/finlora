@@ -2,7 +2,7 @@
 /**
  * "Forgot password" by email: a 6-digit code.
  *
- * - Stored only as a password_hash (bcrypt): a copy of the table doesn't give the codes away.
+ * - Stored only as a hash (Argon2id): a copy of the table doesn't give the codes away.
  * - Works for RESET_CODE_MINUTES and once. A new code ends the older ones.
  * - At most RESET_CODE_TRIES guesses per code. A guess is counted before the code is checked,
  *   so guesses sent at the same moment can't get past the limit.
@@ -37,7 +37,7 @@ function reset_code_issue(int $userId): ?array
     $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     q('UPDATE reset_codes SET expires_at = ? WHERE user_id = ? AND used_at IS NULL AND expires_at > ?', [now_dt(), $userId, now_dt()]);
     $id = insert_id('INSERT INTO reset_codes (user_id, code_hash, expires_at, created_at) VALUES (?, ?, ?, ?)',
-        [$userId, password_hash($code, PASSWORD_DEFAULT), date('Y-m-d H:i:s', $now + RESET_CODE_MINUTES * 60), now_dt()]);
+        [$userId, password_keep($code), date('Y-m-d H:i:s', $now + RESET_CODE_MINUTES * 60), now_dt()]);
     q('DELETE FROM reset_codes WHERE created_at < ?', [date('Y-m-d H:i:s', $now - 2 * 86400)]);   // tidy up
     return [$id, $code];
 }
@@ -63,7 +63,7 @@ function reset_code_use(int $userId, string $code, string $newPassword): bool
         if ($claim->rowCount() !== 1) {
             return false;
         }
-        q('UPDATE users SET password = ? WHERE id = ?', [password_hash($newPassword, PASSWORD_DEFAULT), $userId]);
+        q('UPDATE users SET password = ? WHERE id = ?', [password_keep($newPassword), $userId]);
         q('UPDATE reset_codes SET expires_at = ? WHERE user_id = ? AND used_at IS NULL', [$now, $userId]);   // any other code ends too
         return true;
     });
@@ -77,6 +77,6 @@ function reset_code_use(int $userId, string $code, string $newPassword): bool
 /** Same work as checking a real code (an email without an account or code takes as long). */
 function reset_code_dummy(): bool
 {
-    password_verify('000000', '$2y$10$usesomesillystringforsaltOh7l7bW1vRgAhT0cVnXVYwB8DpxhkAm');
+    password_verify('000000', PASSWORD_OF_NOBODY);
     return false;
 }

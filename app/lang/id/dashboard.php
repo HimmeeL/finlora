@@ -1,8 +1,6 @@
 <?php
 /** Indonesian: the dashboard (pages/dashboard.php). */
 return [
-    'Welcome to Finlora' => 'Selamat datang di Finlora',
-    'This is the new {old}. Your account, your notes and your password are the same, and what you save here is in {old} too.' => 'Ini {old} versi baru. Akun, catatan, dan kata sandimu sama, dan yang kamu simpan di sini juga ada di {old}.',
     '{greeting}, {name}. Here is your money today.' => '{greeting}, {name}. Ini kondisi uangmu hari ini.',
     "Let's set up your first account" => 'Yuk, siapkan akun pertamamu',
     'Add the bank, e-wallet or cash you use with its current balance. Everything else builds on that.' => 'Tambahkan bank, dompet digital, atau uang tunai yang kamu pakai beserta saldonya saat ini. Semua fitur lain dibangun dari situ.',

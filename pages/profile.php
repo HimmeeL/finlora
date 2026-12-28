@@ -61,7 +61,7 @@ if (is_post()) {
         } elseif ($new !== ($_POST['confirm_password'] ?? '')) {
             flash('error', t('The two new passwords don\'t match.'));
         } else {
-            q('UPDATE users SET password = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $uid]);
+            q('UPDATE users SET password = ? WHERE id = ?', [password_keep($new), $uid]);
             refresh_session_auth($uid); // this device stays signed in, every other one is signed out
             flash('success', t($hasPw ? 'Password changed. Other devices were signed out.' : 'Password set. You can now also sign in with your email and password.'));
         }

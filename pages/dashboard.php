@@ -69,14 +69,6 @@ $_SESSION['shown_balance'] = [$uid => round($nw['money'])];
 page_start(t('Dashboard'), 'dashboard', ['subtitle' => t('{greeting}, {name}. Here is your money today.', ['greeting' => greeting(), 'name' => $firstName])]);
 ?>
 
-<?php if (EARLIER_APP !== '' && $user['created_at'] < FINLORA_SINCE): /* app.ts shows it until it is closed */ ?>
-    <div class="card card--warm hint-card" id="new-name" hidden>
-        <img src="<?= asset('images/app/finlora-192.png') ?>" width="44" height="44" alt="">
-        <div><strong><?= te('Welcome to Finlora') ?></strong><span><?= te('This is the new {old}. Your account, your notes and your password are the same, and what you save here is in {old} too.', ['old' => EARLIER_APP]) ?></span></div>
-        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-hint-close aria-label="<?= te('Close') ?>"><?= icon('x') ?></button>
-    </div>
-<?php endif; ?>
-
 <?php if (!$accounts): ?>
     <div class="card card--warm">
         <?= empty_state('wallet', t('Let\'s set up your first account'), t('Add the bank, e-wallet or cash you use with its current balance. Everything else builds on that.'),

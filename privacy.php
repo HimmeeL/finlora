@@ -18,8 +18,6 @@ auth_start(t('Privacy policy'), ['wide' => true]);
             <p>Finlora adalah aplikasi keuangan pribadi yang dibuat sebagai proyek mahasiswa. Halaman ini menjelaskan apa saja
                 yang disimpan Finlora tentang kamu dan alasannya. Finlora tidak menjual datamu, tidak menampilkan iklan, dan
                 tidak memakai pelacakan atau analitik.</p>
-            <p>Finlora adalah versi baru dari Finote, dan akun keduanya sama: dengan akun yang sama, catatanmu terlihat di
-                Finlora dan di Finote.</p>
 
             <h2>Yang disimpan Finlora</h2>
             <ul>
@@ -74,7 +72,7 @@ auth_start(t('Privacy policy'), ['wide' => true]);
                 <li>Hubungkan atau putuskan Google di <em>Pengaturan → Keamanan</em>. Kamu juga bisa menghapus Finlora
                     dari daftar koneksi pihak ketiga di Akun Google-mu.</li>
                 <li><strong>Hapus akun Finlora</strong> di <em>Pengaturan → Keamanan</em> langsung menghapus akunmu
-                    beserta semua isinya, juga di Finote.</li>
+                    beserta semua isinya.</li>
             </ul>
 
             <h2>Pertanyaan</h2>
@@ -84,8 +82,6 @@ auth_start(t('Privacy policy'), ['wide' => true]);
         <div class="legal">
             <p>Finlora is a personal finance app made as a student project. This page explains what Finlora keeps about you
                 and why. Finlora does not sell your data, show ads, or use tracking or analytics.</p>
-            <p>Finlora is the new version of Finote, and the two share their accounts: with the same sign-in you see your
-                records in Finlora and in Finote.</p>
 
             <h2>What Finlora keeps</h2>
             <ul>
@@ -140,7 +136,7 @@ auth_start(t('Privacy policy'), ['wide' => true]);
                 <li>Connect or disconnect Google in <em>Settings → Security</em>. You can also remove Finlora from
                     the third-party connections in your Google Account.</li>
                 <li><strong>Delete account</strong> in <em>Settings → Security</em> removes your account and
-                    everything in it straight away, from Finote as well.</li>
+                    everything in it straight away.</li>
             </ul>
 
             <h2>Questions</h2>
