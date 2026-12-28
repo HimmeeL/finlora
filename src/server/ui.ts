@@ -15,17 +15,17 @@ import { shiftMonth, ym, yearMonth } from './time.ts';
 // ---------------------------------------------------------------------------
 /** The colours people choose from (the keys are what is kept; app.css has the colours themselves). hex: for charts, where CSS can't reach. */
 export const PALETTE: Record<string, { label: string; hex: string }> = {
-    orange: { label: 'Plum', hex: '#9C4A7F' },
-    amber: { label: 'Sunflower', hex: '#DDB521' },
-    lime: { label: 'Lime', hex: '#84B814' },
-    green: { label: 'Leaf', hex: '#2FA35A' },
-    teal: { label: 'Mint', hex: '#16A08A' },
-    blue: { label: 'Blue', hex: '#2590E0' },
-    rose: { label: 'Rose', hex: '#E5484D' },
-    pink: { label: 'Pink', hex: '#E2569B' },
-    violet: { label: 'Grape', hex: '#9061D8' },
-    brown: { label: 'Mauve', hex: '#A97590' },
-    slate: { label: 'Stone', hex: '#8A7F76' },
+    orange: { label: 'Plum', hex: '#A4469B' },
+    amber: { label: 'Sunflower', hex: '#F0B90B' },
+    lime: { label: 'Lime', hex: '#86C232' },
+    green: { label: 'Leaf', hex: '#2BAF62' },
+    teal: { label: 'Mint', hex: '#12B5A5' },
+    blue: { label: 'Blue', hex: '#2D8CF0' },
+    rose: { label: 'Rose', hex: '#F0525F' },
+    pink: { label: 'Pink', hex: '#EC5AA8' },
+    violet: { label: 'Grape', hex: '#8A5CF0' },
+    brown: { label: 'Mauve', hex: '#B393EA' },
+    slate: { label: 'Stone', hex: '#7B88A6' },
 };
 export const paletteKey = (key: string | null | undefined, otherwise = 'slate'): string => key && known(PALETTE, key) ? key : otherwise;
 export const paletteHex = (key: string | null | undefined): string => PALETTE[paletteKey(key)].hex;
@@ -191,11 +191,11 @@ export const accountOptions = async (accounts: Account[], selected: number | nul
 /** Round samples to choose a colour. */
 export const colorPicker = (name: string, selected = 'green'): Html =>
     html`<div class="swatches" role="radiogroup">${each(PALETTE, ({ label }, key) =>
-        html`<label class="swatch c-${key}" title="${t(label)}"><input type="radio" name="${name}" value="${key}"${key === selected && html` checked`}><span></span><span class="sr-only">${t(label)}</span></label>`)}</div>`;
+        html`<label class="swatch c-${key}" data-tip="${t(label)}"><input type="radio" name="${name}" value="${key}"${key === selected && html` checked`}><span></span><span class="sr-only">${t(label)}</span></label>`)}</div>`;
 
 export const iconPicker = (name: string, icons: string[], selected = icons[0]): Html =>
     html`<div class="icon-pick" role="radiogroup">${each(icons, (one) =>
-        html`<label class="icon-pick__item" title="${one}"><input type="radio" name="${name}" value="${one}"${one === selected && html` checked`}><span>${icon(one)}</span></label>`)}</div>`;
+        html`<label class="icon-pick__item"><input type="radio" name="${name}" value="${one}" aria-label="${one}"${one === selected && html` checked`}><span>${icon(one)}</span></label>`)}</div>`;
 
 /** A field for an amount in rupiah. more: other attributes. */
 export const moneyInput = (name: string, value: number | null = null, more?: Html): Html =>

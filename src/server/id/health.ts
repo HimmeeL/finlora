@@ -3,6 +3,20 @@ export default {
     'A quick check-up of your finances, with tips to improve': 'Cek cepat kondisi keuanganmu, lengkap dengan tips perbaikannya',
     'The score combines how much you save, how well you keep to budgets, how long your savings would last, and how much you owe. It updates every time you record something.': 'Skor ini menggabungkan seberapa banyak kamu menabung, seberapa disiplin kamu dengan anggaran, berapa lama tabunganmu bisa bertahan, dan seberapa besar utangmu. Skornya diperbarui setiap kali kamu mencatat sesuatu.',
 
+    // Before there is a score
+    'Your score starts with a week of notes.': 'Skormu dimulai dari catatan seminggu.',
+    'It is worked out from what you write down, so there is nothing to judge yet. It still needs:': 'Skor dihitung dari catatanmu, jadi sekarang belum ada yang bisa dinilai. Yang masih dibutuhkan:',
+    'So far it rests on {n} days of notes, so it can still change a lot.': 'Skor ini baru dari {n} hari catatan, jadi masih bisa banyak berubah.',
+    'Some income': 'Pemasukan',
+    'Some spending': 'Pengeluaran',
+    'A week of notes': 'Catatan seminggu',
+    'Add income': 'Catat pemasukan',
+    'Add spending': 'Catat pengeluaran',
+    '{n} of {total} days': '{n} dari {total} hari',
+    'Not counted yet': 'Belum dihitung',
+    'Not known yet': 'Belum diketahui',
+    'After a week of notes you see here how long your money would last.': 'Setelah seminggu mencatat, di sini terlihat berapa lama uangmu cukup.',
+
     // Emergency fund
     'Recommended (6 months of spending)': 'Disarankan (6 bulan pengeluaran)',
     'You have {amount}': 'Kamu punya {amount}',

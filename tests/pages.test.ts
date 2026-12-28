@@ -27,6 +27,7 @@ for (const lang of ['en', 'id']) {
             for (const page of pages) await t.test(page, async (t: TestContext) => {
                 const { status, text } = await who.open(page);
                 assert.equal(status, 200);
+                assert.doesNotMatch(text, /<(?!iframe|abbr)[a-z][^>]*\stitle="/, 'the browser would show its own box: use data-tip');
                 const file = page.slice(1).replace(/[^\w-]+/g, '-') || 'front-page';
                 const words = wordsOf(text).replaceAll(site, 'https://finlora.example').replace(/^Versi(on)? \d.*\n.*\n/m, '');   // (every release has another version and commit)
                 t.assert.fileSnapshot(words, `tests/pages/${lang}/${file}.txt`, { serializers: [(it) => it] });

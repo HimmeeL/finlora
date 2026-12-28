@@ -181,20 +181,26 @@ request made by hand does nothing: every function in `hyperliquid.ts` asks `hype
 - The address is shown shortened, is never logged and is not given to AI apps. (On Hyperliquid itself,
   anyone who knows an address can see its balance.)
 
-## Design: "Aurora"
+## Design: "Koin"
 
-Bright near-white backgrounds with soft green, lime, pink and blue gradients; pine green is the brand
-colour. A colour always means the same: green = income and goals reached, rose = spending, blue = what
-there is, now or later (balance, net worth, forecast, transfers), lime and yellow = budgets and
-warnings. No orange (the old key `orange` is shown as plum). **Dark mode** is a per-account choice in Settings → Profile →
-Appearance; the landing page and sign-in pages always stay light. Colour tokens live at the top of
-`assets/css/app.css` (light) and in `assets/css/theme.css` (gradients, dark mode).
+Finlora wears its logo: the gradient from green over blue to violet on near-white pages, and the gold coin. The coin is no
+decoration, it marks where you are (menu), today, and how far something has come (the end of a progress bar, the tip of the
+gauge). A colour of money always means the same: green = income and goals reached, pink = spending, blue = what there is, now
+or later (balance, net worth, forecast, transfers), gold = budgets and warnings. No orange (the old key `orange` is shown as
+plum). **Dark mode**, a deep navy, is a per-account choice in Settings → Profile → Appearance; the landing page and sign-in
+pages always stay light. Colour tokens live at the top of `assets/css/app.css` (light) and in `assets/css/theme.css`
+(gradients, dark mode).
+
+- Text on a gradient is white and stands on the darker version of it (`--g-brand`, `.card-hero`): at least 4.5 : 1 everywhere.
+- Nothing that Finlora works out (the score, estimates, averages, advice) is shown before there is something to work it out
+  from. A new account sees what is still missing instead: `financialHealth()` gives `score: null` until there are income,
+  spending and a week of notes.
 
 ### Keeping it light
 
 A page that just stands there must cost nothing, or it keeps a laptop's graphics chip busy without anyone touching anything. So:
 
-- what keeps moving (the lights along the money flow, the cards of the front page, the sheen on the green card) is
+- what keeps moving (the lights along the money flow, the cards of the front page, the light on the large card) is
   only shifted or faded, never painted again, and all of it takes its steps together, 30 a second (`step-end`
   keyframes and one clock in `app.ts`), however fast the screen is. It rests when it is out of sight or a dialog is
   open, and stays still when the device asks for less motion;
@@ -571,6 +577,7 @@ phone and Windows app, or *On this computer* for a local copy) and the commit. W
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
+| 2.2.0   | 29 Dec 2026 | **A new look**: Finlora wears its logo now, outside and inside. The gradient runs from green over blue to violet, and a gold coin marks where you are, today, and how far something has come. Signing in and signing up have new pages, the charts have the same colours, and the dark mode is a deep navy. *Money health* gives no score before there are income, spending and a week of notes, and says what is still missing; averages, no-spend days and comparisons count only from the first note. A tap on a day of the spending calendar tells what was spent, and an old or mistyped address has a page with a way back |
 | 2.1.0   | 29 Dec 2026 | The inside of Finlora is TypeScript now as well, so everything is one language. Accounts, notes and the look are the same, and nobody has to sign in again. Pages come faster, what is saved elsewhere appears at once, and addresses are shorter (`/dashboard`; the old ones keep working). `npm run demo` shows Finlora on any computer, and tests that stay in the project check it after every change |
 | 2.0.0   | 28 Dec 2026 | **Finlora**: the new version of Finote, a website of its own with its own accounts (see *Finlora and Finote*), a new name and a new logo. What is saved somewhere else now appears within half a second instead of up to five seconds. The scripts are written in TypeScript and are less than half as large. The landing page is new: the app itself at work in a window, and a coin that goes down the page with you. New next to the privacy policy: the terms of use. The Windows app stands beside Finote's |
 | *Finote* | | *Up to here Finlora and Finote are the same program* |

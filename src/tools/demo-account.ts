@@ -7,7 +7,7 @@ import { insertId, q, rows, scalar, transaction } from '../server/db.ts';
 import { seedUserDefaults } from '../server/entries.ts';
 import { addDays, addMonths, dayOf, nowText, shiftMonth, today, ym, yearMonth } from '../server/time.ts';
 
-export const DEMO = { login: 'demo', email: 'demo@finote.test', password: 'demo12345' };
+export const DEMO = { login: 'demo', email: 'demo@finlora.test', password: 'demo12345' };
 
 let dice = 20261118;
 /** A number from ... to ..., as if by chance, but the same ones every time. */

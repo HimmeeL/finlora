@@ -110,7 +110,7 @@ export async function accounts(): Promise<Html> {
 ${heroCard(html`${badge(tn(active.length, 'Across {n} active account', 'Across {n} active accounts'), 'glass', 'wallet')}
             ${figure(money(total), 'stat__value--lg num', 'div')}
             <p class="text-2 hide-sm">${t('Every balance is worked out from its own history, so it always matches your transactions.')}</p>
-            ${rates.length > 0 && html`<p class="rates num">${rates.map(({ text, from }) => html`<span title="${from}">${text}</span>`)}</p>`}`,
+            ${rates.length > 0 && html`<p class="rates num">${rates.map(({ text, from }) => html`<span data-tip="${from}">${text}</span>`)}</p>`}`,
         places.map((p) => ({ key: p.label, name: html`${icon(p.icon)} ${p.label}`, value: moneyShort(p.total) })))}
 
 ${noRate.length > 0 && callout('warning', 'info-circle', t("Finlora can't get the {currency} rate right now, so that money is not in the total yet.", { currency: noRate.join(', ') }))}
@@ -163,7 +163,7 @@ function accountCard(a: Account, { days, money_in, money_out }: Lately, share: n
                 ${!used && buttonForm({ action: 'delete', id }, html`<button type="submit" class="dropdown__item is-danger">${icon('trash')} ${t('Delete')}</button>`, { ask: t('Delete {name} permanently?', { name }) })}`)}
         </div>
         <div class="acc-card__main">
-            <div class="row-between text-xs text-3 fw-600"><span>${t('Balance')}</span><span>${t('{pct} of your money', { pct: pct(share) })}</span></div>
+            <div class="row-between text-xs text-3 fw-600"><span>${t('Balance')}</span>${share > 0 && html`<span>${t('{pct} of your money', { pct: pct(share) })}</span>`}</div>
             <div class="acc-card__balance num${a.balance < 0 && ' text-expense'}"${figureEms(balance)}>${smallRp(balance)}</div>
             ${cur !== 'IDR' && html`<span class="text-sm text-2 fw-600 num">${inRupiah(a)}</span>`}
         </div>
@@ -172,7 +172,7 @@ function accountCard(a: Account, { days, money_in, money_out }: Lately, share: n
             <span class="text-expense fw-700">${icon('arrow-up-right')} ${short(money_out)}</span>
             <span class="text-3 text-xs">${t('this month')}</span>
         </div>
-        <div class="acc-card__days">${sparkLine(days.values(), '', true)}</div>
+        <div class="acc-card__days">${sparkLine(days.values(), '', Math.abs(a.balance) >= 1)}</div>
     </article>`;
 }
 /** What an account in another currency is worth. */

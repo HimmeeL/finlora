@@ -15,6 +15,7 @@ export default {
     'Income vs spending by month': 'Pemasukan vs pengeluaran per bulan',
     'Spending pace': 'Laju pengeluaran',
     'All of {year}': 'Sepanjang {year}',
+    'Running total this month': 'Total berjalan bulan ini',
     'Running total this month compared with {period}': 'Total berjalan bulan ini dibanding {period}',
     'Chart': 'Grafik',
     '{n} no-spend day so far': '{n} hari tanpa belanja sejauh ini',

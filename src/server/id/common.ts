@@ -122,6 +122,9 @@ export default {
     'Check your internet connection, then try again. If you use Supabase, open your project once to wake it up.': 'Periksa koneksi internetmu, lalu coba lagi. Kalau memakai Supabase, buka proyeknya sekali untuk membangunkannya.',
     'Nothing was saved. Go back and try again.': 'Tidak ada yang tersimpan. Kembali dan coba lagi.',
     'Back to Finlora': 'Kembali ke Finlora',
+    'Page not found': 'Halaman tidak ditemukan',
+    "This page isn't here": 'Halaman ini tidak ada',
+    'The link may be old, or the address has a typo.': 'Mungkin tautannya sudah lama, atau alamatnya salah ketik.',
 
     // Due dates
     'Overdue': 'Terlambat',

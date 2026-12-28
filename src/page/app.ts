@@ -268,6 +268,10 @@ import { $, $$, target } from './lib/dom';
         document.body.classList.add('modal-open');
         onBack(modal, () => closeModal(modal, 'away'));
         modal.dispatchEvent(new CustomEvent('modal:open', { detail: { trigger } }));
+        $$('.icon-pick', modal).forEach((list) => {   // the chosen icon may lie below the edge of its list
+            const on = $('input:checked', list)?.parentElement;
+            if (on) list.scrollTop = on.offsetTop - list.offsetTop - (list.clientHeight - on.offsetHeight) / 2;
+        });
         // Phones: a first field that is already filled in (changing something) stays without the
         // focus, so the keyboard doesn't cover the form before the user has seen it.
         const first = $<HTMLInputElement>('[autofocus], input:not([type="hidden"]):not([type="radio"]):not([disabled]), select, textarea', modal);
@@ -616,6 +620,42 @@ import { $, $$, target } from './lib/dom';
         sidebar.addEventListener('pointerleave', hush);
         sidebar.addEventListener('focusin', (e) => { if (target(e).matches(':focus-visible')) say(target(e).closest(named)); });
         ['focusout', 'pointerdown', 'scroll'].forEach((what) => sidebar.addEventListener(what, hush, { passive: true }));
+    })();
+
+    // ---- Small hints ----------------------------------------------------------
+    // data-tip="..." (or an empty data-tip: the aria-label) says in a small label what something stands for: under the
+    // mouse, at the keyboard's focus, and after a tap on what does nothing else, like a day in the calendar of spending.
+    (function hints() {
+        const label = document.createElement('div');
+        let about: HTMLElement | null = null, by = '';
+        label.className = 'menu-word tip-word';
+        label.setAttribute('aria-hidden', 'true');
+        label.hidden = true;
+        document.body.append(label);
+        const hush = () => { about?.classList.remove('is-told'); about = null; label.hidden = true; };
+        const of = (e: Event): HTMLElement | null => target(e).closest?.('[data-tip]') ?? null;
+        const tell = (el: HTMLElement | null) => {
+            if (el === about) return;
+            hush();
+            const inMenu = el?.closest('.sidebar') && document.body.classList.contains('is-folded');   // (it has its own label)
+            const text = el && !inMenu ? el.dataset.tip || el.getAttribute('aria-label') : '';
+            if (!el || !text) return;
+            about = el;
+            el.classList.add('is-told');
+            label.textContent = text;
+            label.hidden = false;
+            const at = el.getBoundingClientRect(), own = label.getBoundingClientRect(), gap = 8, above = at.top - own.height - gap;
+            label.style.left = Math.max(gap, Math.min(window.innerWidth - own.width - gap, at.left + (at.width - own.width) / 2)) + 'px';
+            label.style.top = (above >= gap ? above : at.bottom + gap) + 'px';
+        };
+        document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') tell(of(e)); });
+        document.addEventListener('focusin', (e) => { if (target(e).matches(':focus-visible')) tell(of(e)); });
+        document.addEventListener('pointerdown', (e) => { by = e.pointerType; hush(); });
+        document.addEventListener('click', (e) => { const el = of(e); if (by !== 'mouse' && el && !el.closest('a, button, label')) tell(el); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hush(); });
+        ['focusout', 'page:renewed'].forEach((what) => document.addEventListener(what, hush));
+        document.documentElement.addEventListener('pointerleave', hush);
+        window.addEventListener('scroll', hush, { passive: true, capture: true });
     })();
 
     // ---- Topbar shadow on scroll ---------------------------------------------
@@ -1109,7 +1149,7 @@ import { $, $$, target } from './lib/dom';
     document.addEventListener('page:renewed', rollOn);
 
     // ---- What moves by itself --------------------------------------------------------------------------
-    // Lights run along the money streams, a glow wanders over the green cards, the small cards of the front page float.
+    // Lights run along the money streams, coins along the F beside the sign-in form, a glow wanders over the gradient cards, the small cards of the front page float.
     // The graphics chip only moves ready-made pictures, and all of them at the same moments, 30 times a second: left alone,
     // a screen draws every movement up to 165 times a second, which looks the same and costs a multiple. They only rest
     // out of sight and under a dialog. (Two movements of one element at the same time, and the browser takes them all
@@ -1125,7 +1165,7 @@ import { $, $$, target } from './lib/dom';
     const extra = (parent: Element, tag: string, name: string) => { const el = document.createElement(tag); el.className = name; el.setAttribute('aria-hidden', 'true'); parent.append(el); return el; };
     const MOVES: FinoteTools['MOVES'] = {
         /** data-way of a ribbon (flowDiagram() in src/server/visuals.ts): colour, thickness, then the points of its middle line. */
-        '.flow, .auth__streams': (box) => {
+        '.flow, .auth__f': (box) => {
             $$('.lights', box).forEach((l) => l.remove());
             const svg = $$('svg', box).find((s) => s.clientWidth);   // the wide or the narrow drawing
             if (!svg) return [];

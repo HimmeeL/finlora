@@ -10,7 +10,7 @@ Username (opsional)
 (field) demo
 Pakai ini untuk masuk, sebagai ganti email.
 Email
-(field) demo@finote.test
+(field) demo@finlora.test
 Kata sandi saat ini
 Diperlukan karena kamu masuk memakai email.
 Simpan profil

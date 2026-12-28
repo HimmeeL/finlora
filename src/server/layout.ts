@@ -3,7 +3,7 @@
  *
  *   const user = await requireLogin();
  *   return appPage({ title: t('Debts'), active: 'debts' }, html`...`);       the app's pages: menu, top bar, the "Add" form
- *   return authPage({ title: t('Sign in') }, html`...`);                     sign-in and sign-up: one card in the middle
+ *   return authPage({ title: t('Sign in') }, html`...`);                     sign-in and sign-up: the logo, and the form beside it
  *
  * The front page has its own markup (pages/landing.ts).
  */
@@ -19,7 +19,6 @@ import { fmtWeekdayDate, jsStrings, lang, langSwitch, monthName, t, th, type Lan
 import { session } from './session.ts';
 import { dayOfYear, today } from './time.ts';
 import { icon, initials } from './ui.ts';
-import { authStreams } from './visuals.ts';
 import { asset, CDN_CHARTS, CDN_CHARTS_SRI, CDN_FONT_GOOGLE_BUTTON, CDN_FONTS, CDN_ICONS, CDN_ICONS_SRI, nonce } from './web.ts';
 
 /** The menu: its groups, and in each the pages by their key. */
@@ -54,14 +53,15 @@ const TIPS = [
 // ---------------------------------------------------------------------------
 // What every page has
 // ---------------------------------------------------------------------------
-interface Head { title: string; dark?: boolean; styles?: string[]; googleFont?: boolean; more?: Put }
+interface Head { title: string; dark?: boolean; /** what the page begins with on a phone, when that isn't the app's pale blue */ top?: string; styles?: string[]; googleFont?: boolean; more?: Put }
 /** Everything before <body>. */
-export const head = ({ title, dark = false, styles = [], googleFont = false, more }: Head): Html => html`<!doctype html>
+export const head = ({ title, dark = false, top, styles = [], googleFont = false, more }: Head): Html => html`<!doctype html>
 <html lang="${lang()}" data-theme="${dark ? 'dark' : 'light'}"${inWindowsApp() && html` data-app`}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="${dark ? '#0D1411' : '#DCEBE3'}">
+    ${top && !inWindowsApp() && html`<meta name="theme-color" content="${top}" media="(max-width: 59.9375em)">
+    `}<meta name="theme-color" content="${dark ? '#17233C' : '#E8F5F8'}">
     <meta name="csrf-token" content="${csrfToken()}">
     <meta name="base-url" content="/">${more/* (that one is for pages that were opened before 2.1.0) */}
     <title>${title} · Finlora</title>
@@ -143,7 +143,7 @@ export async function appPage({ title, active = '', subtitle, actions, charts, s
         </div>
         <nav class="nav">${each(MENU, (pages, group) => html`
             <span class="nav__label">${t(group)}</span>${each(pages, ([name, sign, address], key) => html`
-            <a href="${address}" class="nav__item${key === active && on}"${key === active && html` aria-current="page"`}>${icon(sign)}<span>${t(name)}</span>${key === 'debts' && overdue > 0 && html`<span class="nav__badge" title="${t('Overdue')}">${overdue}</span>`}</a>`)}`)}
+            <a href="${address}" class="nav__item${key === active && on}"${key === active && html` aria-current="page"`}>${icon(sign)}<span>${t(name)}</span>${key === 'debts' && overdue > 0 && html`<span class="nav__badge" data-tip="${t('Overdue')}">${overdue}</span>`}</a>`)}`)}
         </nav>
         <div class="sidebar__tip"><strong><i class="ti ti-bulb"></i>${t(tip)}</strong> ${t(why)}</div>
         <div class="sidebar__foot">
@@ -153,7 +153,7 @@ export async function appPage({ title, active = '', subtitle, actions, charts, s
                 <span class="user-card__text"><strong>${user.fullname}</strong><small>${user.email}</small></span>
                 <form method="post" action="/logout" data-confirm="${t('Sign out of Finlora?')}" data-confirm-label="${t('Sign out')}" data-confirm-tone="primary">
                     ${csrfField()}
-                    <button type="submit" class="btn btn-ghost btn-icon btn-sm" aria-label="${t('Sign out')}" title="${t('Sign out')}"><i class="ti ti-logout"></i></button>
+                    <button type="submit" class="btn btn-ghost btn-icon btn-sm" aria-label="${t('Sign out')}" data-tip><i class="ti ti-logout"></i></button>
                 </form>
             </div>
         </div>
@@ -200,22 +200,38 @@ export const authTitle = (title: string, about: Put): Html => html`<div><h1 clas
 /** agree: here people sign in or make an account, so they read what they agree to. */
 export interface AuthPage { title: string; googleFont?: boolean; wide?: boolean; agree?: boolean }
 
+/**
+ * Beside the form: the logo as large as the window. Its F is a ribbon that small coins roll along (app.ts: data-way), and in its
+ * corner lies the coin, which door.ts lets turn. Nothing in it is needed to sign in, so screen readers pass it by.
+ */
+const authSide = (): Html => {
+    const [before, after] = t('Make every {coin} count.').split('{coin}');
+    return html`<div class="auth__side" aria-hidden="true">
+        <p class="auth__line">${before}<b>${t('coin')}</b>${after}</p>
+        <div class="auth__f">
+            <svg viewBox="0 0 288 336"><defs><linearGradient id="auth-f" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".78"/></linearGradient></defs><path fill="url(#auth-f)" d="M0,124a124,124 0 0 1 124,-124H274a14,14 0 0 1 14,14a100,100 0 0 1 -100,100H118a24,24 0 0 0 -24,24V322a14,14 0 0 1 -14,14a80,80 0 0 1 -80,-80Z" data-way="#F3BC1C 90 296 57 238 57 178 57 124 57 78 57 47 87 47 134 47 202 47 262 47 344"/></svg>
+            <span class="auth__coin"><img src="${asset('images/landing/coin.webp')}" width="320" height="320" alt=""></span>
+        </div>
+    </div>`;
+};
+
 export function authPage({ title, googleFont, wide = false, agree = false }: AuthPage, content: Put): Html {
     const link = (address: string, name: string): Html => html`<a href="${address}">${t(name)}</a>`;
-    return html`${head({ title, googleFont })}
+    return html`${head({ title, googleFont, top: wide ? undefined : '#136F96' })}
 <body class="auth-body">
-${!wide && authStreams()}
-<main class="auth">
-    <div class="auth__lang">${langSwitch()}</div>
-    ${brand('/', 'brand brand--lg')}
-    <section class="auth__panel${wide && ' auth__panel--wide'}">
+<main class="auth${wide && ' auth--wide'}">
+    ${!wide && authSide()}
+    <div class="auth__main">
+        <div class="auth__top">${brand('/')}${langSwitch()}</div>
+        <section class="auth__panel">
 ${content}
-    </section>
-    <p class="auth__legal">${agree
+        </section>
+        <p class="auth__legal">${agree
         ? th('By continuing you agree to the {terms} and the {privacy}, and that Finlora stores what you record.', { terms: link('/terms', 'Terms'), privacy: link('/privacy', 'Privacy policy') })
         : html`${link('/terms', 'Terms')} · ${link('/privacy', 'Privacy')}`}</p>
+    </div>
 </main>
-${overlays()}${script('js/app.js')}${script('js/forms.js')}</body>
+${overlays()}${script('js/app.js')}${script('js/forms.js')}${!wide && html`${script('js/coin.js')}${script('js/door.js')}`}</body>
 </html>
 `;
 }

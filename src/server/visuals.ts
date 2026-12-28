@@ -24,8 +24,9 @@ export interface Flow { name: string; amount: number; color: string }
 export function flowDiagram(all: Flow[], source = t('Income')): Html | '' {
     const flows = all.filter((f) => f.amount > 0);
     if (!flows.length) return '';
-    return html`<div class="flow">${flowDrawing(flows, source, 'floww', { width: 1080, height: 300, from: 200, to: 720, gap: 24, narrow: false })}${
-        flowDrawing(flows, source, 'flown', { width: 330, height: 240, from: 10, to: 172, gap: 42, narrow: true })}<span class="sr-only">${/* gap 42: every name + amount keeps clear of the next */
+    const slim = [.36, .6, .8][flows.length - 1] ?? 1;   // one or two ribbons as thick as six together would be a wall
+    return html`<div class="flow">${flowDrawing(flows, source, 'floww', { width: 1080, height: 300 * slim, from: 200, to: 720, gap: 24, narrow: false })}${
+        flowDrawing(flows, source, 'flown', { width: 330, height: 240 * slim, from: 10, to: 172, gap: 42, narrow: true })}<span class="sr-only">${/* gap 42: every name + amount keeps clear of the next */
         t('{source} {total} splits into {parts}', { source, total: money(sum(flows.map((f) => f.amount))), parts: flows.map((f) => `${f.name} ${money(f.amount)}`).join(', ') })}</span></div>`;
 }
 
@@ -49,27 +50,8 @@ function flowDrawing(flows: Flow[], source: string, id: string, { width, height,
                 : html`<text x="${x}" y="${at(b + 5)}" class="flow__name">${label}</text><text x="${width}" y="${at(b + 5)}" text-anchor="end" class="flow__amt">${shown(amount)}</text>`}</g>`,
         };
     });
-    return html`<div class="flow__draw flow__draw--${narrow ? 'narrow' : 'wide'}" aria-hidden="true"><svg class="flow__svg" viewBox="0 0 ${width} ${at(high)}"><defs>${parts.map((p) => p.colors)}</defs>${parts.map((p) => p.ribbon)}<rect x="${from - 10}" y="${at(top)}" width="12" height="${at(all)}" rx="6" fill="#17684B"/>${!narrow
+    return html`<div class="flow__draw flow__draw--${narrow ? 'narrow' : 'wide'}" aria-hidden="true"><svg class="flow__svg" viewBox="0 0 ${width} ${at(high)}"><defs>${parts.map((p) => p.colors)}<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#17BF86"/><stop offset=".5" stop-color="#2D8CF0"/><stop offset="1" stop-color="#8A5CF0"/></linearGradient></defs>${parts.map((p) => p.ribbon)}<rect x="${from - 10}" y="${at(top)}" width="12" height="${at(all)}" rx="6" fill="url(#${id}s)"/>${!narrow
         && html`<text x="${from - 28}" y="${at(high / 2 - 6)}" text-anchor="end" class="flow__name">${source}</text><text x="${from - 28}" y="${at(high / 2 + 20)}" text-anchor="end" class="flow__total">${shown(total)}</text>`}</svg></div>`;
-}
-
-/** Behind the sign-in card: money comes in as one stream and leaves in many (a picture without figures, so nobody takes it for someone's data). */
-export function authStreams(): Html {
-    const streams: [color: string, thick: number, end: number][] = [   // end: its upper edge at the right side
-        ['#9C4A7F', 32, 44], ['#E2569B', 32, 166], ['#D3C62C', 20, 286], ['#84B814', 16, 386], ['#16A08A', 18, 476], ['#2590E0', 34, 574], ['#1E7F5C', 52, 712]];
-    let left = 560, middle = 350;   // its upper edge at the left side, where it is a quarter thicker, and behind the card
-    const n = (v: number): string => String(round(v, 1));
-    const parts = streams.map(([color, w, end], i) => {
-        const [a, b, c] = [[left, left + w * 1.25], [middle, middle + w], [end, end + w * 1.3]];
-        left = a[1];
-        middle = b[1];
-        const [[a0, a1, am], [b0, b1, bm], [c0, c1, cm]] = [a, b, c].map(([y1, y2]) => [n(y1), n(y2), n((y1 + y2) / 2)]);   // (the last one: its middle line, see flowDiagram())
-        return {
-            colors: html`<linearGradient id="as${i}"><stop stop-color="#1E9A6B" stop-opacity=".36"/><stop offset=".42" stop-color="#5DBB8F" stop-opacity=".3"/><stop offset=".62" stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity=".62"/></linearGradient>`,
-            path: html`<path d="M0 ${a0}C300 ${a0} 400 ${b0} 720 ${b0}S1130 ${c0} 1440 ${c0}V${c1}C1130 ${c1} 1040 ${b1} 720 ${b1}S300 ${a1} 0 ${a1}Z" fill="url(#as${i})" data-way="${color} ${w} 0 ${am} 300 ${am} 400 ${bm} 720 ${bm} 1040 ${bm} 1130 ${cm} 1440 ${cm}"/>`,
-        };
-    });
-    return html`<div class="auth__streams" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><defs>${parts.map((p) => p.colors)}</defs>${parts.map((p) => p.path)}</svg></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -82,11 +64,11 @@ export function authStreams(): Html {
 export const chart = (id: string, label: string, chart: { type: 'line' | 'bar' | 'doughnut' } & Record<string, unknown>): Html =>
     html`<canvas id="${id}" role="img" aria-label="${label}" data-chart="${JSON.stringify(chart)}"></canvas>`;
 
-/** Half a circle for a score of 0 to 100. */
-export function gauge(score: number): Html {
-    const arc = raw('d="M14 104a86 86 0 0 1 172 0" fill="none" stroke-width="18" stroke-linecap="round"');
-    return html`<div class="gauge" role="img" aria-label="${t('{score} out of 100', { score })}"><svg viewBox="0 0 200 116" aria-hidden="true"><defs><linearGradient id="gauge-g"><stop stop-color="#E89AC0"/><stop offset=".5" stop-color="#C9DE6A"/><stop offset="1" stop-color="#1E9A6B"/></linearGradient></defs><path class="gauge__track" ${arc} stroke="#fff" stroke-opacity=".85"/>${score > 0
-        && html`<path class="gauge__arc" pathLength="100" stroke-dasharray="${Math.min(100, score)} 200" ${arc} stroke="url(#gauge-g)"/>`}</svg><b>${score}</b></div>`;
+/** Half a circle for a score of 0 to 100, with a coin where it ends. null: there is nothing to work a score out from yet. */
+export function gauge(score: number | null): Html {
+    const arc = raw('d="M14 104a86 86 0 0 1 172 0" fill="none" stroke-width="18" stroke-linecap="round"'), s = Math.max(0, Math.min(100, score ?? 0));
+    return html`<div class="gauge${score === null && ' gauge--none'}" role="img" aria-label="${score === null ? t('No score yet') : t('{score} out of 100', { score })}"><svg viewBox="0 0 200 116" aria-hidden="true"><defs><linearGradient id="gauge-g"><stop stop-color="#8A5CF0"/><stop offset=".5" stop-color="#2D8CF0"/><stop offset="1" stop-color="#17BF86"/></linearGradient><radialGradient id="gauge-c" cx=".34" cy=".28" r=".8"><stop stop-color="#FFF4B8"/><stop offset=".5" stop-color="#FFDC4A"/><stop offset="1" stop-color="#F3BC1C"/></radialGradient></defs><path class="gauge__track" ${arc} stroke="#fff"/>${s >= 8
+        && html`<path class="gauge__arc" pathLength="100" stroke-dasharray="${s} 200" ${arc} stroke="url(#gauge-g)"/>`}<g class="gauge__coin" style="--s:${s}"><circle cx="14" cy="104" r="12" fill="url(#gauge-c)" stroke="#fff" stroke-width="3"/></g></svg><b>${score ?? '–'}</b></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -106,10 +88,10 @@ export function smoothPath(points: [x: number, y: number][]): string {
 }
 
 const sparks = perRequest(() => ({ count: 0 }));
-/** Amounts over time as a line without axes; it fills its box, in its text colour. flat: a straight line when nothing moved. */
+/** Amounts over time as a line without axes; it fills its box, in its text colour. It begins where there is something. flat: a straight line when nothing moved. */
 export function sparkLine(amounts: Iterable<number>, extra = '', flat = false): Html | '' {
-    const all = [...amounts], low = Math.min(...all), span = Math.max(...all) - low;
-    if (all.length < 2 || (span <= 0 && !flat)) return '';
+    const given = [...amounts], all = given.slice(Math.max(0, given.findIndex((n) => Math.abs(n) >= 1) - 1)), low = Math.min(...all), span = Math.max(...all) - low;
+    if (all.length < 3 || (span <= 0 && !flat)) return '';
     const d = smoothPath(all.map((n, i) => [i * 600 / (all.length - 1), span > 0 ? 96 - (n - low) / span * 88 : 60])), id = `spark${++sparks().count}`;
     return html`<svg class="spark-line${extra && ' ' + extra}" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".34"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path fill="url(#${id})" d="${d}V100H0Z"/><path class="spark-line__line" d="${d}"/></svg>`;
 }

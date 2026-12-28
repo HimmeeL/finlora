@@ -86,11 +86,11 @@ export async function budgets(): Promise<Html> {
     }, html`
 <div class="row-between wrap">${monthSwitcher(year, month)}</div>
 
-${heroCard(html`${badge(shown.name, 'glass', 'chart-donut')}
+${all.length > 0 && heroCard(html`${badge(shown.name, 'glass', 'chart-donut')}
             ${figure(money(Math.max(0, its.remaining)), 'stat__value--lg num', 'div')}
             <p class="text-2">${its.remaining >= 0 ? t('left to spend') : t('over budget by {amount}', { amount: money(-its.remaining) })} · ${t('{spent} of {total} used', { spent: money(its.spent), total: money(its.amount) })}</p>
-            ${progressBar(its.pct, 'primary', '', all.length ? shown.over : null)}
-            ${all.length > 0 && now && html`<p class="text-xs text-2">${t('The thin line is today. Past it, you spend faster than the month goes by.')}</p>`}`, [
+            ${progressBar(its.pct, 'primary', '', shown.over)}
+            ${now && html`<p class="text-xs text-2">${t('The thin line is today. Past it, you spend faster than the month goes by.')}</p>`}`, [
         { name: t('Per day left'), value: now && shown.daysLeft > 0 ? moneyShort(Math.max(0, its.remaining) / shown.daysLeft) : '-' },
         { name: t('Days left'), value: shown.daysLeft },
         { name: t('Near the limit'), value: its.warning },

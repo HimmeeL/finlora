@@ -2,13 +2,13 @@ Laporan · Finlora
 Bulanan Tahunan
 2026
 Pemasukan
-Rp 42.185.000 baru vs 2025
+Rp 42.185.000 Belum ada pembanding
 Pengeluaran
-Rp 22.426.500 baru vs 2025
+Rp 22.426.500 Belum ada pembanding
 Tersimpan (bersih)
 + Rp 19.758.500 47% dari pemasukan
 Rata-rata per hari
-Rp 61.952 188 transaksi
+Rp 106.287 188 transaksi
 Pemasukan vs pengeluaran per bulan
 Sepanjang 2026
 Pemasukan Pengeluaran
@@ -68,7 +68,7 @@ Rp 22.426.500
 100%
 baru
 Porsi
-(chart) {"type":"doughnut","labels":["Tempat tinggal","Makan & minum","Tagihan rutin","Belanja","Pendidikan","Transportasi","Hiburan","Biaya admin"],"data":[10500000,3738000,2690000,2570000,1750000,621000,540000,17500],"colors":["#A97590","#9C4A7F","#DDB521","#E2569B","#9061D8","#2590E0","#16A08A","#8A7F76"]}
+(chart) {"type":"doughnut","labels":["Tempat tinggal","Makan & minum","Tagihan rutin","Belanja","Pendidikan","Transportasi","Hiburan","Biaya admin"],"data":[10500000,3738000,2690000,2570000,1750000,621000,540000,17500],"colors":["#B393EA","#A4469B","#F0B90B","#EC5AA8","#8A5CF0","#2D8CF0","#12B5A5","#7B88A6"]}
 8 kategori
 Pengeluaran terbesar
 Kos rent 2 Des 2026 BCA

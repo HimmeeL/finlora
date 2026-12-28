@@ -3,10 +3,10 @@ import { requireLogin } from '../auth.ts';
 import { html, type Html } from '../html.ts';
 import { t, th } from '../i18n.ts';
 import { netWorth } from '../finance.ts';
-import { financialHealth, type Health, type HealthPart } from '../insights.ts';
+import { financialHealth, WEEK, type Health, type HealthPart } from '../insights.ts';
 import { appPage } from '../layout.ts';
 import { digits, money, round } from '../money.ts';
-import { cardHead, field, figure, icon, moneyInput, progressBar } from '../ui.ts';
+import { badge, cardHead, emptyState, field, figure, icon, moneyInput, progressBar } from '../ui.ts';
 import { gauge, monthBlocks } from '../visuals.ts';
 
 export async function moneyHealth(): Promise<Html> {
@@ -17,10 +17,10 @@ export async function moneyHealth(): Promise<Html> {
     <div class="hero-grid health-hero">
         ${gauge(score)}
         <div class="stack-sm">
-            <span class="badge badge-color c-${health.tone}" style="align-self:flex-start">${icon('heart-rate-monitor')} ${health.grade}</span>
-            <h2 style="font-size:1.5rem;font-weight:800;letter-spacing:-0.03em">${t(score >= 80 ? 'Your finances are in great shape.' : score >= 60 ? 'You are doing well, with room to grow.'
-        : score >= 40 ? 'A fair start. A few habits will lift this.' : "Let's get things back on track.")}</h2>
-            <p class="text-2">${t('The score combines how much you save, how well you keep to budgets, how long your savings would last, and how much you owe. It updates every time you record something.')}</p>
+            <span class="health-badge">${badge(health.grade, health.tone, 'heart-rate-monitor')}</span>
+            <h2 style="font-size:1.5rem;font-weight:800;letter-spacing:-0.03em">${t(score === null ? 'Your score starts with a week of notes.' : score >= 80 ? 'Your finances are in great shape.'
+        : score >= 60 ? 'You are doing well, with room to grow.' : score >= 40 ? 'A fair start. A few habits will lift this.' : "Let's get things back on track.")}</h2>
+            ${score === null ? firstSteps(health) : html`<p class="text-2">${t('The score combines how much you save, how well you keep to budgets, how long your savings would last, and how much you owe. It updates every time you record something.')}${health.early && ' ' + t('So far it rests on {n} days of notes, so it can still change a lot.', { n: health.early })}</p>`}
         </div>
     </div>
 </section>
@@ -33,8 +33,20 @@ export async function moneyHealth(): Promise<Html> {
 </div>`);
 }
 
+/** What a score still needs, each with a coin as soon as it is there. */
+function firstSteps({ has }: Health): Html {
+    const write = (type: string, name: string): Html => html`<button type="button" class="btn btn-soft btn-sm" data-open="tx-modal" data-title="${t('New transaction')}" data-fill="${JSON.stringify({ type })}" aria-label="${name}">${icon('plus')} ${t('Add')}</button>`;
+    const step = (done: boolean, name: string, rest: Html): Html => html`<li class="${done && 'is-done'}"><span class="health-steps__coin">${done && icon('check')}</span><strong>${name}</strong>${rest}</li>`;
+    return html`<p class="text-2">${t('It is worked out from what you write down, so there is nothing to judge yet. It still needs:')}</p>
+            <ul class="health-steps">
+                ${step(has.income, t('Some income'), has.income ? html`` : write('income', t('Add income')))}
+                ${step(has.spending, t('Some spending'), has.spending ? html`` : write('expense', t('Add spending')))}
+                ${step(has.days >= WEEK, t('A week of notes'), html`<span class="health-steps__week"><span aria-hidden="true">${Array.from({ length: WEEK }, (_, i) => html`<i class="${i < has.days && 'is-over'}"></i>`)}</span>${t('{n} of {total} days', { n: has.days, total: WEEK })}</span>`)}
+            </ul>`;
+}
+
 function partCard(p: HealthPart): Html {
-    const [state, tone] = p.pct >= 75 ? ['ok', 'income'] : p.pct >= 40 ? ['warning', 'warning'] : ['over', 'expense'];
+    const [state, tone] = p.points === null ? ['none', 'neutral'] : p.pct >= 75 ? ['ok', 'income'] : p.pct >= 40 ? ['warning', 'warning'] : ['over', 'expense'];
     return html`
     <div class="card card__body stack">
         <div class="row">
@@ -43,7 +55,7 @@ function partCard(p: HealthPart): Html {
                 <strong style="display:block">${p.label}</strong>
                 <span class="text-sm text-2">${p.value}</span>
             </div>
-            <span class="fw-800 text-lg">${round(p.points)}<span class="text-3 text-sm">/${p.max}</span></span>
+            ${p.points === null ? badge(t('Not counted yet')) : html`<span class="fw-800 text-lg">${round(p.points)}<span class="text-3 text-sm">/${p.max}</span></span>`}
         </div>
         ${progressBar(p.pct, state)}
         <p class="text-sm text-2">${icon('bulb')} ${p.tip}</p>
@@ -71,13 +83,13 @@ const simulator = (monthly: number): Html => html`<div class="card card--warm">
 
 const cushionCard = ({ average, cushion }: Health, atHand: number): Html => html`<div class="card card--fill">
         ${cardHead(t('Emergency fund'), { sign: 'shield-check' })}
-        <div class="card__body stack">
+        <div class="card__body stack">${cushion === null ? emptyState('shield-check', t('Not known yet'), t('After a week of notes you see here how long your money would last.')) : html`
             <div>
                 <span class="text-xs text-3 fw-600">${t('Recommended (6 months of spending)')}</span>
                 ${figure(money(average.expense * 6), '', 'div')}
             </div>
             ${monthBlocks(cushion)}
             <div class="row-between text-sm"><span class="text-2">${t('You have {amount}', { amount: money(atHand) })}</span><span class="fw-700">${t('{n} months', { n: digits(cushion, 1) })}</span></div>
-            <p class="text-sm text-2">${th('Average spending is about {expense} a month and income about {income}.', { expense: html`<strong>${money(average.expense)}</strong>`, income: html`<strong>${money(average.income)}</strong>` })}</p>
+            <p class="text-sm text-2">${th('Average spending is about {expense} a month and income about {income}.', { expense: html`<strong>${money(average.expense)}</strong>`, income: html`<strong>${money(average.income)}</strong>` })}</p>`}
         </div>
     </div>`;

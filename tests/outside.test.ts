@@ -54,6 +54,13 @@ test('private files stay private', async () => {
     }
 });
 
+test('an unknown address: a page for people, a word for programs', async () => {
+    const shown = await guest.open('/nothing-here', undefined, { Accept: 'text/html,application/xhtml+xml' }), told = await guest.open('/nothing-here');
+    assert.deepEqual([shown.status, told.status, told.text], [404, 404, 'Not found']);
+    assert.match(shown.headers['content-type']!, /^text\/html/);
+    assert.match(shown.text, /<html lang="en"[^]*href="\/dashboard"/);
+});
+
 test('strangers learn nothing', async () => {
     for (const path of ['/dashboard', '/transactions', '/settings']) assert.equal((await guest.open(path)).headers.location, '/login', path);
     assert.equal((await guest.open('/live')).status, 400);

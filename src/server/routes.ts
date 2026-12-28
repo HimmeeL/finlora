@@ -15,6 +15,7 @@ import { download } from './pages/download.ts';
 import { forgotPassword, resetPassword } from './pages/forgot-password.ts';
 import { landing } from './pages/landing.ts';
 import { login, logout } from './pages/login.ts';
+import { missing } from './pages/missing.ts';
 import { moneyHealth } from './pages/money-health.ts';
 import { privacy } from './pages/privacy.ts';
 import { reports } from './pages/reports.ts';
@@ -34,6 +35,9 @@ export interface Route {
     bare?: boolean;
 }
 const app = (page: Route['page']): Route => ({ page, app: true }), bare = (page: Route['page']): Route => ({ page, bare: true });
+
+/** What stands at every address that isn't one of these. */
+export const missingPage: Route = { page: missing };
 
 export const routes: Record<string, Route> = {
     '/': { page: landing },

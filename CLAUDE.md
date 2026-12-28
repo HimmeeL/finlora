@@ -47,9 +47,13 @@ situsnya di Render. Susunan foldernya ada di `README.md`, bagian *Try it, change
   mulai. Tabel yang sudah berisi hanya boleh ditambah, misalnya kolom baru yang boleh kosong.
 - Alamat lama dari versi PHP (`/pages/dashboard.php`) tetap dijawab: aplikasi Windows yang sudah terpasang memakainya.
 
-## Tampilan ("Aurora")
+## Tampilan ("Koin")
 
-- Terang, dengan hijau sebagai warna utama. Tidak ada oranye. Mode gelap hanya kalau dipilih.
+- Terang, dengan warna logo: gradasi hijau, biru, ungu, dan koin emas. Tidak ada oranye. Mode gelap (biru malam) hanya kalau
+  dipilih. Warna diambil dari variabel di `assets/css/app.css` dan `theme.css`, bukan ditulis langsung.
+- Koin emas menandai posisi: menu yang aktif, hari ini, dan ujung sebuah kemajuan. Bukan hiasan.
+- Angka hasil hitungan (skor, perkiraan, rata-rata, saran) baru tampil kalau datanya sudah cukup. Halaman baru selalu dilihat
+  juga dengan akun yang masih kosong.
 - Warna punya arti tetap: hijau pemasukan, merah muda pengeluaran, biru saldo dan perkiraannya, kuning anggaran dan
   peringatan.
 - Tidak ada tampilan bawaan browser: scrollbar, kotak centang, pesan bantuan, daftar pilihan, dan kalender memakai gaya

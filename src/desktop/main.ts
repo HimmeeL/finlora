@@ -130,7 +130,7 @@ function open(): void {
 }
 
 let inside = false;   // the window shows the website (not one of the screens in page.html)
-const color = (): string => (state.dark ? '#0D1411' : '#DCEBE3');   // the website's theme-color
+const color = (): string => (state.dark ? '#17233C' : '#E8F5F8');   // the website's theme-color
 const look = () => ({ lang: state.lang ?? 'en', theme: state.dark ? 'dark' : 'light', site: SITE });
 const screenOf = async (kind: Screen): Promise<void> => { await win?.loadFile(PAGE, { query: { kind, ...look() } }); };
 const load = async (where: string): Promise<void> => { try { await win?.loadURL(SITE + where); } catch { /* see did-fail-load */ } };

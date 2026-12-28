@@ -287,13 +287,13 @@ export async function accountsWithHistory(uid: number): Promise<Set<number>> {
 // Income and expenses (transactions of these two types only)
 // ---------------------------------------------------------------------------
 /** savings_rate: how much of the income was kept, in percent (null: there was none). */
-export interface Totals { income: number; expense: number; net: number; count: number; savings_rate: number | null }
+export interface Totals { income: number; expense: number; net: number; count: number; incomes: number; savings_rate: number | null }
 
 export async function periodTotals(uid: number, from: string, to: string): Promise<Totals> {
-    const { income, expense, count } = await row(`SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN amount END), 0) AS income,
-                   COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0) AS expense, COUNT(*) AS count
+    const { income, expense, count, incomes } = await row(`SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN amount END), 0) AS income,
+                   COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0) AS expense, COUNT(*) AS count, COUNT(CASE WHEN type = 'income' THEN 1 END) AS incomes
               FROM transactions WHERE user_id = ? AND type IN ('income', 'expense') AND date BETWEEN ? AND ?`, [uid, from, to]) as Row;
-    return { income, expense, net: income - expense, count, savings_rate: income > 0 ? (income - expense) / income * 100 : null };
+    return { income, expense, net: income - expense, count, incomes, savings_rate: income > 0 ? (income - expense) / income * 100 : null };
 }
 export const monthTotals = (uid: number, year: number, month: number): Promise<Totals> => periodTotals(uid, ...monthBounds(year, month));
 

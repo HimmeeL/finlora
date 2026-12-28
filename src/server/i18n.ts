@@ -122,7 +122,7 @@ export const inLanguage = (code: string): string => url(ctx().path, { ...ctx().q
 
 /** The EN | ID switch. */
 export const langSwitch = (extra = ''): Html => html`<nav class="lang-switch${extra && ' ' + extra}" aria-label="${t('Language')}">${each(LANGS, (name, code) =>
-    html`<a href="${inLanguage(code)}" hreflang="${code}" lang="${code}" title="${name}"${lang() === code && html` class="is-active" aria-current="true"`}>${code.toUpperCase()}</a>`)}</nav>`;
+    html`<a href="${inLanguage(code)}" hreflang="${code}" lang="${code}" aria-label="${code.toUpperCase()}: ${name}"${lang() === code && html` class="is-active" aria-current="true"`}>${code.toUpperCase()}</a>`)}</nav>`;
 
 /**
  * Texts that the scripts of the pages show. The page carries them as JSON (a data block, which the Content-Security-Policy lets

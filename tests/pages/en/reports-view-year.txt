@@ -2,13 +2,13 @@ Reports · Finlora
 Monthly Yearly
 2026
 Income
-Rp 42.185.000 new vs 2025
+Rp 42.185.000 Nothing to compare yet
 Spending
-Rp 22.426.500 new vs 2025
+Rp 22.426.500 Nothing to compare yet
 Kept (net)
 + Rp 19.758.500 47% of income
 Average per day
-Rp 61.952 188 transactions
+Rp 106.287 188 transactions
 Income vs spending by month
 All of 2026
 Income Spending
@@ -68,7 +68,7 @@ Rp 22.426.500
 100%
 new
 Share
-(chart) {"type":"doughnut","labels":["Housing","Food & drinks","Bills & utilities","Shopping","Education","Transport","Entertainment","Fees & charges"],"data":[10500000,3738000,2690000,2570000,1750000,621000,540000,17500],"colors":["#A97590","#9C4A7F","#DDB521","#E2569B","#9061D8","#2590E0","#16A08A","#8A7F76"]}
+(chart) {"type":"doughnut","labels":["Housing","Food & drinks","Bills & utilities","Shopping","Education","Transport","Entertainment","Fees & charges"],"data":[10500000,3738000,2690000,2570000,1750000,621000,540000,17500],"colors":["#B393EA","#A4469B","#F0B90B","#EC5AA8","#8A5CF0","#2D8CF0","#12B5A5","#7B88A6"]}
 8 categories
 Biggest expenses
 Kos rent 2 Dec 2026 BCA

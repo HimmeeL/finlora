@@ -104,19 +104,19 @@ function text_(w, code, minutes) {
 }
 
 function html_(w, code, minutes) {
-  return '<!doctype html><html><body style="margin:0;padding:0;background:#EEF7F1;">'
-    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF7F1;padding:32px 12px;'
+  return '<!doctype html><html><body style="margin:0;padding:0;background:#EEF3FF;">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FF;padding:32px 12px;'
     + 'font-family:\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;"><tr><td align="center">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#FFFFFF;'
     + 'border-radius:24px;padding:32px 28px;">'
-    + '<tr><td style="font-size:24px;font-weight:800;letter-spacing:-0.5px;color:#13261D;">Fi<span style="color:#1E9A6B;">note</span></td></tr>'
-    + '<tr><td style="padding-top:22px;font-size:17px;font-weight:700;color:#13261D;">' + w.title + '</td></tr>'
-    + '<tr><td style="padding-top:8px;font-size:14px;line-height:1.55;color:#4A5D53;">' + w.intro + '</td></tr>'
+    + '<tr><td style="font-size:24px;font-weight:800;letter-spacing:-0.5px;color:#121A33;">Fin<span style="color:#2F5BDE;">lora</span></td></tr>'
+    + '<tr><td style="padding-top:22px;font-size:17px;font-weight:700;color:#121A33;">' + w.title + '</td></tr>'
+    + '<tr><td style="padding-top:8px;font-size:14px;line-height:1.55;color:#4A5572;">' + w.intro + '</td></tr>'
     + '<tr><td align="center" style="padding:24px 0;">'
-    + '<div style="display:inline-block;background:#E6F5EC;border:1px solid #CBE8D7;border-radius:16px;padding:14px 24px;'
-    + 'font-family:Consolas,Menlo,monospace;font-size:32px;font-weight:700;letter-spacing:8px;color:#0F5C43;">' + code + '</div>'
+    + '<div style="display:inline-block;background:#E7EEFF;border:1px solid #CBD8FB;border-radius:16px;padding:14px 24px;'
+    + 'font-family:Consolas,Menlo,monospace;font-size:32px;font-weight:700;letter-spacing:8px;color:#2142A8;">' + code + '</div>'
     + '</td></tr>'
-    + '<tr><td style="font-size:13.5px;line-height:1.55;color:#4A5D53;">' + fill_(w.works, code, minutes) + ' ' + w.ignore + '</td></tr>'
-    + '<tr><td style="padding-top:18px;font-size:12px;line-height:1.5;color:#8A9A91;">' + w.never + '</td></tr>'
+    + '<tr><td style="font-size:13.5px;line-height:1.55;color:#4A5572;">' + fill_(w.works, code, minutes) + ' ' + w.ignore + '</td></tr>'
+    + '<tr><td style="padding-top:18px;font-size:12px;line-height:1.5;color:#66718F;">' + w.never + '</td></tr>'
     + '</table></td></tr></table></body></html>';
 }

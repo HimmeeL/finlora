@@ -86,13 +86,13 @@ ${onPhone() && html`<div class="card card--warm hint-card hint-card--short only-
         ${gauge(health.score)}
         <div>
             <h2 class="card__title" style="font-size:1.25rem">${t('Money health')} ${badge(health.grade, health.tone)}</h2>
-            <p class="text-2" style="margin-top:.375rem">${t('Saving, budgets, cushion and debts in one number. See what would raise it.')}</p>
+            <p class="text-2" style="margin-top:.375rem">${t(health.score === null ? 'Your score appears after a week of notes. See what it still needs.' : 'Saving, budgets, cushion and debts in one number. See what would raise it.')}</p>
         </div>
     </a>
 </section>
 
 <div class="grid grid-3">
-    ${statCard('income', 'arrow-down-left', t('Income this month'), bars('income'), figure(money(so.income), 'text-income'), statMeta(tn(so.count, '{n} transaction so far', '{n} transactions so far')))}
+    ${statCard('income', 'arrow-down-left', t('Income this month'), bars('income'), figure(money(so.income), 'text-income'), statMeta(tn(so.incomes, '{n} transaction so far', '{n} transactions so far')))}
     ${statCard('expense', 'arrow-up-right', t('Spending this month'), bars('expense'), figure(money(so.expense), 'text-expense'), statMeta(change === null ? t('Nothing to compare yet')
         : html`<span class="trend ${change > 0 ? 'trend--bad' : 'trend--good'}">${icon(change > 0 ? 'trending-up' : 'trending-down')}${pct(Math.abs(change))}</span> ${t('vs same day last month')}`))}
     ${statCard('warning', 'coin', t('Safe to spend per day'), sparkDays(), figure(perDay === null ? '-' : money(perDay)), statMeta(perDay !== null ? tn(days, 'from budgets · {n} day left', 'from budgets · {n} days left')
@@ -192,6 +192,7 @@ function endCard(end: Outlook, planned: Upcoming[], lastMonth: number, foreign: 
         [t(end.savings >= 0 ? 'Into savings' : 'Out of savings'), -end.savings],
         [t('Other scheduled changes'), end.other],
     ];
+    const known = !days || !!end.basis || lines.some(([, n]) => Math.abs(n) >= 1);   // else it would only be today's balance, called an estimate
     const notes = [
         end.end < 0 && t('That is below zero: spend less, or move a payment to next month.'),
         usual > 0 && (end.basis === 'months' ? tn(end.months, '"Usual" is what happened on the same days last month.', '"Usual" is the average of the same days in the last {n} months.')
@@ -204,7 +205,7 @@ function endCard(end: Outlook, planned: Upcoming[], lastMonth: number, foreign: 
         ${cardHead(t('End of the month'), { sign: 'calendar-stats', about: html`${t('Estimate for {date}', { date: fmtDayMonth(end.to) })} · <span class="nowrap">${days ? tn(days, '{n} day left', '{n} days left') : t('Last day')}</span>` })}
         <div class="card__body dash-end__body">
             ${monthLine(planned.filter((p) => p.date > today() && p.date <= end.to).map((p) => ({ date: p.date, income: ['scheduled_income', 'receivable_due'].includes(p.kind) })))}
-            <div class="stack-sm">
+            ${known ? html`<div class="stack-sm">
                 <span class="stat__value ${end.end < 0 && 'text-expense'}">≈ ${smallRp(moneyShort(end.end))}</span>
                 <span class="text-sm text-2">${Math.abs(more) >= 1000 ? html`<span class="trend ${up ? 'trend--good' : 'trend--bad'}">${icon(up ? 'trending-up' : 'trending-down')}</span> ${t(up ? '{amount} more than now' : '{amount} less than now', { amount: moneyShort(Math.abs(more)) })}` : t('About the same as now')}</span>
                 ${end.spent > 0 && html`<p class="text-sm text-2">${th(lastMonth > 0 ? 'Spending this month: about {amount} (last month {last}).' : 'Spending this month: about {amount}.', { amount: html`<strong class="nowrap">${moneyShort(end.spent)}</strong>`, last: short(lastMonth) })}</p>`}
@@ -216,18 +217,19 @@ function endCard(end: Outlook, planned: Upcoming[], lastMonth: number, foreign: 
             ${notes && html`<details class="fold dash-end__notes">
                 <summary>${icon('info-circle')} ${t('How this is worked out')}${icon('chevron-down')}</summary>
                 <p class="text-xs text-2">${notes}</p>
-            </details>`}
+            </details>`}` : emptyState('calendar-stats', t('No estimate yet'), t('After a week of notes Finlora works out here how your month will probably end.'))}
         </div>
     </div>`;
 }
 
-/** The month so far as a stream: the five biggest categories, the rest, and what is kept. */
+/** The month so far as a stream: the biggest categories, the rest, and what is kept. */
 async function flowCard(uid: number, so: Totals, from: string, month: string): Promise<Html> {
     const spent = await categoryBreakdown(uid, 'expense', from, today());
+    const own = spent.length > 6 ? 5 : 6;   // (a rest of one category would only hide its name)
     const flows = [
-        ...spent.slice(0, 5).map((c) => ({ name: dn(c.name), amount: c.total, color: paletteHex(c.color) })),
-        { name: t('Everything else'), amount: sum(spent.slice(5).map((c) => c.total)), color: '#8A7F76' },
-        { name: t('You keep'), amount: so.net, color: '#1E7F5C' },
+        ...spent.slice(0, own).map((c) => ({ name: dn(c.name), amount: c.total, color: paletteHex(c.color) })),
+        { name: t('Everything else'), amount: sum(spent.slice(own).map((c) => c.total)), color: paletteHex('slate') },
+        { name: t('You keep'), amount: so.net, color: '#17BF86' },
     ];
     return html`<section class="card dash-flow">
     ${cardHead(t('Where your rupiah goes'), { about: so.net < 0 ? t('{month} so far, you spent {amount} more than you earned', { month, amount: money(-so.net) }) : t('{month} so far', { month }), right: allLink('/reports', t('Full report')) })}
@@ -239,10 +241,10 @@ async function flowCard(uid: number, so: Totals, from: string, month: string): P
 
 const monthsCard = (months: MonthOf[]): Html => html`<div class="card dash-months">
         ${cardHead(t('Income vs spending'), { sign: 'chart-bar', about: t('Last 6 months'), right: html`<span class="legend"><span><i class="key key--income"></i>${t('Income')}</span><span><i class="key key--expense"></i>${t('Spending')}</span></span>` })}
-        <div class="card__body"><div class="chart-box">${chart('chart-flow', t('Income and spending for the last six months'), {
+        <div class="card__body">${!months.some((m) => m.income || m.expense) ? emptyState('chart-bar', t('Nothing to compare yet'), t('Your income and spending stand side by side here, month by month.')) : html`<div class="chart-box">${chart('chart-flow', t('Income and spending for the last six months'), {
     type: 'bar', labels: months.map((m) => m.label),
     datasets: [{ label: t('Income'), data: months.map((m) => m.income), color: 'income' }, { label: t('Spending'), data: months.map((m) => m.expense), color: 'expense' }],
-})}</div></div>
+})}</div>`}</div>
     </div>`;
 
 function budgetsCard(budgets: Budget[]): Html {
@@ -267,7 +269,7 @@ function budgetsCard(budgets: Budget[]): Html {
 
 const insightsCard = (insights: Insight[]): Html => html`<div class="card dash-insights">
         ${cardHead(t('Insights'), { sign: 'bulb', right: allLink('/reports', t('Reports')) })}
-        <div class="card__body--flush">${insights.map(({ icon: sign, tone, text }, i) => html`
+        <div class="card__body--flush">${!insights.length && emptyState('bulb', t('No patterns yet'), t('Record a few transactions this month and Finlora will start spotting patterns for you.'))}${insights.map(({ icon: sign, tone, text }, i) => html`
             <div class="insight${i > 3 ? ' only-wide' : i > 2 && ' hide-sm'}">
                 <span class="icon-tile icon-tile--sm is-${tone}">${icon(sign)}</span>
                 <p>${text}</p>

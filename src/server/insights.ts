@@ -2,6 +2,7 @@
  * What the figures say: the money health score, how the month will probably end, observations about it, and the calendar of
  * spending. Nothing here writes anything, and every figure comes from finance.ts.
  */
+import { perRequest } from './ctx.ts';
 import { accountCurrencies } from './currency.ts';
 import { row, rows, scalar, type Row } from './db.ts';
 import { budgetStatus, categoryBreakdown, dailyExpense, debtsWithBalance, debtTotals, ledgerSql, monthlySeries, netWorth, periodTotals, sum } from './finance.ts';
@@ -13,16 +14,35 @@ import { addDays, addMonths, dayOf, daysBetween, daysIn, monthBounds, shiftMonth
 // ---------------------------------------------------------------------------
 // Money health
 // ---------------------------------------------------------------------------
-/** What comes in and goes out in an average month, over the last months (this one counts as far as it has come). */
+const first = perRequest(() => new Map<number, Promise<string | null>>());
+/** The day of the first income or spending that was written down. null: none yet. */
+export function firstNote(uid: number): Promise<string | null> {
+    if (!first().has(uid)) first().set(uid, scalar("SELECT MIN(date) FROM transactions WHERE user_id = ? AND type IN ('income', 'expense')", [uid]));
+    return first().get(uid)!;
+}
+/** After so many days of notes Finlora knows what is usual: only then there are a score and an estimate. */
+export const WEEK = 7;
+
+/** What comes in and goes out in an average month, over the last months (this one counts as far as it has come, and those before the first note not at all). */
 export async function monthlyAverages(uid: number, months = 3): Promise<{ income: number; expense: number; allIncome: number; allExpense: number }> {
-    const series = await monthlySeries(uid, months, ...yearMonth());
+    const all = await monthlySeries(uid, months, ...yearMonth()), series = all.slice(Math.max(0, all.findIndex((m) => m.income > 0 || m.expense > 0)));
     const allIncome = sum(series.map((m) => m.income)), allExpense = sum(series.map((m) => m.expense));
-    const length = Math.max(1, months - 1 + dayOf() / daysIn());
+    const length = Math.max(1, series.length - 1 + dayOf() / daysIn());
     return { income: allIncome / length, expense: allExpense / length, allIncome, allExpense };
 }
 
-export interface HealthPart { label: string; icon: string; max: number; points: number; pct: number; value: string; tip: string }
-export interface Health { score: number; grade: string; tone: string; parts: HealthPart[]; average: { income: number; expense: number }; cushion: number }
+/** points: null while there is nothing to count. */
+export interface HealthPart { label: string; icon: string; max: number; points: number | null; pct: number; value: string; tip: string }
+export interface Health {
+    /** null: not enough is written down for one yet; "has" says what there is. */
+    score: number | null; grade: string; tone: string;
+    /** How many days of notes it rests on, while they are few (less than a month). */
+    early: number | null;
+    has: { income: boolean; spending: boolean; days: number };
+    parts: HealthPart[]; average: { income: number; expense: number };
+    /** Months of usual spending that the money would last. null: what is usual isn't known yet. */
+    cushion: number | null;
+}
 
 /**
  * A score of 0 to 100 from four parts, each with a short explanation and a tip:
@@ -30,47 +50,51 @@ export interface Health { score: number; grade: string; tone: string; parts: Hea
  *   budget (25)    the budgets of this month that are still within their limit
  *   cushion (25)   months of spending that accounts and savings would cover (6 or more: full marks)
  *   debt (20)      what is owed compared with a month's income, minus what is overdue
+ * There is no score, and no points, before income, spending and a week of notes. Without budgets it is the share of the other three.
  */
 export async function financialHealth(uid: number): Promise<Health> {
     const average = await monthlyAverages(uid), worth = await netWorth(uid), debts = await debtTotals(uid), budgets = await budgetStatus(uid, ...yearMonth());
     const within = (points: number, max: number): number => Math.max(0, Math.min(max, points));
+    const since = await firstNote(uid), days = since ? Math.max(0, Math.min(WEEK, daysBetween(since, today()) + 1)) : 0, has = { income: average.allIncome > 0, spending: average.allExpense > 0, days };
+    const known = has.income && has.spending && days >= WEEK;
+    const young = !!since && since > addMonths(today(), -2), missing = t(!has.income ? 'No income recorded yet' : !has.spending ? 'No spending recorded yet' : 'Known after a week of notes');
 
-    const rate = average.allIncome > 0 ? (average.allIncome - average.allExpense) / average.allIncome * 100 : null;
+    const rate = has.income ? (average.allIncome - average.allExpense) / average.allIncome * 100 : 0;
     const saving = {
-        label: t('Saving rate'), icon: 'pig-money', max: 30, points: rate === null ? 0 : within(rate / 20 * 30, 30),
-        value: rate === null ? t('No income recorded yet') : t('{pct} of income kept (3 months)', { pct: pct(rate) }),
-        tip: t(rate === null ? 'Record your income so Finlora can work out how much you keep.'
-            : rate >= 20 ? 'Great, you keep at least a fifth of what you earn.'
-                : rate > 0 ? 'Try to keep 20% of your income. Trimming one category goes a long way.'
-                    : 'You spent more than you earned lately. Start with your biggest category.'),
+        label: t('Saving rate'), icon: 'pig-money', max: 30, points: within(rate / 20 * 30, 30), value: !known ? missing : young ? t('{pct} of income kept since {date}', { pct: pct(rate), date: fmtDate(since) }) : t('{pct} of income kept (3 months)', { pct: pct(rate) }),
+        tip: t(!known ? 'Shows how much of your income you keep. 20% or more is full marks.' : rate >= 20 ? 'Great, you keep at least a fifth of what you earn.'
+            : rate > 0 ? 'Try to keep 20% of your income. Trimming one category goes a long way.' : 'You spent more than you earned lately. Start with your biggest category.'),
     };
 
     const [ok, careful, over] = ['ok', 'warning', 'over'].map((state) => budgets.filter((b) => b.state === state).length);
     const budget = {
         label: t('Budget discipline'), icon: 'chart-donut', max: 25,
-        ...!budgets.length ? { points: 10, value: t('No budgets this month'), tip: t('Set a budget for your top 3 spending categories.') } : {
+        ...!budgets.length ? { points: null, value: t('No budgets this month'), tip: t('Set a budget for your top 3 spending categories.') } : {
             points: 25 * (ok + 0.5 * careful) / budgets.length, value: t('{ok} of {total} budgets on track', { ok, total: budgets.length }),
             tip: over > 0 ? tn(over, '{n} budget is over the limit. Slow down there for the rest of the month.', '{n} budgets are over the limit. Slow down there for the rest of the month.')
                 : t(careful > 0 ? 'Some budgets are close to their limit. Keep an eye on them.' : 'Every budget is within its limit. Nice work.'),
         },
     };
 
-    const atHand = Math.max(0, worth.accounts + worth.savings), months = average.expense > 0 ? atHand / average.expense : atHand > 0 ? 6 : 0;
+    const months = known ? Math.max(0, worth.accounts + worth.savings) / average.expense : 0;
     const cushion = {
-        label: t('Emergency cushion'), icon: 'shield-check', max: 25, points: within(months / 6 * 25, 25), value: t('{n} months of spending covered', { n: digits(months, 1) }),
-        tip: t(months >= 6 ? 'You could cover half a year of spending. Well protected.' : months >= 3 ? 'Good start. Keep building towards 6 months.' : 'Aim for at least 3 months of spending set aside.'),
+        label: t('Emergency cushion'), icon: 'shield-check', max: 25, points: within(months / 6 * 25, 25), value: known ? t('{n} months of spending covered', { n: digits(months, 1) }) : missing,
+        tip: t(!known ? 'Shows how many months your money would last. 6 or more is full marks.' : months >= 6 ? 'You could cover half a year of spending. Well protected.'
+            : months >= 3 ? 'Good start. Keep building towards 6 months.' : 'Aim for at least 3 months of spending set aside.'),
     };
 
-    const load = average.income > 0 ? debts.debt / average.income : debts.debt > 0 ? 3 : 0;
     const debt = {
-        label: t('Debt load'), icon: 'file-invoice', max: 20, points: Math.max(0, 20 - load / 3 * 20 - 5 * debts.overdue),
-        value: debts.debt > 0 ? t('{amount} still owed', { amount: money(debts.debt) }) : t('No debts'),
-        tip: t(debts.overdue > 0 ? 'You have overdue items. Settle or reschedule them first.' : debts.debt > 0 ? 'Keep paying it down steadily.' : 'Debt-free. Keep it that way.'),
+        label: t('Debt load'), icon: 'file-invoice', max: 20, points: Math.max(0, 20 - (known ? debts.debt / average.income : 0) / 3 * 20 - 5 * debts.overdue),
+        value: debts.debt > 0 ? t('{amount} still owed', { amount: money(debts.debt) }) : t(known ? 'No debts' : 'No debts recorded'),
+        tip: t(debts.overdue > 0 ? 'You have overdue items. Settle or reschedule them first.' : debts.debt > 0 ? 'Keep paying it down steadily.' : known ? 'Debt-free. Keep it that way.' : 'Shows what you owe compared with a month of income.'),
     };
 
-    const parts = [saving, budget, cushion, debt].map((p) => ({ ...p, pct: p.points / p.max * 100 })), score = round(sum(parts.map((p) => p.points)));
+    const parts = [saving, budget, cushion, debt].map((p) => ({ ...p, points: known ? p.points : null, pct: known ? (p.points ?? 0) / p.max * 100 : 0 })), counted = parts.filter((p) => p.points !== null);
+    if (!known) return { score: null, grade: t('No score yet'), tone: 'neutral', early: null, has, parts, average, cushion: null };
+    const score = round(sum(counted.map((p) => p.points!)) / sum(counted.map((p) => p.max)) * 100);
     const [grade, tone] = score >= 80 ? ['Excellent', 'green'] : score >= 60 ? ['Good', 'lime'] : score >= 40 ? ['Fair', 'amber'] : ['Needs attention', 'rose'];
-    return { score, grade: t(grade), tone, parts, average, cushion: months };
+    const span = daysBetween(since!, today()) + 1;
+    return { score, grade: t(grade), tone, early: span < 30 ? span : null, has, parts, average, cushion: months };
 }
 
 // ---------------------------------------------------------------------------
@@ -109,7 +133,7 @@ export async function monthOutlook(uid: number): Promise<Outlook> {
     }
 
     // What usually still happens in these days: the same days of the last three months in which Finlora was used
-    const first: string | null = await scalar("SELECT MIN(date) FROM transactions WHERE user_id = ? AND type IN ('income', 'expense')", [uid]);
+    const first = await firstNote(uid);
     const past = new Map((await rows(`SELECT TO_CHAR(date, 'YYYY-MM') AS ym, SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END) AS income,
                      SUM(CASE WHEN type = 'income' AND EXTRACT(DAY FROM date) > ? THEN amount ELSE 0 END) AS income_rest,
                      SUM(CASE WHEN type = 'expense' AND EXTRACT(DAY FROM date) > ? THEN amount ELSE 0 END) AS expense_rest
@@ -129,7 +153,7 @@ export async function monthOutlook(uid: number): Promise<Outlook> {
         usualIn = Math.min(average('income_rest'), Math.max(0, average('income') - so.income));   // money that already came in earlier this month doesn't come a second time
     } else if (first) {
         const noted = daysBetween(first > from ? first : from, now) + 1;
-        if (noted >= 7) {
+        if (noted >= WEEK) {
             basis = 'days';
             const largest: number = await scalar("SELECT MAX(amount) FROM transactions WHERE user_id = ? AND type = 'expense' AND date BETWEEN ? AND ?", [uid, from, now]) ?? 0;
             usualOut = (so.expense - largest) / noted * days;
@@ -154,7 +178,7 @@ export async function monthOutlook(uid: number): Promise<Outlook> {
 // ---------------------------------------------------------------------------
 export interface Insight { icon: string; tone: 'income' | 'expense' | 'warning' | 'neutral'; text: Html }
 
-/** Observations about this month, in plain language. */
+/** Observations about this month, in plain language; none while there is nothing to observe. */
 export async function spendingInsights(uid: number): Promise<Insight[]> {
     const found: Insight[] = [], add = (icon: string, tone: Insight['tone'], text: Html): void => { found.push({ icon, tone, text }); };
     const strong = (text: string): Html => html`<strong>${text}</strong>`;
@@ -187,7 +211,8 @@ export async function spendingInsights(uid: number): Promise<Insight[]> {
         add('receipt', 'neutral', th('Largest expense so far: {title} ({amount}, {date}).', { title: strong(dn(largest.title)), amount: money(largest.amount), date: fmtDate(largest.date) }));
     }
 
-    const weekdays = await row(`SELECT CAST(EXTRACT(DOW FROM date) AS INTEGER) AS day, SUM(amount) AS total FROM transactions
+    const since = await firstNote(uid);   // (one shopping trip is no habit: three weeks of notes)
+    const weekdays = since && since <= addDays(now, -21) && await row(`SELECT CAST(EXTRACT(DOW FROM date) AS INTEGER) AS day, SUM(amount) AS total FROM transactions
              WHERE user_id = ? AND type = 'expense' AND date BETWEEN ? AND ? GROUP BY EXTRACT(DOW FROM date) ORDER BY total DESC LIMIT 1`, [uid, addDays(now, -90), now]);
     if (weekdays) {
         const names = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
@@ -197,27 +222,27 @@ export async function spendingInsights(uid: number): Promise<Insight[]> {
     if (so.income > 0 && so.net > 0) {
         add('sparkles', 'income', th('So far you kept {amount} this month. Consider moving part of it to a savings goal.', { amount: strong(moneyShort(so.net)) }));
     }
-    if (!found.length) add('notes', 'neutral', html`${t('Record a few transactions this month and Finlora will start spotting patterns for you.')}`);
     return found;
 }
 
 // ---------------------------------------------------------------------------
 // The calendar of spending
 // ---------------------------------------------------------------------------
-export interface Heatmap { days: { date: string; amount: number; level: number }[]; total: number; free: number }
+export interface Heatmap { days: { date: string; amount: number; level: number; noted: boolean }[]; total: number; free: number | null }
 
-/** What was spent on each day of a month, and how dark its square is (0 to 4, compared with the biggest day). free: days without spending, up to today. */
+/** What was spent on each day of a month, and how dark its square is (0 to 4, compared with the biggest day). noted: from the first note up to today; free: days without spending, from the first note up to today; null: there are no notes from this month. */
 export async function monthHeatmap(uid: number, year: number, month: number): Promise<Heatmap> {
-    const [from, to] = monthBounds(year, month), spent = await dailyExpense(uid, from, to < today() ? to : today()), most = Math.max(0, ...spent.values());
+    const [from, to] = monthBounds(year, month), spent = await dailyExpense(uid, from, to < today() ? to : today()), most = Math.max(0, ...spent.values()), since = await firstNote(uid);
     const days = Array.from({ length: daysIn(from) }, (_, i) => {
         const date = addDays(from, i), amount = spent.get(date) ?? 0;
-        return { date, amount, level: amount > 0 ? Math.min(4, Math.max(1, Math.ceil(amount / most * 4))) : 0 };
+        return { date, amount, level: amount > 0 ? Math.min(4, Math.max(1, Math.ceil(amount / most * 4))) : 0, noted: !!since && date >= since && date <= today() };
     });
-    return { days, total: sum(spent.values()), free: days.filter((d) => d.amount <= 0 && d.date <= today()).length };
+    const noted = days.filter((d) => d.noted);
+    return { days, total: sum(spent.values()), free: noted.length ? noted.filter((d) => d.amount <= 0).length : null };
 }
 
 export const heatmap = ({ days }: Heatmap): Html => html`<div class="heatmap">${Array.from({ length: 7 }, (_, i) =>
     html`<span class="heatmap__dow">${dayNameShort(addDays('2024-01-01', i))}</span>`)}${/* (that was a Monday) */
-    Array.from({ length: (weekday(days[0].date) + 6) % 7 }, () => html`<span class="heatmap__day is-empty"></span>`)}${each(days, ({ date, amount, level }) =>
-    html`<span class="heatmap__day${date === today() && ' is-today'}" data-l="${level}" title="${fmtDate(date)}: ${amount > 0 ? money(amount) : t('no spending')}">${dayOf(date)}${amount > 0
+    Array.from({ length: (weekday(days[0].date) + 6) % 7 }, () => html`<span class="heatmap__day is-empty"></span>`)}${each(days, ({ date, amount, level, noted }) =>
+    html`<span class="heatmap__day${date === today() && ' is-today'}" data-l="${level}" data-tip role="img" aria-label="${fmtDate(date)}${amount > 0 ? `: ${money(amount)}` : noted && `: ${t('no spending')}`}">${dayOf(date)}${amount > 0
         && html`<span>${moneyShort(amount).replace('Rp', '').replaceAll(NBSP, '').replace(/^(\d{3}),\d/, '$1')}</span>`/* "250jt", not "250,2jt": the squares are small */}</span>`)}</div>`;

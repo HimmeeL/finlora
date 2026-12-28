@@ -2,10 +2,10 @@
 import { requireLogin } from '../auth.ts';
 import { input } from '../ctx.ts';
 import { rows, type Row } from '../db.ts';
-import { categoryBreakdown, dailyExpense, entryUrl, monthlySeries, periodTotals, type MonthOf, type Movement, type Slice, type Totals } from '../finance.ts';
+import { categoryBreakdown, dailyExpense, entryUrl, monthlySeries, periodTotals, type MonthOf, type Movement, type Slice, type Totals, sum } from '../finance.ts';
 import { html, type Html, type Put } from '../html.ts';
 import { dn, fmtDate, monthName, t, tn } from '../i18n.ts';
-import { heatmap, monthHeatmap } from '../insights.ts';
+import { firstNote, heatmap, monthHeatmap } from '../insights.ts';
 import { appPage } from '../layout.ts';
 import { money, moneyShort, pct } from '../money.ts';
 import { daysBetween, daysIn, monthBounds, parseYm, shiftMonth, today, yearMonth } from '../time.ts';
@@ -44,7 +44,7 @@ export async function reports(): Promise<Html> {
 
     return appPage({
         title: t('Reports'), active: 'reports', subtitle: t('How your money moved in {period}', { period: shown.name }), charts: true,
-        actions: html`<button type="button" class="btn btn-ghost btn-icon" data-print aria-label="${t('Print')}" title="${t('Print')}">${icon('printer')}</button>`,
+        actions: html`<button type="button" class="btn btn-ghost btn-icon" data-print aria-label="${t('Print')}" data-tip>${icon('printer')}</button>`,
     }, html`
 <div class="row-between wrap">
     ${tabs(t('Period'), [
@@ -54,7 +54,7 @@ export async function reports(): Promise<Html> {
     ${yearly ? yearSwitcher(shown.year) : monthSwitcher(shown.year, shown.month)}
 </div>
 
-${figures(shown, before, totals, old, yearly ? [] : await monthlySeries(uid, 6, shown.year, shown.month))}
+${figures(shown, before, totals, old, yearly ? [] : await monthlySeries(uid, 6, shown.year, shown.month), await firstNote(uid))}
 
 <div class="grid grid-main">
     ${yearly ? await yearChart(uid, shown, totals) : await paceChart(uid, shown, before, totals.expense + old.expense)}
@@ -85,16 +85,17 @@ function trend(now: number, before: number, moreIsGood: boolean): Html {
 }
 
 /** The four figures at the top. months: for the small bars beside income and spending. */
-function figures(shown: Period, before: Period, now: Totals, old: Totals, months: MonthOf[]): Html {
+function figures(shown: Period, before: Period, now: Totals, old: Totals, months: MonthOf[], since: string | null): Html {
     const card = (name: string, ...rest: Put[]): Html => html`<div class="card stat">
         <span class="stat__label">${name}</span>
         ${rest}
     </div>`;
     const bars = (what: 'income' | 'expense'): Html | '' => sparkBars(months.map((m) => ({ month: m.month, amount: m[what] })), what);
-    const versus = t('vs {period}', { period: before.name }), days = Math.max(1, daysBetween(shown.from, shown.to < today() ? shown.to : today()) + 1);
+    const versus = (what: Html, past: number): Put => past > 0 ? html`${what} ${t('vs {period}', { period: before.name })}` : t('Nothing to compare yet'), begin = since && since > shown.from ? since : shown.from;   // (days before the first note are no days without spending)
+    const days = Math.max(1, daysBetween(begin, shown.to < today() ? shown.to : today()) + 1);
     return html`<div class="grid grid-4">
-    ${card(t('Income'), bars('income'), figure(money(now.income), 'text-income'), statMeta(html`${trend(now.income, old.income, true)} ${versus}`))}
-    ${card(t('Spending'), bars('expense'), figure(money(now.expense), 'text-expense'), statMeta(html`${trend(now.expense, old.expense, false)} ${versus}`))}
+    ${card(t('Income'), bars('income'), figure(money(now.income), 'text-income'), statMeta(versus(trend(now.income, old.income, true), old.income)))}
+    ${card(t('Spending'), bars('expense'), figure(money(now.expense), 'text-expense'), statMeta(versus(trend(now.expense, old.expense, false), old.expense)))}
     ${card(t('Kept (net)'), figure(amount(now.net)), statMeta(now.savings_rate === null ? t('No income') : t('{pct} of income', { pct: pct(now.savings_rate) })))}
     ${card(t('Average per day'), figure(money(shown.from <= today() ? now.expense / days : 0)), statMeta(tn(now.count, '{n} transaction', '{n} transactions')))}
 </div>`;
@@ -126,17 +127,19 @@ async function paceChart(uid: number, shown: Period, before: Period, spent: numb
             return day > to || day > today() ? null : all += perDay.get(day) ?? 0;
         });
     };
-    return chartCard('chart-line', t('Spending pace'), t('Running total this month compared with {period}', { period: before.name }), [['key--expense', name], ['c-slate', before.name]],
+    const earlier = await running(before), compare = earlier.some((n) => n);
+    return chartCard('chart-line', t('Spending pace'), compare ? t('Running total this month compared with {period}', { period: before.name }) : t('Running total this month'),
+        [['key--expense', name], ...compare ? [['c-slate', before.name] as [string, string]] : []],
         spent > 0 ? chart('chart-main', t('Chart'), { type: 'line', labels: Array.from({ length }, (_, i) => String(i + 1)), datasets: [
             { label: name, data: await running(shown), color: 'expense', fill: true },
-            { label: before.name, data: await running(before), color: paletteHex('slate'), dashed: true }] }) : '',
+            ...compare ? [{ label: before.name, data: earlier, color: paletteHex('slate'), dashed: true }] : []] }) : '',
         t('No spending in {period}', { period: shown.name }));
 }
 
 async function calendar(uid: number, { year, month }: Period): Promise<Html> {
     const days = await monthHeatmap(uid, year, month);
     return html`<div class="card">
-        ${cardHead(t('Spending calendar'), { sign: 'calendar-heart', about: tn(days.free, '{n} no-spend day so far', '{n} no-spend days so far') })}
+        ${cardHead(t('Spending calendar'), { sign: 'calendar-heart', about: days.free === null ? '' : tn(days.free, '{n} no-spend day so far', '{n} no-spend days so far') })}
         <div class="card__body stack">
             ${heatmap(days)}
             <div class="heatmap-legend">${t('Less')} <i></i><i></i><i></i><i></i><i></i> ${t('More')}</div>
@@ -176,12 +179,17 @@ function byCategory(shown: Period, before: Period, all: Slice[], old: Map<string
     </div>`;
 }
 
-const shares = (all: Slice[]): Html => html`<div class="card">
+/** A ring of at most nine parts: thirty slivers would be pebbles. The table beside it names them all. */
+function shares(all: Slice[]): Html {
+    const own = all.length > 9 ? 8 : 9, rest = sum(all.slice(own).map((c) => c.total));
+    const parts = [...all.slice(0, own).map((c) => ({ name: dn(c.name), total: c.total, color: paletteHex(c.color) })), ...rest > 0 ? [{ name: t('Everything else'), total: rest, color: 'rest' }] : []];
+    return html`<div class="card">
             ${cardHead(t('Share'), { sign: 'chart-pie' })}
             <div class="card__body"><div class="donut-wrap chart-box--sm">${chart('chart-cats', t('Spending share by category'), {
-    type: 'doughnut', labels: all.map((c) => dn(c.name)), data: all.map((c) => c.total), colors: all.map((c) => paletteHex(c.color)) })}
+    type: 'doughnut', labels: parts.map((p) => p.name), data: parts.map((p) => p.total), colors: parts.map((p) => p.color) })}
                 <div class="donut-center"><div><strong>${all.length}</strong><small>${t(all.length === 1 ? 'category' : 'categories')}</small></div></div></div></div>
         </div>`;
+}
 
 /** The largest expenses. beside: how many of them stand there while the categories are next to them; the others only where the card is alone. */
 const biggest = (all: Row[], beside: number): Html => html`<div class="card">

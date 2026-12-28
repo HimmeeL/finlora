@@ -173,12 +173,12 @@ function hero(user: User | null): Html {
 // ---------------------------------------------------------------------------
 function oneMonth(): Html {
     const flows: Flow[] = [
-        { name: t('Housing'), amount: 1500000, color: '#9C4A7F' },
-        { name: t('Food & drinks'), amount: 1280000, color: '#E2569B' },
-        { name: t('Bills'), amount: 735000, color: '#DDB521' },
-        { name: t('Transport'), amount: 410000, color: '#84B814' },
-        { name: t('Shopping'), amount: 310000, color: '#16A08A' },
-        { name: t('You keep'), amount: 3265000, color: '#1E7F5C' },
+        { name: t('Housing'), amount: 1500000, color: '#8A5CF0' },
+        { name: t('Food & drinks'), amount: 1280000, color: '#EC5AA8' },
+        { name: t('Bills'), amount: 735000, color: '#F0B90B' },
+        { name: t('Transport'), amount: 410000, color: '#2D8CF0' },
+        { name: t('Shopping'), amount: 310000, color: '#A4469B' },
+        { name: t('You keep'), amount: 3265000, color: '#17BF86' },
     ];
     return html`<section class="lp-section" aria-labelledby="flow-title">
         <div class="lp-container">
@@ -295,23 +295,24 @@ function features(): Html {
             ${sectionHead('features-title', t('Everything your money touches'), t('What came in, what went out, where it sits now and what is coming next.'))}
             <div class="lp-bento">
                 ${tile('accounts', t('All your accounts, one balance'), t('Bank, e-wallet, cash and investments. Every balance is worked out from its own history.'), html`<div class="lp-cards" data-shuffle aria-hidden="true">
-                        ${card(0, 'lime', 'cash', t('Cash'), 650000, [7.1, 6.2, 8.4, 7.7, 6.9, 5.2, 8.8, 8.1, 7.5, 6.5])}
-                        ${card(1, 'pink', 'device-mobile', 'GoPay', 865000, [3.2, 5.9, 4.8, 4.1, 7.6, 6.9, 5.8, 9.7, 9.1, 8.6])}
+                        ${card(0, 'mint', 'cash', t('Cash'), 650000, [7.1, 6.2, 8.4, 7.7, 6.9, 5.2, 8.8, 8.1, 7.5, 6.5])}
+                        ${card(1, 'gold', 'device-mobile', 'GoPay', 865000, [3.2, 5.9, 4.8, 4.1, 7.6, 6.9, 5.8, 9.7, 9.1, 8.6])}
                         ${card(2, 'blue', 'building-bank', 'BCA', 16950000, [9.2, 9.0, 8.1, 7.6, 14.9, 14.2, 13.1, 12.7, 12.2, 17.6, 17.1, 16.9])}
                     </div>`)}
                 ${tile('health', t('Money health score'), t('Saving rate, budgets, emergency cushion and debts in one number, with a tip for each.'), html`<div class="lp-gauge" aria-hidden="true">
-                        <svg viewBox="0 0 200 116"><defs><linearGradient id="gg"><stop stop-color="#E89AC0"/><stop offset=".5" stop-color="#C9DE6A"/><stop offset="1" stop-color="#1E9A6B"/></linearGradient></defs>
+                        <svg viewBox="0 0 200 116"><defs><linearGradient id="gg"><stop stop-color="#8A5CF0"/><stop offset=".5" stop-color="#2D8CF0"/><stop offset="1" stop-color="#17BF86"/></linearGradient><radialGradient id="gauge-c" cx=".34" cy=".28" r=".8"><stop stop-color="#FFF4B8"/><stop offset=".5" stop-color="#FFDC4A"/><stop offset="1" stop-color="#F3BC1C"/></radialGradient></defs>
                             <path d="M14 104a86 86 0 0 1 172 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="18" stroke-linecap="round"/>
-                            <path class="lp-gauge__arc" pathLength="100" d="M14 104a86 86 0 0 1 172 0" fill="none" stroke="url(#gg)" stroke-width="18" stroke-linecap="round"/></svg>
+                            <path class="lp-gauge__arc" pathLength="100" d="M14 104a86 86 0 0 1 172 0" fill="none" stroke="url(#gg)" stroke-width="18" stroke-linecap="round"/>
+                            <g class="lp-gauge__coin"><circle cx="14" cy="104" r="12" fill="url(#gauge-c)" stroke="#fff" stroke-width="3"/></g></svg>
                         <b class="num" data-count>82</b>
                     </div>`, true)}
-                ${tile('goal', t('Savings goals'), t('Give it a target and a date. Finlora tells you how much to put aside each month.'), html`<div class="lp-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16A08A"/><stop offset="1" stop-color="#2D8CF0"/></linearGradient></defs><circle cx="60" cy="60" r="50"/><circle class="lp-ring__v" pathLength="100" cx="60" cy="60" r="50"/></svg><i class="ti ti-device-laptop"></i><b class="num"><span data-count>60</span>%</b></div>`, true)}
+                ${tile('goal', t('Savings goals'), t('Give it a target and a date. Finlora tells you how much to put aside each month.'), html`<div class="lp-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17BF86"/><stop offset="1" stop-color="#2D8CF0"/></linearGradient></defs><circle cx="60" cy="60" r="50"/><circle class="lp-ring__v" pathLength="100" cx="60" cy="60" r="50"/><circle class="lp-ring__coin" cx="110" cy="60" r="9"/></svg><i class="ti ti-device-laptop"></i><b class="num"><span data-count>60</span>%</b></div>`, true)}
                 ${tile('budget', t('Budgets that answer back'), t('What is spent, what is left and how much a day you can still use.'), html`<div class="lp-bars" aria-hidden="true">${([[t('Food & drinks'), 64], [t('Transport'), 91], [t('Shopping'), 41]] as const).map(([name, used], i) => html`
                         <div${used > 80 && html` class="is-near"`}><span>${name}<b class="num"><span data-count>${used}</span>%</b></span><i><em style="--w:${used}%;--i:${i}"></em></i></div>`)}
                     </div>`)}
                 ${tile('cal', t('Spending calendar'), t('Spot expensive days and celebrate the no-spend ones.'), html`<div class="lp-heat" aria-hidden="true">${calendar.map((level, i) => html`<i data-l="${level}" style="--i:${i}"></i>`)}</div>`, true)}
                 ${tile('ahead', t('See the end of the month early'), t('From your balance, what is planned and what you usually spend, Finlora estimates how the month ends.'), html`<div class="lp-ahead" aria-hidden="true">
-                        <svg viewBox="0 0 480 150"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2590E0" stop-opacity=".32"/><stop offset="1" stop-color="#2590E0" stop-opacity="0"/></linearGradient></defs>
+                        <svg viewBox="0 0 480 150"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2D8CF0" stop-opacity=".32"/><stop offset="1" stop-color="#2D8CF0" stop-opacity="0"/></linearGradient></defs>
                             <path class="lp-ahead__area" fill="url(#ga)" d="M0 96C28 96 34 30 62 32S108 70 140 74 176 92 206 94 246 64 274 66 304 82 318 84V150H0Z"/>
                             <path class="lp-ahead__line" pathLength="100" d="M0 96C28 96 34 30 62 32S108 70 140 74 176 92 206 94 246 64 274 66 304 82 318 84"/>
                             <path class="lp-ahead__next" d="M318 84C352 88 372 104 402 106S446 112 470 114"/>

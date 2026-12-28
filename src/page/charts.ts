@@ -6,7 +6,7 @@
    changes in place (live.ts) and other figures stand there, the chart moves on to them.
    Finote.charts.redraw(): all of them again, in the colours of now.
    ============================================================================= */
-import { $$ } from './lib/dom';
+import { $, $$ } from './lib/dom';
 
 /** A chart as the page asks for it, in data-chart. */
 interface Asked {
@@ -31,18 +31,19 @@ interface Drawn { canvas: HTMLCanvasElement; said: string; build: Build; chart: 
 // ---- What is used here of Chart.js 4 ----
 interface Config { type: string; data: { labels: string[]; datasets: object[] }; options: object; plugins?: object[] }
 interface ChartJs {
+    canvas: HTMLCanvasElement;
     ctx: CanvasRenderingContext2D;
     chartArea: { top: number; bottom: number };
     config: { type: string };
-    data: { labels: string[]; datasets: { data: number[] }[] };
+    data: { labels: string[]; datasets: { data: number[]; real?: number[] }[] };
     options: object;
     getDatasetMeta(index: number): { data: { x: number; y: number }[] };
+    getActiveElements(): { index: number }[];
     update(): void;
     destroy(): void;
 }
-/** One point (or bar) under the mouse, one slice of a doughnut, and what is being painted. */
+/** One point (or bar) under the mouse, and what is being painted. */
 interface Point { dataset: { label?: string }; parsed: { y: number }; dataIndex: number }
-interface Slice { dataset: { data: number[] }; parsed: number }
 interface Area { chart: { ctx: CanvasRenderingContext2D; chartArea?: { top: number; bottom: number } } }
 declare const Chart: {
     new (canvas: HTMLCanvasElement, config: Config): ChartJs;
@@ -67,7 +68,7 @@ declare const Chart: {
     function colors(): Colors {
         return {
             text: css('--text'), text2: css('--text-2'), text3: css('--text-3'),
-            grid: css('--chart-grid'), surface: css('--surface'), border: css('--border'),
+            grid: css('--chart-grid'), rest: css('--chart-rest'), surface: css('--surface'), border: css('--border'),
             primary: css('--primary'), income: css('--income'), expense: css('--expense'), balance: css('--balance'), warning: css('--warning'),
         };
     }
@@ -140,23 +141,38 @@ declare const Chart: {
         });
     }
 
+    /** Writes the part under the mouse (or the last one tapped) into the middle of the ring, where its count stands otherwise. */
+    const inTheMiddle = {
+        id: 'inTheMiddle',
+        afterEvent(chart: ChartJs) {
+            const wrap = chart.canvas.closest('.donut-wrap'), part = chart.getActiveElements()[0]?.index;
+            wrap?.classList.toggle('is-on', part !== undefined);
+            if (!wrap || part === undefined) return;
+            const all = chart.data.datasets[0].real!, share = all[part] / (all.reduce((a, b) => a + b, 0) || 1) * 100;
+            let box = $('.donut-center--part', wrap);
+            if (!box) {
+                box = document.createElement('div');
+                box.className = 'donut-center donut-center--part';
+                box.append(document.createElement('div'));
+                box.firstElementChild!.append(...['small', 'strong', 'small'].map((tag) => document.createElement(tag)));
+                wrap.append(box);
+            }
+            [chart.data.labels[part], window.Finote.rpShort(all[part]), share.toFixed(1).replace('.', ',') + '%'].forEach((text, i) => { box.firstElementChild!.children[i].textContent = text; });
+        },
+    };
+
     /** cfg: { labels, data, colors } */
     function doughnut(cfg: Asked): Build {
-        return (_, u) => ({
+        const parts = cfg.data.filter((n) => n > 0).length > 1;   // (one alone is a whole ring)
+        const least = cfg.data.reduce((a, b) => a + b, 0) * 0.016, data = cfg.data.map((n) => (n > 0 ? Math.max(n, least) : 0));   // (a tiny one would be a hairline)
+        return (c, u) => ({
             type: 'doughnut',
-            data: { labels: cfg.labels, datasets: [{ data: cfg.data, backgroundColor: cfg.colors, borderWidth: 0, spacing: 4 * u, borderRadius: 8 * u, hoverOffset: 6 * u }] },
+            plugins: [inTheMiddle],
+            data: { labels: cfg.labels, datasets: [{ data, real: cfg.data, backgroundColor: cfg.colors.map((k) => c[k as keyof Colors] ?? k), hoverBackgroundColor: cfg.colors.map((k) => c[k as keyof Colors] ?? k), borderWidth: 0, spacing: parts ? 4 * u : 0, borderRadius: parts ? 8 * u : 0, hoverOffset: parts ? 6 * u : 0 }] },
             options: {
                 cutout: '72%',
-                plugins: {
-                    tooltip: {
-                        callbacks: {
-                            label: (ctx: Slice) => {
-                                const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
-                                return ' ' + window.Finote.rp(ctx.parsed) + ' (' + (ctx.parsed / total * 100).toFixed(1).replace('.', ',') + '%)';
-                            },
-                        },
-                    },
-                },
+                layout: { padding: parts ? 4 * u : 0 },   // (room for the part under the mouse, which comes out a little)
+                plugins: { tooltip: { enabled: false } },
             },
         });
     }
@@ -207,12 +223,12 @@ declare const Chart: {
                 datasets: cfg.datasets.map((d) => {
                     const col = c[d.color] || d.color;
                     return {
-                        label: d.label, data: d.data, borderColor: col, borderWidth: 2.5 * u, tension: 0.35,
+                        label: d.label, data: d.data, borderColor: col, borderWidth: 2.5 * u, cubicInterpolationMode: 'monotone',   // (so that a running total never seems to go down)
                         pointRadius: 0, pointHoverRadius: 5 * u, pointBackgroundColor: col, spanGaps: true,
                         borderDash: d.dashed ? [6 * u, 6 * u] : [],
                         fill: d.fill ? 'origin' : false, backgroundColor: d.fill ? fade(col, 0, 0.35) : col,
                         ...(cfg.fit ? {
-                            cubicInterpolationMode: 'monotone', clip: false,
+                            clip: false,
                             pointRadius: (ctx: Point) => (ctx.dataIndex === d.data.length - 1 ? 5 * u : 0), pointBorderColor: c.surface, pointBorderWidth: 2 * u,
                         } : {}),
                     };

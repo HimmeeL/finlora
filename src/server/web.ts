@@ -14,7 +14,7 @@ import { formAnswer, formJson, formRequest, formSaved, refused } from './forms.t
 import { html, Html } from './html.ts';
 import { lang, langSwitchRequest, t } from './i18n.ts';
 import { line } from './live.ts';
-import { oldAddress, routes, type Route } from './routes.ts';
+import { missingPage, oldAddress, routes, type Route } from './routes.ts';
 import { keepSession } from './session.ts';
 
 const LARGEST = 1_000_000;   // bytes in a form; the largest one Finlora has is far below
@@ -176,12 +176,13 @@ function troublePage(e: any): Answer {
     }
     return new Answer(status, html`<!doctype html><html lang="${lang()}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finlora</title>
 <style>html{overscroll-behavior:none;font-size:100%;font-size:max(100%,min(40% + .5vw,1.6vh))}</style>
-<body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#F6F8F5;color:#17211C">
-<div style="box-sizing:border-box;max-width:27.5rem;margin:1rem;padding:2rem;background:#fff;border-radius:1.5rem;box-shadow:0 1.25rem 3.125rem -1.875rem #0f462f80;text-align:center">
-<h1 style="font-size:1.375rem;margin:0 0 .5rem">${t(title)}</h1><p style="color:#546159;margin:0 0 1.25rem">${t(db
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#121A33;background:radial-gradient(46vw 60vh at 100% 0,#c8baff8c,transparent 72%),radial-gradient(46vw 60vh at 0 100%,#96e4ca80,transparent 72%),#F8FAFF">
+<div style="box-sizing:border-box;max-width:27.5rem;margin:1rem;padding:2rem;background:#fff;border-radius:2rem;box-shadow:0 1.75rem 3.75rem -1.875rem #14204c66;text-align:center">
+<img src="/assets/images/favicon.svg" width="64" height="64" alt="" style="width:4rem;height:4rem;margin-bottom:.75rem">
+<h1 style="font-size:1.375rem;letter-spacing:-.03em;margin:0 0 .5rem">${t(title)}</h1><p style="color:#4A5572;line-height:1.55;margin:0 0 1.25rem">${t(db
         ? 'Check your internet connection, then try again. If you use Supabase, open your project once to wake it up.'
-        : 'Nothing was saved. Go back and try again.')}</p>${config.debug && html`<pre style="white-space:pre-wrap;font-size:.75rem;color:#667">${e?.message}</pre>`}
-<a href="/dashboard" style="display:inline-block;padding:.75rem 1.375rem;border-radius:99rem;background:#1E7F5C;color:#fff;text-decoration:none;font-weight:700">${t('Back to Finlora')}</a></div></body>`);
+        : 'Nothing was saved. Go back and try again.')}</p>${config.debug && html`<pre style="white-space:pre-wrap;font-size:.75rem;color:#5C6786">${e?.message}</pre>`}
+<a href="/dashboard" style="display:inline-block;padding:.75rem 1.375rem;border-radius:99rem;background:linear-gradient(105deg,#0C7F57,#1B6BC9 56%,#6F3FDB 118%);color:#fff;text-decoration:none;font-weight:700">${t('Back to Finlora')}</a></div></body>`);
 }
 
 async function answer(route: Route, c: Ctx, res: ServerResponse): Promise<void> {
@@ -223,6 +224,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
         }
         if (now) route = routes[now];   // a form that waited on a phone, or an app that was connected then
     }
+    if (!route && looks && /\btext\/html\b/.test(req.headers.accept ?? '')) route = missingPage;   // somebody's old link or a typo; programs get two words
     if (!route) return plainly(res, 404, 'Not found');
     if (!looks && req.method !== 'POST' && !route.bare) return plainly(res, 405, 'Not allowed');
     let body: Buffer | undefined;

@@ -10,7 +10,7 @@ Username (optional)
 (field) demo
 Sign in with this instead of your email.
 Email
-(field) demo@finote.test
+(field) demo@finlora.test
 Current password
 Needed because your email is how you sign in.
 Save profile
