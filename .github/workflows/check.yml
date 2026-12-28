@@ -60,6 +60,8 @@ jobs:
           python3 tests/container.py http://127.0.0.1:10000 | tail -1 | grep 'all right'
           pgrep -fa 'live[.](mjs|php)'
           test "$(pgrep -fc 'app/live[.]php')" = 1
+          for p in $(pgrep -f 'live[.](mjs|php)'); do grep -hE '^(Uid|Gid|Groups):' /proc/$p/status; done | tee /tmp/rights
+          ! grep -wq 0 /tmp/rights   # nothing of root is left to them
       - name: It stops when it is told to
         run: |
           start=$(date +%s)

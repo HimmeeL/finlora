@@ -5,8 +5,10 @@ import { spawn } from "node:child_process";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
 if (process.getuid?.() === 0) {
+  process.setgroups(["www-data"]);
   process.setgid("www-data");
   process.setuid("www-data");
+  delete process.env.HOME;
 }
 var env = process.env;
 var PORT = Number(env.PORT || 1e4);

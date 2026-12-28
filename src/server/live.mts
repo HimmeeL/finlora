@@ -19,8 +19,10 @@ import http, { type IncomingMessage, type ServerResponse } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
 if (process.getuid?.() === 0) {   // it needs no rights at all: the same user as the pages, before anything else
+    process.setgroups!(['www-data']);
     process.setgid!('www-data');
     process.setuid!('www-data');
+    delete process.env.HOME;      // root's folder is closed to it now, and PostgreSQL's library looks there first and gives up
 }
 
 const env = process.env;
