@@ -1,0 +1,67 @@
+Kak Rina · Finlora
+You owe Active
+Rp 1.500.000
+Borrowed for semester fee · Rp 500.000 of Rp 2.000.000 paid
+Started 8 Nov 2026
+Due 17 Jan 2027
+Last payment 8 Dec 2026
+Paid 25%
+Record a repayment
+Borrowed more
+Edit details
+Cancel / forgive
+Delete
+History
+Date
+Entry
+Account
+Note
+Amount
+8 Dec 2026
+Repaid
+8 Dec 2026
+BCA
+-Rp 500.000
+8 Nov 2026
+Borrowed
+8 Nov 2026
+BCA
++Rp 2.000.000
+New entry
+Rp 1.500.000 left
+Repayment
+Borrowed more
+Amount
+Rp
+Account
+BCA · Rp 16.722.500
+Bibit · Rp 2.085.000
+Cash · Rp 1.422.000
+GoPay · Rp 579.000
+No account
+Date
+(field) 2026-12-28
+Note
+Cancel
+Save
+Edit details
+Person
+Description
+Due date
+Cancel
+Save
+Edit entry
+Amount
+Rp
+Account
+BCA · Rp 16.722.500
+Bibit · Rp 2.085.000
+Cash · Rp 1.422.000
+GoPay · Rp 579.000
+Outside Finlora
+Date
+Note
+Cancel
+Save
+[entry-modal]
+[edit-modal]

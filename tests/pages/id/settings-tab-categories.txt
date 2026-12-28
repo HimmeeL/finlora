@@ -1,0 +1,51 @@
+Pengaturan · Finlora
+Profil Kategori 17 Keamanan Aplikasi AI
+Kategori mengelompokkan pemasukan dan pengeluaranmu di anggaran dan laporan.
+Kategori baru
+Pengeluaran
+Belanja
+7 transaksi
+Biaya admin
+7 transaksi sistem
+Hiburan
+7 transaksi
+Keluarga
+0 transaksi
+Kesehatan
+0 transaksi
+Makan & minum
+99 transaksi
+Pendidikan
+7 transaksi
+Pengeluaran lain
+0 transaksi
+Tagihan rutin
+8 transaksi
+Tempat tinggal
+7 transaksi
+Transportasi
+35 transaksi
+Pemasukan
+Bonus
+0 transaksi
+Freelance
+4 transaksi
+Gaji
+7 transaksi
+Hadiah
+0 transaksi
+Hasil investasi
+1 transaksi
+Pemasukan lain
+0 transaksi
+Kategori baru
+Pengeluaran
+Pemasukan
+Nama
+Ikon
+Warna
+Plum Bunga matahari Limau Daun Mint Biru Mawar Merah muda Anggur Ungu muda Batu
+Jenis kategori yang sudah ada tidak bisa diubah.
+Batal
+Simpan
+[cat-modal]

@@ -1,0 +1,16 @@
+Daftar · Finlora
+EN ID
+Finlora
+Buat akunmu
+Mulai catat keuanganmu dalam semenit.
+Nama lengkap
+(field)
+Username
+(field)
+Pendek dan gampang diketik. Pakai ini untuk masuk, tidak perlu email.
+Email
+(field)
+Kata sandi
+Daftar
+Sudah punya akun? Masuk
+Dengan melanjutkan, kamu menyetujui Ketentuan dan Kebijakan privasi , dan Finlora menyimpan catatanmu.

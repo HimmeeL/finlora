@@ -615,5 +615,5 @@ type Wait = (ms: number) => Promise<void>;
     measure();
     document.fonts?.ready.then(measure);
     window.addEventListener('load', measure);
-    window.FinloraLanding = true;   // everything above runs (index.php asks for it)
+    window.FinloraLanding = true;   // everything above runs (the page asks for it: src/server/pages/landing.ts)
 })();

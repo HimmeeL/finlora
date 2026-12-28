@@ -1,0 +1,133 @@
+Dashboard · Finlora
+Total balance
+Rp 20.808.500
+Net worth Rp 28.858.500 , with savings and debts
+Rp 7,5 jt in
+Rp 3,3 jt out
+Cash
+Rp 1.422.000
+Bibit
+Rp 2.085.000
+BCA
+Rp 16.722.500
+80% of your money
+86
+Money health Excellent
+Saving, budgets, cushion and debts in one number. See what would raise it.
+Income this month Jul Aug Sep Oct Nov Dec Rp 7.485.000 29 transactions so far
+Spending this month Jul Aug Sep Oct Nov Dec Rp 3.337.500 2% vs same day last month
+Safe to spend per day Rp 303.750 from budgets · 4 days left
+Net worth by month
+Rp 4,1 jt more than at the end of November
+(chart) {"type":"line","fit":true,"labels":["Jun 26","Jul","Aug","Sep","Oct","Nov","Dec"],"titles":["30 Jun 2026","31 Jul 2026","31 Aug 2026","30 Sep 2026","31 Oct 2026","30 Nov 2026","28 Dec 2026"],"notes":["","Rp 1,5 jt more than a month earlier","Rp 3,7 jt more than a month earlier","Rp 1,6 jt more than a month earlier","Rp 3,4 jt more than a month earlier","Rp 1,7 jt more than a month earlier","Rp 4,1 jt more than a month earlier"],"datasets":[{"label":"Net worth","data":[12764500,14302000,18010500,19616000,22996500,24711000,28858500],"color":"balance","fill":true}]}
+30 Jun 2026
+Rp 12.764.500
+31 Jul 2026
+Rp 14.302.000
+31 Aug 2026
+Rp 18.010.500
+30 Sep 2026
+Rp 19.616.000
+31 Oct 2026
+Rp 22.996.500
+30 Nov 2026
+Rp 24.711.000
+28 Dec 2026
+Rp 28.858.500
+Where your money is
+All
+Bank 80%
+Rp 16.722.500
+Investment 10%
+Rp 2.085.000
+Cash 7%
+Rp 1.422.000
+E-wallet 3%
+Rp 579.000
+End of the month
+Estimate for 31 Dec · 3 days left
+28
+1 Dec 31 Dec
+≈ Rp 20,8 jt
+About the same as now
+Spending this month: about Rp 3,3 jt (last month Rp 3,3 jt ).
+Balance now
+Rp 20.808.500
+How this is worked out
+Not counted: Rp 500.000 others still owe you.
+Where your rupiah goes
+December 2026 so far
+Full report
+Income Rp 7.485.000 splits into Housing Rp 1.500.000, Food & drinks Rp 538.000, Shopping Rp 520.000, Bills & utilities Rp 390.000, Education Rp 250.000, Everything else Rp 139.500, You keep Rp 4.147.500
+Income vs spending
+Last 6 months
+Income Spending
+(chart) {"type":"bar","labels":["Jul 26","Aug","Sep","Oct","Nov","Dec"],"datasets":[{"label":"Income","data":[4600000,7000000,4800000,6600000,5000000,7485000],"color":"income"},{"label":"Spending","data":[3062500,3291500,3194500,3219500,3285500,3337500],"color":"expense"}]}
+Budgets
+All
+Rp 1.585.000 of Rp 2.800.000 57%
+Shopping 130%
+Bills & utilities 87%
+Food & drinks 36%
+Entertainment 33%
+Insights
+Reports
+Food & drinks is up by Rp 63 rb compared with the same days last month.
+Your biggest category is Housing , 45% of this month's spending.
+Largest expense so far: Kos rent (Rp 1.500.000, 2 Dec 2026).
+You tend to spend the most on Fridays (last 90 days).
+So far you kept Rp 4,1 jt this month. Consider moving part of it to a savings goal.
+Coming up
+30 days
+Dec 25
+Budi owes you
+3 days overdue
++Rp 500.000
+Jan 2
+Phone plan (scheduled)
+In 5 days BCA
+-Rp 189.000
+Jan 17
+Pay Kak Rina
+In 20 days
+-Rp 1.500.000
+Savings goals
+All
+Bali trip 31%
+Rp 1.250.000 of Rp 4.000.000
+Put aside Rp 916.667 a month to reach it on time
+New laptop 40%
+Rp 4.800.000 of Rp 12.000.000
+Put aside Rp 900.000 a month to reach it on time
+Emergency fund 30%
+Rp 3.000.000 of Rp 10.000.000
+Recent activity
+All
+Kopi susu
+Food & drinks Cash
+-Rp 18.000
+Today
+Nasi padang
+Food & drinks Cash
+-Rp 20.000
+Sat, 26 Dec 2026
+Kopi susu
+Food & drinks GoPay
+-Rp 45.000
+Wed, 23 Dec 2026
+Martabak
+Food & drinks GoPay
+-Rp 30.000
+Tue, 22 Dec 2026
+Bioskop
+Entertainment GoPay
+-Rp 50.000
+Mon, 21 Dec 2026
+Tokopedia order
+Shopping BCA
+-Rp 520.000
+Sun, 20 Dec 2026
+Gojek
+Transport GoPay
+-Rp 15.000
+Sun, 20 Dec 2026

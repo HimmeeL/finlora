@@ -1,8 +1,8 @@
 /* =============================================================================
-   Finlora's charts (Chart.js 4). Loaded only on pages that call page_end(['charts' => true]).
+   Finlora's charts (Chart.js 4). Loaded only on pages that ask for them (charts: true in appPage()).
 
-   A chart is a <canvas data-chart='{"type": "line" | "bar" | "doughnut", ...}'>, see chart_html() in
-   app/visuals.php; what else each type takes stands at line(), bar() and doughnut() below. When the page
+   A chart is a <canvas data-chart='{"type": "line" | "bar" | "doughnut", ...}'>, see chart() in
+   src/server/visuals.ts; what else each type takes stands at line(), bar() and doughnut() below. When the page
    changes in place (live.ts) and other figures stand there, the chart moves on to them.
    Finote.charts.redraw(): all of them again, in the colours of now.
    ============================================================================= */

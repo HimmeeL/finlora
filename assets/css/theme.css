@@ -175,7 +175,7 @@
 .stat .stat__value--lg { --fs: clamp(1.375rem, 13cqw, 2.5rem); }
 
 /* Figures: a long amount gets smaller instead of leaving its card. --fs is the size it would like, --ems about how wide it is
-   in em (figure() in app/layout.php, Finote.figure() in app.ts), 100cqw the room it has. */
+   in em (figure() in src/server/ui.ts, Finote.figure() in app.ts), 100cqw the room it has. */
 .stat, div:has(> .stat__value), div:has(> .acc-card__balance) { container-type: inline-size; }
 .stat__value, .acc-card__balance, .dash-hero__balance { font-size: min(var(--fs), max(.6875rem, calc(100cqw / var(--ems, 1)))); white-space: nowrap; }
 .rp { font-size: .62em; font-weight: 700; letter-spacing: 0; opacity: .88; }   /* small_rp() */
@@ -661,7 +661,7 @@ button.acc-card__open { display: block; max-width: 100%; padding: 0; border: 0; 
 .acc-card--link .btn { position: relative; z-index: 2; }
 .acc-card--link .dropdown { z-index: 3; }
 
-/* Small pictures inside cards (app/visuals.php) ------------------------------------- */
+/* Small pictures inside cards (src/server/visuals.ts) -------------------------------- */
 @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }   /* a ring can count up to its share */
 @keyframes grow-up { from { transform: scaleY(0); } }
 @keyframes grow-x { from { transform: scaleX(0); } }

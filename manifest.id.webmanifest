@@ -5,7 +5,7 @@
   "description": "Akun, anggaran, target tabungan, dan utang di satu tempat yang tenang. Kamu mencatat, Finlora yang menghitung.",
   "lang": "id",
   "dir": "ltr",
-  "start_url": "pages/dashboard.php",
+  "start_url": "/dashboard",
   "scope": "./",
   "display": "standalone",
   "background_color": "#DCEBE3",
@@ -18,9 +18,9 @@
     { "src": "assets/images/app/finlora-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Tambah transaksi", "short_name": "Tambah", "url": "pages/dashboard.php#add", "icons": [{ "src": "assets/images/app/shortcut-add.png", "sizes": "96x96", "type": "image/png" }] },
-    { "name": "Transaksi", "url": "pages/transactions.php", "icons": [{ "src": "assets/images/app/shortcut-transactions.png", "sizes": "96x96", "type": "image/png" }] },
-    { "name": "Anggaran", "url": "pages/budgets.php", "icons": [{ "src": "assets/images/app/shortcut-budgets.png", "sizes": "96x96", "type": "image/png" }] }
+    { "name": "Tambah transaksi", "short_name": "Tambah", "url": "/dashboard#add", "icons": [{ "src": "assets/images/app/shortcut-add.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Transaksi", "url": "/transactions", "icons": [{ "src": "assets/images/app/shortcut-transactions.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Anggaran", "url": "/budgets", "icons": [{ "src": "assets/images/app/shortcut-budgets.png", "sizes": "96x96", "type": "image/png" }] }
   ],
   "screenshots": [
     { "src": "assets/images/app/phone-1-id.webp", "sizes": "780x1560", "type": "image/webp", "form_factor": "narrow", "label": "Uangmu dalam sekali lihat" },

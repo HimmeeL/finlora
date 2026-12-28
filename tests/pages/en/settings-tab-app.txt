@@ -1,0 +1,23 @@
+Settings · Finlora
+Profile Categories 17 Security App AI
+Finlora on this computer
+This is the app. It updates by itself.
+Chrome and Edge can give Finlora its own window and icon too: use the install icon at the right end of the address bar.
+Install on this computer
+Finlora on your phone
+The same Finlora with its own icon, full screen, and always the newest version. No app store needed.
+Point your phone's camera at this code
+or type finlora-app.web.app in your phone's browser.
+Android
+Open finlora-app.web.app in Chrome.
+Tap ⋮ next to the address, then "Install and create shortcut" (older phones: "Add to Home screen").
+Choose "Install". Finlora is now among your apps.
+iPhone
+Open finlora-app.web.app in Safari.
+Tap ⋯ and then Share, or the Share button itself.
+Choose "Add to Home Screen", leave "Open as Web App" on, and tap Add.
+Good to know
+Sign in once. The app stays signed in until you sign out.
+Your notes are on the server, not on the device, so a lost phone or laptop loses nothing.
+No connection? Write it down anyway: it is kept on this device and saved by itself once you are connected again.
+After a quiet while the server needs up to a minute to wake up. The app waits for it and then goes on by itself.

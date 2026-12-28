@@ -1,0 +1,22 @@
+Pengaturan · Finlora
+Profil Kategori 17 Keamanan Aplikasi AI
+Pakai Finlora dari aplikasi AI
+Minta Claude mencatat pemasukan dan pengeluaranmu, atau menjawab pertanyaan soal uangmu. Ini hanya berjalan setelah kamu izinkan, dan hanya pada Finlora-mu.
+Alamat konektor
+(field) https://finlora.example/mcp
+Salin
+Finlora ini berjalan di komputermu, jadi hanya aplikasi di komputer ini, seperti Claude Code, yang bisa menjangkaunya.
+Claude di web, desktop, atau HP
+Buka Settings → Connectors , lalu pilih Add custom connector .
+Beri nama Finlora, tempel alamat di atas, lalu tambahkan.
+Tekan Connect, masuk ke Finlora kalau diminta, lalu tekan Izinkan.
+Di chat, aktifkan Finlora lalu minta, misalnya:
+Catat makan siang 35rb pakai Tunai.
+Claude Code
+claude mcp add --transport http finlora https://finlora.example/mcp
+Salin
+Lalu ketik /mcp di Claude Code dan pilih Authenticate.
+Aplikasi tersambung
+Aplikasi ini bisa melihat akun, transaksi, anggaran, target, dan utangmu, serta menambah, mengubah, atau menghapus pemasukan, pengeluaran, dan transfer. Mengganti kata sandi akan memutus semuanya.
+Belum ada aplikasi AI yang tersambung
+Ikuti langkah-langkahnya untuk menyambungkan Claude.

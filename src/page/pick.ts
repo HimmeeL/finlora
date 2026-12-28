@@ -5,7 +5,7 @@
    field. Only what opens from it is Finlora's instead of the browser's: a card beside the field, and on a phone a
    sheet from the bottom edge, like the dialogs. The date can still be typed into its field on a computer.
 
-   - <option data-icon="cash" data-tone="lime">  an icon in its colour before the text (option_look() in PHP)
+   - <option data-icon="cash" data-tone="lime">  an icon in its colour before the text (optionLook() in src/server/ui.ts)
    - "BCA · Rp 1.250.000"                         what follows the last dot stands on the right
    - <select data-pick="code">                    "SGD · Singapore dollar": a short code, and beside it what it means
    - an empty option of a list that must be filled in ("Choose account") is left out, and so are hidden ones

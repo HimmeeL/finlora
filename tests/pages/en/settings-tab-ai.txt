@@ -1,0 +1,22 @@
+Settings · Finlora
+Profile Categories 17 Security App AI
+Use Finlora from an AI app
+Ask Claude to record your income and expenses, or to answer questions about your money. It works only after you allow it, and only on your Finlora.
+Connector address
+(field) https://finlora.example/mcp
+Copy
+This Finlora runs on your computer, so only apps on this computer, such as Claude Code, can reach it.
+Claude on the web, desktop or phone
+Open Settings → Connectors and choose Add custom connector .
+Name it Finlora, paste the address above and add it.
+Press Connect, sign in to Finlora if asked, then press Allow.
+In a chat, turn on Finlora and ask, for example:
+Record lunch, 35,000 from Cash.
+Claude Code
+claude mcp add --transport http finlora https://finlora.example/mcp
+Copy
+Then type /mcp in Claude Code and choose Authenticate.
+Connected apps
+They can see your accounts, transactions, budgets, goals and debts, and add, change or delete income, expenses and transfers. Changing your password disconnects them all.
+No AI app is connected yet
+Follow the steps to connect Claude.

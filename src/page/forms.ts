@@ -1,5 +1,5 @@
 /* =============================================================================
-   Nothing that is typed gets lost: the page's half (the server's half is app/forms.php).
+   Nothing that is typed gets lost: the page's half (the server's half is src/server/forms.ts).
 
    Save      The form is sent from here, so the page stays as it is until the server says what
              happened. Saved: the dialog closes and the page changes in place (live.ts), without loading
@@ -13,7 +13,7 @@
    The list  At the top of the page (.notes) stands what isn't saved yet.
 
    "Kept" is one item in localStorage per entry, finote-note:<account>:<key>, locked with a key that
-   only a page signed in to that account gets (note_key() in app/forms.php). Kept are the forms in
+   only a page signed in to that account gets (noteKey() in src/server/forms.ts). Kept are the forms in
    dialogs and those with data-note, never a password. The offline screen (sw.js) writes the same items.
    ============================================================================= */
 import { target } from './lib/dom';
@@ -81,7 +81,7 @@ interface Answer {
     const F = window.Finote;
     if (!F) return;
 
-    const { $, $$, t, toast, base, openModal, closeModal, busy, wake } = F;
+    const { $, $$, t, toast, openModal, closeModal, busy, wake } = F;
     const meta = (name: string) => $<HTMLMetaElement>('meta[name="' + name + '"]')?.content || '';
     const who = meta('who');
     const PRE = 'finote-note:';
@@ -244,6 +244,9 @@ interface Answer {
         }
     }
     function throwAway(id: string) { thrown.add(id); drop(id); }
+    /** What was typed before 2.1.0 may still wait on this device: that page as it is called now. */
+    const NAMES: Record<string, string> = { 'account-detail': 'account', 'debt-detail': 'debt', health: 'money-health', profile: 'settings' };
+    const now = (address: string) => address.replace(/\/pages\/([a-z-]+)\.php/, (_, name: string) => '/' + (NAMES[name] ?? name));
     /** The entries of this account, oldest first. */
     async function entries(): Promise<Note[]> {
         const key = await lock;
@@ -252,7 +255,8 @@ interface Answer {
             if (!name.startsWith(itemOf(''))) continue;
             try {
                 const rest = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(iv) }, key!, bytes(box));
-                out.push({ id: name.slice(itemOf('').length), ...open, ...JSON.parse(new TextDecoder().decode(rest)) });
+                const n = JSON.parse(new TextDecoder().decode(rest)) as Note;
+                out.push({ ...n, id: name.slice(itemOf('').length), ...open, slot: now(n.slot), from: now(n.from), url: now(n.url) });
             } catch (e) { /* can't be read any more; it goes when its time is up */ }
         }
         return out.sort((a, b) => a.at - b.at);
@@ -597,7 +601,7 @@ interface Answer {
         if (a.login && s.left) { signedOut = a.login; draw(); return; }
         if (a.login) { leave(a.login); return; }
         if (a.other) {
-            leave(base() + 'pages/dashboard.php', [{ type: 'warning', message: t(s.safe ? 'Someone else is signed in here now. What you typed is kept until you sign in again.' : 'Someone else is signed in here now, so nothing was saved.') }]);
+            leave('/dashboard', [{ type: 'warning', message: t(s.safe ? 'Someone else is signed in here now. What you typed is kept until you sign in again.' : 'Someone else is signed in here now, so nothing was saved.') }]);
             return;
         }
         if (s.safe) {

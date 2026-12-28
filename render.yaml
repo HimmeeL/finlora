@@ -1,10 +1,10 @@
 # Render Blueprint for Finlora: Render dashboard -> New -> Blueprint -> pick this repository -> Apply.
 #
 # The database is Finlora's own project at Supabase. Its password is made up by Render and nobody has to know it: the log
-# says what the database has to be told (database/first-start.php). DB_HOST and DB_USER are typed in once, in Render's
-# dashboard. The two MAIL_ ones are for "Forgot password" emails (README: Password reset email), the two GOOGLE_ ones turn on
-# "Sign in with Google" (README: Sign in with Google); Finlora also runs without them. They come from the service named
-# finote in the same workspace (fromService), so that nobody has to copy them: without it, use "sync: false" there too.
+# says what the database has to be told (src/server/start.ts). DB_HOST and DB_USER are typed in once, in Render's dashboard.
+# The two MAIL_ ones are for "Forgot password" emails (README: Password reset email), the two GOOGLE_ ones turn on "Sign in
+# with Google" (README: Sign in with Google); Finlora also runs without them. They come from the service named finote in the
+# same workspace (fromService), so that nobody has to copy them: without it, use "sync: false" there too.
 services:
   - type: web
     name: finlora
@@ -13,8 +13,6 @@ services:
     region: singapore
     healthCheckPath: /
     envVars:
-      - key: DB_DRIVER
-        value: pgsql
       - key: TRUST_PROXY
         value: "1"
       - key: DB_HOST

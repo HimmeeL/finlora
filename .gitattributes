@@ -1,11 +1,6 @@
-* text=auto
-*.sh text eol=lf
-Dockerfile text eol=lf
+* text=auto eol=lf
 *.png binary
 *.ico binary
 *.exe binary
-# made from src/ by "npm run build", which writes them like this on every computer
-assets/js/*.js text eol=lf linguist-generated
-sw.js text eol=lf linguist-generated
-desktop/main.js text eol=lf linguist-generated
-docker/live.mjs text eol=lf linguist-generated
+# written down by "npm run accept"
+tests/pages/** linguist-generated

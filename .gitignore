@@ -1,23 +1,21 @@
-# Secrets and machine-specific settings
-config/local.php
+# Passwords and settings of this computer (.env.example says what goes in it)
+.env
 
-# Logs and runtime files
-storage/*
-!storage/.htaccess
+# npm's packages, and what src/tools/build.ts makes from src/ whenever it is needed
+/node_modules/
+/dist/
+/assets/js/
+/sw.js
+/desktop/main.js
 
 # What desktop/build.ps1 downloads and makes on the way (Finlora-Setup.exe itself is committed)
-desktop/build/
+/desktop/build/
 
 # Who publishes in the Microsoft Store (desktop/store/identity.json has test values only)
-desktop/store/identity.local.json
+/desktop/store/identity.local.json
 
-# The tools that make the scripts (npm install)
-node_modules/
-
-# Local tool folders
+# Tool folders on this computer, and the Firebase CLI's cache and log (firebase-link/)
 .remember/
 .claude/
-
-# Firebase CLI cache and logs (firebase-link/)
 .firebase/
 firebase-debug.log

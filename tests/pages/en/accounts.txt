@@ -1,0 +1,122 @@
+Accounts · Finlora
+Across 4 active accounts
+Rp 20.808.500
+Every balance is worked out from its own history, so it always matches your transactions.
+Bank Rp 16,7 jt
+E-wallet Rp 579 rb
+Cash Rp 1,4 jt
+Investment Rp 2,1 jt
+BCA
+Bank
+Edit
+Adjust balance
+History
+Archive
+Balance 80% of your money
+Rp 16.722.500
+Rp 7,9 jt
+Rp 5,4 jt
+this month
+Bibit
+Investment
+Edit
+Adjust balance
+History
+Archive
+Balance 10% of your money
+Rp 2.085.000
+Rp 85 rb
+Rp 0
+this month
+Cash
+Cash
+Edit
+Adjust balance
+History
+Archive
+Balance 7% of your money
+Rp 1.422.000
+Rp 300 rb
+Rp 98 rb
+this month
+GoPay
+E-wallet
+Edit
+Adjust balance
+History
+Archive
+Balance 3% of your money
+Rp 579.000
+Rp 600 rb
+Rp 577 rb
+this month
+New account Bank, e-wallet, cash or investment
+New account
+Name
+Type
+Bank
+E-wallet
+Cash
+Investment
+Other
+Currency
+IDR · Rupiah
+USD · US dollar
+SGD · Singapore dollar
+MYR · Malaysian ringgit
+EUR · Euro
+GBP · British pound
+JPY · Japanese yen
+CNY · Chinese yuan
+KRW · Korean won
+TWD · Taiwan dollar
+HKD · Hong Kong dollar
+THB · Thai baht
+PHP · Philippine peso
+VND · Vietnamese dong
+INR · Indian rupee
+SAR · Saudi riyal
+AED · UAE dirham
+AUD · Australian dollar
+NZD · New Zealand dollar
+CAD · Canadian dollar
+CHF · Swiss franc
+USDC · USD Coin
+USDT · Tether
+BTC · Bitcoin
+ETH · Ether
+HYPE
+SOL · Solana
+BNB
+XRP
+DOGE · Dogecoin
+ADA · Cardano
+SUI · Sui
+TON · Toncoin
+LINK · Chainlink
+AVAX · Avalanche
+LTC · Litecoin
+DOT · Polkadot
+Kept in this currency and also counted in rupiah at today's rate. It can't be changed later.
+Starting balance
+Rp
+(field)
+This balance is below zero (credit card, overdraft)
+The balance on the day you start using Finlora. Later changes come from transactions.
+Colour
+Plum Sunflower Lime Leaf Mint Blue Rose Pink Grape Mauve Stone
+Note (optional)
+Cancel
+Save
+Adjust balance
+shows in Finlora.
+Balance you actually have
+Rp
+The difference is saved as an adjustment. It is not counted as income or spending.
+Date
+(field) 2026-12-28
+Note
+Cancel
+Adjust
+[account-modal]
+[adjust-modal]

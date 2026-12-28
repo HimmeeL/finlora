@@ -25,7 +25,7 @@
    - [data-tx-form]                     expense / income / transfer form (fields toggle by kind)
    - .tx-list .list-row                 a click shows everything about that entry (#entry-detail)
    - [data-in-view]                     what the page was opened for (a goal): scrolled to when it starts too far down
-   - an address with #entry-tx-12       opens the details of that entry, like a click on its row (entry_url() in PHP);
+   - an address with #entry-tx-12       opens the details of that entry, like a click on its row (entryUrl() in src/server/finance.ts);
                                           #add: the form for a new transaction
    - window.Finote.toast(type, message) / Finote.rp(n) / Finote.rpShort(n) / Finote.money(n, 'USDC') / Finote.figure(el, text) / Finote.parseRp(s)
    - Finote.t('English text', {name: value})  the text in the chosen language (from #finote-i18n)
@@ -47,7 +47,6 @@ import { $, $$, target } from './lib/dom';
     }, Math.max(0, 2500 - performance.now()));
 
     const csrf = () => $('meta[name="csrf-token"]')?.content || '';
-    const base = () => $('meta[name="base-url"]')?.content || '/';
 
     const TOUCH = window.matchMedia('(pointer: coarse)').matches;
     // In its own window: the Windows app (html[data-app]), or put on a phone or computer by the browser
@@ -77,7 +76,7 @@ import { $, $$, target } from './lib/dom';
 
     // ---- Money formatting ---------------------------------------------------
     const nf = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
-    const NBSP = '\u00A0';   // "Rp" never stays behind on the line before its number (as in PHP)
+    const NBSP = '\u00A0';   // "Rp" never stays behind on the line before its number (as in src/server/money.ts)
     function rp(n: number | string) {
         const v = Math.round(Number(n) || 0);
         return (v < 0 ? '-Rp' : 'Rp') + NBSP + nf.format(Math.abs(v));
@@ -91,13 +90,13 @@ import { $, $$, target } from './lib/dom';
         if (a >= 1e3) return s + f(a / 1e3) + 'rb';
         return s + nf.format(a);
     }
-    /** Prints the main figure of a card. --ems (about how wide it is) lets a long one shrink: see figure_ems() in app/layout.php. */
+    /** Prints the main figure of a card. --ems (about how wide it is) lets a long one shrink: see figureEms() in src/server/ui.ts. */
     function figure(el: HTMLElement, text: string) {
         const n = (re: RegExp) => (text.match(re) || []).length, digits = n(/\d/g), marks = n(/[.,]/g), spaces = n(/\s/g);
         const at = text.search(/Rp\s/), rp = at < 0 ? 0 : 1;
         if (at < 0) {
             el.textContent = text;
-        } else {   // "Rp" smaller than the digits, like small_rp() in PHP
+        } else {   // "Rp" smaller than the digits, like smallRp() in src/server/ui.ts
             const small = document.createElement('small');
             small.className = 'rp';
             small.textContent = 'Rp';
@@ -111,7 +110,7 @@ import { $, $$, target } from './lib/dom';
     }
 
     // Other currencies: [fewest decimals shown, most shown, most typed] per code, from CURRENCIES in
-    // app/currency.php. Numbers are written the Indonesian way everywhere: 1.234,56.
+    // src/server/currency.ts. Numbers are written the Indonesian way everywhere: 1.234,56.
     let CUR: Record<string, [number, number, number]> = {};
     try {
         CUR = JSON.parse($('meta[name="currencies"]')?.content || '{}') || {};
@@ -123,14 +122,14 @@ import { $, $$, target } from './lib/dom';
     const dec = (n: number, min: number, max: number) => new Intl.NumberFormat('id-ID', { minimumFractionDigits: min, maximumFractionDigits: max }).format(Math.abs(n));
     /** The bare number as it stands in a field, with every decimal that counts. */
     const plain = (n: number, cur: string) => (cur === 'IDR' ? nf.format(Math.round(Math.abs(n))) : dec(n, 0, CUR[cur][2]));
-    /** For reading: "Rp 25.000", "US$ 12,50", "0,0125 BTC" (like cur_money() in PHP). */
+    /** For reading: "Rp 25.000", "US$ 12,50", "0,0125 BTC" (like curMoney() on the server). */
     function money(n: number, cur: string) {
         if (!CUR[cur] || cur === 'IDR') return rp(n);
         const [min, max] = CUR[cur];
         const s = dec(n, min, n !== 0 && Number(Math.abs(n).toFixed(max)) === 0 ? 8 : max);
         return (n < 0 ? '-' : '') + (cur === 'USD' ? 'US$' + NBSP + s : s + NBSP + cur);
     }
-    /** A whole typed or pasted amount as a number, read like parse_amount() in PHP; null when it can't be. */
+    /** A whole typed or pasted amount as a number, read like parseAmount() on the server; null when it can't be. */
     function parseAmount(text: string, cur: string) {
         if (wholeOnly(cur)) return /\d/.test(text) ? parseRp(text) : null;
         const s = String(text ?? '').replace(/[^\d.,]+/g, '');
@@ -463,7 +462,7 @@ import { $, $$, target } from './lib/dom';
             for (let n = 0; Date.now() < until; n += 1) {
                 let r: Response | null = null;
                 try {
-                    r = await fetch(base() + 'health.php', { cache: 'no-store', credentials: 'omit' });
+                    r = await fetch('/health', { cache: 'no-store', credentials: 'omit' });
                 } catch (e) {
                     if (navigator.onLine === false || n > 1) return false;
                 }
@@ -483,7 +482,7 @@ import { $, $$, target } from './lib/dom';
         const f = document.createElement('iframe');
         f.hidden = true;
         f.setAttribute('sandbox', '');
-        f.src = base() + 'health.php';
+        f.src = '/health';
         document.body.append(f);
         setTimeout(() => f.remove(), 15000);
     }
@@ -1066,7 +1065,7 @@ import { $, $$, target } from './lib/dom';
             rules.nonce = $('script[nonce]')?.nonce || '';
             rules.textContent = JSON.stringify({ prefetch: [{
                 where: { and: [
-                    { href_matches: base() + 'pages/*' },
+                    { href_matches: { pathname: '/(dashboard|transactions|accounts?|budgets|savings|debts?|reports|money-health|settings)' } },
                     { not: { selector_matches: '[aria-current], [hreflang], [href*="lang="], [target], [download]' } },
                 ] },
                 eagerness: TOUCH ? 'conservative' : 'moderate',
@@ -1125,7 +1124,7 @@ import { $, $$, target } from './lib/dom';
     }
     const extra = (parent: Element, tag: string, name: string) => { const el = document.createElement(tag); el.className = name; el.setAttribute('aria-hidden', 'true'); parent.append(el); return el; };
     const MOVES: FinoteTools['MOVES'] = {
-        /** data-way of a ribbon (flow_html() in app/visuals.php): colour, thickness, then the points of its middle line. */
+        /** data-way of a ribbon (flowDiagram() in src/server/visuals.ts): colour, thickness, then the points of its middle line. */
         '.flow, .auth__streams': (box) => {
             $$('.lights', box).forEach((l) => l.remove());
             const svg = $$('svg', box).find((s) => s.clientWidth);   // the wide or the narrow drawing
@@ -1287,14 +1286,14 @@ import { $, $$, target } from './lib/dom';
     keep('finote-lang', document.documentElement.lang);
     if (document.body.matches('.app-body')) keep('finote-theme', document.documentElement.dataset.theme!);
     if (location.protocol === 'https:' && 'serviceWorker' in navigator) {
-        navigator.serviceWorker.register(base() + 'sw.js').catch(() => { /* the website works without it */ });
+        navigator.serviceWorker.register('/sw.js').catch(() => { /* the website works without it */ });
     }
 
-    // ---- Flash messages from PHP ---------------------------------------------
+    // ---- Messages from the server ---------------------------------------------
     const flashes = (page: Document): Said[] => { try { return JSON.parse($('#finote-flash', page)!.textContent) || []; } catch (e) { return []; } };
     flashes(document).forEach((f) => toast(f.type, f.message));
 
-    window.Finote = { toast, rp, rpShort, money, figure, parseRp, openModal, closeModal, fillForm, csrf, base, t, $, $$,
+    window.Finote = { toast, rp, rpShort, money, figure, parseRp, openModal, closeModal, fillForm, csrf, t, $, $$,
         openFromAddress, busy, confirmFirst, wake, quiet, asApp, loadingLine, heard: (yes: boolean) => { heard = yes ? Date.now() : 0; }, forgetAhead: () => forgetAhead(),
         onBack, offBack, keep, CALM, move, MOVES, sent, every, flashes, still: () => still(), own: { on: 0, n: 0 } };   // (own: forms on their way, and how many went)
 })();

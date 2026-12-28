@@ -1,0 +1,58 @@
+Privacy policy · Finlora
+EN ID
+Finlora
+Privacy policy
+Last updated 28 December 2026
+Finlora is a personal finance app made as a student project. This page explains what Finlora keeps about you
+and why. Finlora does not sell your data, show ads, or use tracking or analytics.
+What Finlora keeps
+Your account: your name, username, email address and password. The password is stored
+only as a one-way hash, so nobody can read it.
+What you record: your accounts, transactions, transfers, categories, budgets,
+savings goals and debts. They belong to your account and other users can't see them.
+Sign in with Google: if you use it, Finlora receives your Google account ID,
+email address and name, and nothing else. Finlora never sees your Google password and has no
+access to your Gmail, Drive or contacts.
+Security records: when someone tries to sign in, create an account or reset a
+password, Finlora notes the email or username typed, the network (IP) address and the time, to stop password
+guessing. These notes are removed after one day.
+Saved forms: so that nothing is saved twice, Finlora notes a random number and a hash of
+each form you save. Old notes are cleaned up by themselves.
+Downloads of the Windows app: Finlora notes your account number and the time, so that
+the server's allowance for downloads lasts. These notes are removed once the month is over.
+Password reset: the 6-digit code is stored only as a hash and works once, for
+10 minutes. Reset emails are sent through Gmail.
+AI apps: if you connect an AI app such as Claude (Settings → AI), it can read and
+record your Finlora data only after you press Allow. Finlora keeps the app's name, when it was last
+used and a hash of its access token. What the app sees is handled by its maker under its own
+privacy policy. You can disconnect it any time.
+Cookies
+Two cookies keep you signed in: one for this visit, and one so that you don't have to sign in again when
+Finlora's server restarts. Both go when you close the browser, unless you tick “Keep me signed in”: the
+second one then keeps you signed in until you sign out. Finlora stores only a hash of it. A third one
+remembers the language you picked, and a fourth that you collapsed the menu at the side; both are there
+only if you did. There are no advertising or tracking cookies.
+What is on your device
+Finlora as an app on your phone or computer is the same website in a window of its own. Your device keeps
+only small things: the language, light or dark, the window's size, and whether the card about installing
+was closed.
+What you typed but is not saved in Finlora yet is put on your device as well, so that it isn't lost when the
+signal drops or the page closes. It is locked: it can only be read while you are signed in on that device,
+and it is deleted as soon as it is saved or you throw it away. Passwords are never kept. If you chose “Keep me
+signed in”, the names of your accounts and categories are there too, so that you can write something down
+without a connection. Records and figures that are saved are only on the server.
+Where your data lives
+The app runs on Render and the database on Supabase, both in Singapore. Fonts come from Google
+Fonts, and the charts and icons from jsDelivr. Your browser loads those files directly, so those
+services see your network address.
+If you have an account in another currency or crypto, Finlora gets the newest rates from Coinbase or CoinGecko.
+That request comes from Finlora's server and says nothing about you.
+Your choices
+Connect or disconnect Google in Settings → Security . You can also remove Finlora from
+the third-party connections in your Google Account.
+Delete account in Settings → Security removes your account and
+everything in it straight away.
+Questions
+Write to the support email shown on Google's sign-in screen.
+Back to Finlora
+Terms · Privacy

@@ -1,0 +1,536 @@
+BCA · Finlora
+Saldo saat ini
+Rp 16.722.500
+Saldo awal Rp 6.500.000
+Uang masuk bulan ini Rp 7.900.000 Pemasukan, transfer masuk, dan pergerakan lain
+Uang keluar bulan ini Rp 5.362.500 Pengeluaran, transfer keluar, dan pergerakan lain
+Saldo, 90 hari terakhir
+(chart) {"type":"line","cur":"IDR","labels":["30 Sep","1 Okt","2 Okt","3 Okt","4 Okt","5 Okt","6 Okt","7 Okt","8 Okt","9 Okt","10 Okt","11 Okt","12 Okt","13 Okt","14 Okt","15 Okt","16 Okt","17 Okt","18 Okt","19 Okt","20 Okt","21 Okt","22 Okt","23 Okt","24 Okt","25 Okt","26 Okt","27 Okt","28 Okt","29 Okt","30 Okt","31 Okt","1 Nov","2 Nov","3 Nov","4 Nov","5 Nov","6 Nov","7 Nov","8 Nov","9 Nov","10 Nov","11 Nov","12 Nov","13 Nov","14 Nov","15 Nov","16 Nov","17 Nov","18 Nov","19 Nov","20 Nov","21 Nov","22 Nov","23 Nov","24 Nov","25 Nov","26 Nov","27 Nov","28 Nov","29 Nov","30 Nov","1 Des","2 Des","3 Des","4 Des","5 Des","6 Des","7 Des","8 Des","9 Des","10 Des","11 Des","12 Des","13 Des","14 Des","15 Des","16 Des","17 Des","18 Des","19 Des","20 Des","21 Des","22 Des","23 Des","24 Des","25 Des","26 Des","27 Des","28 Des"],"datasets":[{"label":"Saldo","data":[12350000,17250000,15147500,13547500,13547500,13157500,13157500,13157500,13157500,13157500,13157500,13157500,14857500,14517500,14517500,14517500,14517500,14517500,14517500,14517500,14267500,14267500,14267500,14267500,14267500,14267500,14267500,14267500,14267500,14267500,14267500,14267500,19267500,17165000,15565000,15565000,15195000,15195000,15195000,17195000,17195000,17195000,17195000,17195000,16685000,16685000,16685000,16685000,16685000,15185000,15185000,14935000,14935000,14935000,14935000,14935000,14935000,14935000,14935000,14185000,14185000,14185000,19285000,17182500,15582500,15582500,15192500,15192500,15192500,14692500,14692500,14692500,14692500,16992500,17242500,17242500,17242500,17492500,17492500,17492500,17492500,16722500,16722500,16722500,16722500,16722500,16722500,16722500,16722500,16722500],"color":"balance","fill":true}]}
+Riwayat
+Saldo berjalan setelah tiap catatan
+Tanggal
+Keterangan
+Jenis
+Jumlah
+Saldo
+2 Jan 2027
+Phone plan (scheduled)
+2 Jan 2027
+Tagihan rutin
+Terjadwal
+-Rp 189.000
+Rp 16.533.500
+20 Des 2026
+Tokopedia order
+20 Des 2026
+Belanja
+Pengeluaran
+-Rp 520.000
+Rp 16.722.500
+20 Des 2026
+Course subscription
+20 Des 2026
+Pendidikan
+Pengeluaran
+-Rp 250.000
+Rp 17.242.500
+16 Des 2026
+Bali trip
+16 Des 2026
+Diambil dari tabungan
++Rp 250.000
+Rp 17.492.500
+13 Des 2026
+Budi
+13 Des 2026
+Terima pembayaran
++Rp 250.000
+Rp 17.242.500
+12 Des 2026
+Design project
+12 Des 2026
+Freelance
+Pemasukan
++Rp 2.300.000
+Rp 16.992.500
+8 Des 2026
+Kak Rina
+8 Des 2026
+Bayar utang
+-Rp 500.000
+Rp 14.692.500
+5 Des 2026
+Listrik + internet
+5 Des 2026
+Tagihan rutin
+Pengeluaran
+-Rp 390.000
+Rp 15.192.500
+3 Des 2026
+ATM withdrawal
+3 Des 2026
+Transfer keluar
+-Rp 300.000
+Rp 15.582.500
+3 Des 2026
+Emergency fund
+3 Des 2026
+Masuk ke tabungan
+-Rp 500.000
+Rp 15.882.500
+3 Des 2026
+New laptop
+3 Des 2026
+Masuk ke tabungan
+-Rp 800.000
+Rp 16.382.500
+2 Des 2026
+Transfer fee (BI-FAST)
+2 Des 2026
+Biaya admin
+Pengeluaran
+-Rp 2.500
+Rp 17.182.500
+2 Des 2026
+Kos rent
+2 Des 2026
+Tempat tinggal
+Pengeluaran
+-Rp 1.500.000
+Rp 17.185.000
+2 Des 2026
+Top up GoPay
+2 Des 2026
+Transfer keluar
+-Rp 600.000
+Rp 18.685.000
+1 Des 2026
+Monthly allowance + part-time
+1 Des 2026
+Gaji
+Pemasukan
++Rp 5.100.000
+Rp 19.285.000
+28 Nov 2026
+Budi
+28 Nov 2026
+Meminjamkan
+-Rp 750.000
+Rp 14.185.000
+20 Nov 2026
+Course subscription
+20 Nov 2026
+Pendidikan
+Pengeluaran
+-Rp 250.000
+Rp 14.935.000
+18 Nov 2026
+Bali trip
+18 Nov 2026
+Masuk ke tabungan
+-Rp 1.500.000
+Rp 15.185.000
+13 Nov 2026
+Shopee checkout
+13 Nov 2026
+Belanja
+Pengeluaran
+-Rp 510.000
+Rp 16.685.000
+8 Nov 2026
+Kak Rina
+8 Nov 2026
+Meminjam
++Rp 2.000.000
+Rp 17.195.000
+5 Nov 2026
+Listrik + internet
+5 Nov 2026
+Tagihan rutin
+Pengeluaran
+-Rp 370.000
+Rp 15.195.000
+3 Nov 2026
+ATM withdrawal
+3 Nov 2026
+Transfer keluar
+-Rp 300.000
+Rp 15.565.000
+3 Nov 2026
+Emergency fund
+3 Nov 2026
+Masuk ke tabungan
+-Rp 500.000
+Rp 15.865.000
+3 Nov 2026
+New laptop
+3 Nov 2026
+Masuk ke tabungan
+-Rp 800.000
+Rp 16.365.000
+2 Nov 2026
+Transfer fee (BI-FAST)
+2 Nov 2026
+Biaya admin
+Pengeluaran
+-Rp 2.500
+Rp 17.165.000
+2 Nov 2026
+Kos rent
+2 Nov 2026
+Tempat tinggal
+Pengeluaran
+-Rp 1.500.000
+Rp 17.167.500
+2 Nov 2026
+Top up GoPay
+2 Nov 2026
+Transfer keluar
+-Rp 600.000
+Rp 18.667.500
+1 Nov 2026
+Monthly allowance + part-time
+1 Nov 2026
+Gaji
+Pemasukan
++Rp 5.000.000
+Rp 19.267.500
+20 Okt 2026
+Course subscription
+20 Okt 2026
+Pendidikan
+Pengeluaran
+-Rp 250.000
+Rp 14.267.500
+13 Okt 2026
+Skincare
+13 Okt 2026
+Belanja
+Pengeluaran
+-Rp 340.000
+Rp 14.517.500
+12 Okt 2026
+Design project
+12 Okt 2026
+Freelance
+Pemasukan
++Rp 1.700.000
+Rp 14.857.500
+5 Okt 2026
+Listrik + internet
+5 Okt 2026
+Tagihan rutin
+Pengeluaran
+-Rp 390.000
+Rp 13.157.500
+3 Okt 2026
+ATM withdrawal
+3 Okt 2026
+Transfer keluar
+-Rp 300.000
+Rp 13.547.500
+3 Okt 2026
+Emergency fund
+3 Okt 2026
+Masuk ke tabungan
+-Rp 500.000
+Rp 13.847.500
+3 Okt 2026
+New laptop
+3 Okt 2026
+Masuk ke tabungan
+-Rp 800.000
+Rp 14.347.500
+2 Okt 2026
+Transfer fee (BI-FAST)
+2 Okt 2026
+Biaya admin
+Pengeluaran
+-Rp 2.500
+Rp 15.147.500
+2 Okt 2026
+Kos rent
+2 Okt 2026
+Tempat tinggal
+Pengeluaran
+-Rp 1.500.000
+Rp 15.150.000
+2 Okt 2026
+Top up GoPay
+2 Okt 2026
+Transfer keluar
+-Rp 600.000
+Rp 16.650.000
+1 Okt 2026
+Monthly allowance + part-time
+1 Okt 2026
+Gaji
+Pemasukan
++Rp 4.900.000
+Rp 17.250.000
+26 Sep 2026
+Shopee checkout
+26 Sep 2026
+Belanja
+Pengeluaran
+-Rp 380.000
+Rp 12.350.000
+20 Sep 2026
+Course subscription
+20 Sep 2026
+Pendidikan
+Pengeluaran
+-Rp 250.000
+Rp 12.730.000
+5 Sep 2026
+Listrik + internet
+5 Sep 2026
+Tagihan rutin
+Pengeluaran
+-Rp 390.000
+Rp 12.980.000
+3 Sep 2026
+ATM withdrawal
+3 Sep 2026
+Transfer keluar
+-Rp 300.000
+Rp 13.370.000
+3 Sep 2026
+Emergency fund
+3 Sep 2026
+Masuk ke tabungan
+-Rp 500.000
+Rp 13.670.000
+3 Sep 2026
+New laptop
+3 Sep 2026
+Masuk ke tabungan
+-Rp 800.000
+Rp 14.170.000
+2 Sep 2026
+Transfer fee (BI-FAST)
+2 Sep 2026
+Biaya admin
+Pengeluaran
+-Rp 2.500
+Rp 14.970.000
+2 Sep 2026
+Kos rent
+2 Sep 2026
+Tempat tinggal
+Pengeluaran
+-Rp 1.500.000
+Rp 14.972.500
+2 Sep 2026
+Top up GoPay
+2 Sep 2026
+Transfer keluar
+-Rp 600.000
+Rp 16.472.500
+1 Sep 2026
+Monthly allowance + part-time
+1 Sep 2026
+Gaji
+Pemasukan
++Rp 4.800.000
+Rp 17.072.500
+20 Agu 2026
+Course subscription
+20 Agu 2026
+Pendidikan
+Pengeluaran
+-Rp 250.000
+Rp 12.272.500
+15 Agu 2026
+Tokopedia order
+15 Agu 2026
+Belanja
+Pengeluaran
+-Rp 330.000
+Rp 12.522.500
+12 Agu 2026
+Design project
+12 Agu 2026
+Freelance
+Pemasukan
++Rp 2.300.000
+Rp 12.852.500
+5 Agu 2026
+Listrik + internet
+5 Agu 2026
+Tagihan rutin
+Pengeluaran
+-Rp 350.000
+Rp 10.552.500
+3 Agu 2026
+ATM withdrawal
+3 Agu 2026
+Transfer keluar
+-Rp 300.000
+Rp 10.902.500
+3 Agu 2026
+Emergency fund
+3 Agu 2026
+Masuk ke tabungan
+-Rp 500.000
+Rp 11.202.500
+3 Agu 2026
+New laptop
+3 Agu 2026
+Masuk ke tabungan
+-Rp 800.000
+Rp 11.702.500
+2 Agu 2026
+Transfer fee (BI-FAST)
+2 Agu 2026
+Biaya admin
+Pengeluaran
+-Rp 2.500
+Rp 12.502.500
+2 Agu 2026
+Kos rent
+2 Agu 2026
+Tempat tinggal
+Pengeluaran
+-Rp 1.500.000
+Rp 12.505.000
+2 Agu 2026
+Top up GoPay
+2 Agu 2026
+Transfer keluar
+-Rp 600.000
+Rp 14.005.000
+1 Agu 2026
+Monthly allowance + part-time
+1 Agu 2026
+Gaji
+Pemasukan
++Rp 4.700.000
+Rp 14.605.000
+20 Jul 2026
+Course subscription
+20 Jul 2026
+Pendidikan
+Pengeluaran
+-Rp 250.000
+Rp 9.905.000
+13 Jul 2026
+Kemeja
+13 Jul 2026
+Belanja
+Pengeluaran
+-Rp 250.000
+Rp 10.155.000
+5 Jul 2026
+Listrik + internet
+5 Jul 2026
+Tagihan rutin
+Pengeluaran
+-Rp 410.000
+Rp 10.405.000
+3 Jul 2026
+ATM withdrawal
+3 Jul 2026
+Transfer keluar
+-Rp 300.000
+Rp 10.815.000
+3 Jul 2026
+Emergency fund
+3 Jul 2026
+Masuk ke tabungan
+-Rp 500.000
+Rp 11.115.000
+3 Jul 2026
+New laptop
+3 Jul 2026
+Masuk ke tabungan
+-Rp 800.000
+Rp 11.615.000
+2 Jul 2026
+Transfer fee (BI-FAST)
+2 Jul 2026
+Biaya admin
+Pengeluaran
+-Rp 2.500
+Rp 12.415.000
+2 Jul 2026
+Kos rent
+2 Jul 2026
+Tempat tinggal
+Pengeluaran
+-Rp 1.500.000
+Rp 12.417.500
+2 Jul 2026
+Top up GoPay
+2 Jul 2026
+Transfer keluar
+-Rp 600.000
+Rp 13.917.500
+1 Jul 2026
+Monthly allowance + part-time
+1 Jul 2026
+Gaji
+Pemasukan
++Rp 4.600.000
+Rp 14.517.500
+23 Jun 2026
+Skincare
+23 Jun 2026
+Belanja
+Pengeluaran
+-Rp 240.000
+Rp 9.917.500
+20 Jun 2026
+Course subscription
+20 Jun 2026
+Pendidikan
+Pengeluaran
+-Rp 250.000
+Rp 10.157.500
+12 Jun 2026
+Design project
+12 Jun 2026
+Freelance
+Pemasukan
++Rp 2.200.000
+Rp 10.407.500
+5 Jun 2026
+Listrik + internet
+5 Jun 2026
+Tagihan rutin
+Pengeluaran
+-Rp 390.000
+Rp 8.207.500
+3 Jun 2026
+ATM withdrawal
+3 Jun 2026
+Transfer keluar
+-Rp 300.000
+Rp 8.597.500
+2 Jun 2026
+Transfer fee (BI-FAST)
+2 Jun 2026
+Biaya admin
+Pengeluaran
+-Rp 2.500
+Rp 8.897.500
+2 Jun 2026
+Kos rent
+2 Jun 2026
+Tempat tinggal
+Pengeluaran
+-Rp 1.500.000
+Rp 8.900.000
+2 Jun 2026
+Top up GoPay
+2 Jun 2026
+Transfer keluar
+-Rp 600.000
+Rp 10.400.000
+1 Jun 2026
+Monthly allowance + part-time
+1 Jun 2026
+Gaji
+Pemasukan
++Rp 4.500.000
+Rp 11.000.000

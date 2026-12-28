@@ -1,0 +1,122 @@
+Akun · Finlora
+Dari 4 akun aktif
+Rp 20.808.500
+Setiap saldo dihitung dari riwayatnya sendiri, jadi selalu cocok dengan transaksimu.
+Bank Rp 16,7 jt
+Dompet digital Rp 579 rb
+Tunai Rp 1,4 jt
+Investasi Rp 2,1 jt
+BCA
+Bank
+Ubah
+Sesuaikan saldo
+Riwayat
+Arsipkan
+Saldo 80% dari uangmu
+Rp 16.722.500
+Rp 7,9 jt
+Rp 5,4 jt
+bulan ini
+Bibit
+Investasi
+Ubah
+Sesuaikan saldo
+Riwayat
+Arsipkan
+Saldo 10% dari uangmu
+Rp 2.085.000
+Rp 85 rb
+Rp 0
+bulan ini
+GoPay
+Dompet digital
+Ubah
+Sesuaikan saldo
+Riwayat
+Arsipkan
+Saldo 3% dari uangmu
+Rp 579.000
+Rp 600 rb
+Rp 577 rb
+bulan ini
+Tunai
+Tunai
+Ubah
+Sesuaikan saldo
+Riwayat
+Arsipkan
+Saldo 7% dari uangmu
+Rp 1.422.000
+Rp 300 rb
+Rp 98 rb
+bulan ini
+Akun baru Bank, dompet digital, tunai, atau investasi
+Akun baru
+Nama
+Jenis
+Bank
+Dompet digital
+Tunai
+Investasi
+Lainnya
+Mata uang
+IDR · Rupiah
+USD · Dolar AS
+SGD · Dolar Singapura
+MYR · Ringgit Malaysia
+EUR · Euro
+GBP · Pound Inggris
+JPY · Yen Jepang
+CNY · Yuan Tiongkok
+KRW · Won Korea
+TWD · Dolar Taiwan
+HKD · Dolar Hong Kong
+THB · Baht Thailand
+PHP · Peso Filipina
+VND · Dong Vietnam
+INR · Rupee India
+SAR · Riyal Saudi
+AED · Dirham UEA
+AUD · Dolar Australia
+NZD · Dolar Selandia Baru
+CAD · Dolar Kanada
+CHF · Franc Swiss
+USDC · USD Coin
+USDT · Tether
+BTC · Bitcoin
+ETH · Ether
+HYPE
+SOL · Solana
+BNB
+XRP
+DOGE · Dogecoin
+ADA · Cardano
+SUI · Sui
+TON · Toncoin
+LINK · Chainlink
+AVAX · Avalanche
+LTC · Litecoin
+DOT · Polkadot
+Dicatat dalam mata uang ini, dan juga dihitung ke rupiah dengan kurs hari ini. Tidak bisa diganti nanti.
+Saldo awal
+Rp
+(field)
+Saldo ini di bawah nol (kartu kredit, cerukan)
+Saldo pada hari kamu mulai memakai Finlora. Perubahan berikutnya berasal dari transaksi.
+Warna
+Plum Bunga matahari Limau Daun Mint Biru Mawar Merah muda Anggur Ungu muda Batu
+Catatan (opsional)
+Batal
+Simpan
+Sesuaikan saldo
+Di Finlora, saldo tercatat .
+Saldo yang benar-benar kamu punya
+Rp
+Selisihnya disimpan sebagai penyesuaian. Tidak dihitung sebagai pemasukan atau pengeluaran.
+Tanggal
+(field) 2026-12-28
+Catatan
+Batal
+Sesuaikan
+[account-modal]
+[adjust-modal]

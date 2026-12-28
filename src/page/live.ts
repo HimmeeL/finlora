@@ -14,7 +14,7 @@
    page would show, and nowhere is written down which figure depends on what. data-key names an element
    that has no id, so that a row or a card that moves or changes is still known as the same one.
 
-   Elsewhere: while somebody looks at the page it asks changes.php every few seconds whether anything of
+   Elsewhere: while somebody looks at the page it asks /changes every few seconds whether anything of
    this account has changed, and renews itself when it has.
 
    When this can't be done (another page, another account or language, a new version of Finlora), the page
@@ -31,7 +31,7 @@ const isElement = (n: Node): n is HTMLElement => n.nodeType === 1;
 
     const F = window.Finote;
     if (!F?.sent) return;   // only the app's own pages
-    const { $, $$, t, toast, base, own, every, CALM } = F;
+    const { $, $$, t, toast, own, every, CALM } = F;
     const root = document.documentElement;
     const meta = (name: string, page = document) => $<HTMLMetaElement>('meta[name="' + name + '"]', page.head)?.content || '';
 
@@ -229,7 +229,7 @@ const isElement = (n: Node): n is HTMLElement => n.nodeType === 1;
         try {
             const r = await fetch(address, { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout?.(20000) });
             const page = new DOMParser().parseFromString(await r.text(), 'text/html');
-            if (!r.ok || !meta('base-url', page)) return null;   // asleep, broken, or not Finlora at all (a hotel's Wi-Fi)
+            if (!r.ok || !meta('csrf-token', page)) return null;   // asleep, broken, or not Finlora at all (a hotel's Wi-Fi)
             F.heard(true);
             return { page, at: new URL(r.url || address) };
         } catch (e) {
@@ -321,7 +321,7 @@ const isElement = (n: Node): n is HTMLElement => n.nodeType === 1;
 
     // ---- Changes from elsewhere --------------------------------------------------------------------
     // While somebody is looking a line to the server stays open, and it says at once when something of this account was saved
-    // anywhere (src/server/live.mts). Where there is no such line the page asks every few seconds; with it, once a minute.
+    // anywhere (src/server/live.ts). Where there is no such line the page asks every few seconds; with it, once a minute.
     const MINUTE = 60000;
     let touched = Date.now();
     let timer = 0;
@@ -344,13 +344,13 @@ const isElement = (n: Node): n is HTMLElement => n.nodeType === 1;
     let lineFrom = 0;
     let news = '';      // how the account's mark begins now, or "old": this page is
     async function listen() {
-        if (line || !meta('live') || !watched() || F.quiet() || navigator.onLine === false || Date.now() < lineFrom) return;
+        if (line || !watched() || F.quiet() || navigator.onLine === false || Date.now() < lineFrom) return;
         const its = line = new AbortController();
         let silence = 0;
         const beat = () => { clearTimeout(silence); silence = setTimeout(() => its.abort(), 50000); };   // (there is a sign of life every 20 seconds)
         beat();
         try {
-            const r = await fetch(base() + 'live', { cache: 'no-store', credentials: 'omit', headers: { 'X-Finote-Seen': meta('seen') }, signal: its.signal });
+            const r = await fetch('/live', { cache: 'no-store', credentials: 'omit', headers: { 'X-Finote-Seen': meta('seen') }, signal: its.signal });
             if (r.ok && r.body && r.headers.get('content-type')?.startsWith('text/event-stream')) {
                 const text = r.body.pipeThrough(new TextDecoderStream()).getReader();
                 let rest = '';
@@ -385,7 +385,7 @@ const isElement = (n: Node): n is HTMLElement => n.nodeType === 1;
         const seen = meta('seen'), saves = own.n;
         let a = null;
         try {
-            const r = await fetch(base() + 'changes.php', { cache: 'no-store', credentials: 'omit', headers: { 'X-Finote-Seen': seen }, signal: AbortSignal.timeout?.(15000) });
+            const r = await fetch('/changes', { cache: 'no-store', credentials: 'omit', headers: { 'X-Finote-Seen': seen }, signal: AbortSignal.timeout?.(15000) });
             a = await r.json();
         } catch (e) { /* no answer: later */ }
         if (a?.finote !== 1) { fails += 1; return; }

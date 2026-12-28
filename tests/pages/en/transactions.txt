@@ -1,0 +1,198 @@
+Transactions · Finlora
+December 2026
+36 entries shown · press
+N
+to add
+Income Rp 7.485.000
+Spending Rp 3.337.500
+Net + Rp 4.147.500
+Kept 55% of income this month
+(field)
+Filter
+All types
+Expenses
+Income
+Transfers
+Savings, debts, adjustments
+All accounts
+BCA
+Bibit
+Cash
+GoPay
+All categories
+Bills & utilities
+Education
+Entertainment
+Family
+Fees & charges
+Food & drinks
+Health
+Housing
+Other expense
+Shopping
+Transport
+Bonus
+Freelance
+Gift
+Investment return
+Other income
+Salary
+Apply
+Today -Rp 18.000
+Kopi susu
+Food & drinks Cash
+-Rp 18.000
+Sat, 26 Dec 2026 -Rp 20.000
+Nasi padang
+Food & drinks Cash
+-Rp 20.000
+Wed, 23 Dec 2026 -Rp 45.000
+Kopi susu
+Food & drinks GoPay
+-Rp 45.000
+Tue, 22 Dec 2026 -Rp 30.000
+Martabak
+Food & drinks GoPay
+-Rp 30.000
+Mon, 21 Dec 2026 -Rp 50.000
+Bioskop
+Entertainment GoPay
+-Rp 50.000
+Sun, 20 Dec 2026 -Rp 840.000
+Tokopedia order
+Shopping BCA
+-Rp 520.000
+Gojek
+Transport GoPay
+-Rp 15.000
+Kopi susu
+Food & drinks GoPay
+-Rp 55.000
+Course subscription
+Education BCA
+-Rp 250.000
+Sat, 19 Dec 2026 -Rp 20.000
+Groceries Superindo
+Food & drinks GoPay
+-Rp 20.000
+Fri, 18 Dec 2026 -Rp 18.000
+Reksa dana return
+Investment return Bibit
++Rp 85.000
+Gojek
+Transport GoPay
+-Rp 18.000
+Sate ayam
+Food & drinks GoPay
+-Rp 55.000
+Kopi susu
+Food & drinks GoPay
+-Rp 30.000
+Wed, 16 Dec 2026 -Rp 32.000
+Gojek
+Transport GoPay
+-Rp 12.000
+Groceries Superindo
+Food & drinks GoPay
+-Rp 20.000
+Bali trip
+Taken from savings BCA
+Open goal
+Rp 250.000
+Tue, 15 Dec 2026 -Rp 15.000
+Gojek
+Transport GoPay
+-Rp 15.000
+Mon, 14 Dec 2026 -Rp 20.000
+Sate ayam
+Food & drinks Cash
+-Rp 20.000
+Sun, 13 Dec 2026
+Budi
+Repayment received BCA
+Open record
+Rp 250.000
+Sat, 12 Dec 2026 +Rp 2.300.000
+Design project
+Freelance BCA
++Rp 2.300.000
+Thu, 10 Dec 2026 -Rp 50.000
+Bakso
+Food & drinks GoPay
+-Rp 50.000
+Tue, 8 Dec 2026
+Kak Rina
+Debt repayment BCA
+Open record
+-Rp 500.000
+Mon, 7 Dec 2026 -Rp 27.000
+Gojek
+Transport GoPay
+-Rp 27.000
+Sun, 6 Dec 2026 -Rp 45.000
+Sate ayam
+Food & drinks GoPay
+-Rp 45.000
+Sat, 5 Dec 2026 -Rp 480.000
+Mie ayam
+Food & drinks GoPay
+-Rp 50.000
+Bakso
+Food & drinks Cash
+-Rp 40.000
+Listrik + internet
+Bills & utilities BCA
+-Rp 390.000
+Fri, 4 Dec 2026 -Rp 40.000
+Kopi susu
+Food & drinks GoPay
+-Rp 40.000
+Thu, 3 Dec 2026
+ATM withdrawal
+BCA → Cash
+Rp 300.000
+Emergency fund
+Moved to savings BCA
+Open goal
+-Rp 500.000
+New laptop
+Moved to savings BCA
+Open goal
+-Rp 800.000
+Wed, 2 Dec 2026 -Rp 1.502.500
+Transfer fee (BI-FAST)
+Fees & charges BCA
+-Rp 2.500
+Kos rent
+Housing BCA
+-Rp 1.500.000
+Top up GoPay
+BCA → GoPay
+Rp 600.000
+Tue, 1 Dec 2026 +Rp 5.100.000
+Monthly allowance + part-time
+Salary BCA
++Rp 5.100.000
+Edit entry
+Amount
+Rp
+Account
+BCA · Rp 16.722.500
+Bibit · Rp 2.085.000
+Cash · Rp 1.422.000
+GoPay · Rp 579.000
+Outside Finlora
+Date
+Note
+Cancel
+Save
+Scheduled
+Category
+Account
+From account
+To account
+Transfer fee
+Date
+Note
+Written down
+[entry-detail]

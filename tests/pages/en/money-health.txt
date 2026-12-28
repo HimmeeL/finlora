@@ -1,0 +1,43 @@
+Money health · Finlora
+86
+Excellent
+Your finances are in great shape.
+The score combines how much you save, how well you keep to budgets, how long your savings would last, and how much you owe. It updates every time you record something.
+Saving rate
+48% of income kept (3 months)
+30 /30
+Great, you keep at least a fifth of what you earn.
+Budget discipline
+3 of 5 budgets on track
+18 /25
+1 budget is over the limit. Slow down there for the rest of the month.
+Emergency cushion
+8,8 months of spending covered
+25 /25
+You could cover half a year of spending. Well protected.
+Debt load
+Rp 1.500.000 still owed
+13 /20
+You have overdue items. Settle or reschedule them first.
+Savings simulator
+See what a monthly habit grows into
+Starting amount
+Rp
+(field) 0
+Each month
+Rp
+(field) 1.590.000
+Years
+(field) 3
+Return per year (%)
+(field) 5
+You put in -
+Growth -
+Total at the end -
+Illustration only. Returns are compounded monthly and are not guaranteed (e.g. deposito about 3-5%, reksa dana pasar uang about 4-6% a year).
+Emergency fund
+Recommended (6 months of spending)
+Rp 20.341.167
+1 2 3 4 5 6
+You have Rp 29.858.500 8,8 months
+Average spending is about Rp 3.390.194 a month and income about Rp 6.573.722 .

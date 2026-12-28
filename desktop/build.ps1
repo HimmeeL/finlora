@@ -1,7 +1,6 @@
-# Builds Finlora for Windows: desktop\Finlora-Setup.exe and latest.json, which the website offers (download.php).
+# Builds Finlora for Windows: desktop\Finlora-Setup.exe and latest.json, which the website offers (/download).
 #
-#     npm run build                                                  (makes desktop\main.js from src\desktop\main.ts)
-#     powershell -ExecutionPolicy Bypass -File desktop\build.ps1
+#     powershell -ExecutionPolicy Bypass -File desktop\build.ps1           (after npm install)
 #
 # When: after a change of the program, and every few months for a newer Electron (its engine is Chromium,
 # which gets security fixes all the time): put its number and SHA-256 below, from
@@ -16,6 +15,12 @@ $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $build = Join-Path $here 'build'   # git-ignored: the downloads and what is made from them
 New-Item -ItemType Directory -Force $build | Out-Null
+
+# ---- main.js, the program itself, from src\desktop\main.ts ----
+Push-Location (Split-Path $here)
+npm run build
+if ($LASTEXITCODE) { throw 'npm run build failed.' }
+Pop-Location
 
 # ---- The parts: Electron (the engine) and NSIS (makes the installer), only exactly these files ----
 [Net.ServicePointManager]::SecurityProtocol = 'Tls12'

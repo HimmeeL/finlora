@@ -5,7 +5,7 @@ type FindOne = import('./lib/dom').FindOne;
 type FindAll = import('./lib/dom').FindAll;
 
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-/** A message at the top of the page. The server says them in this form too (flash() in PHP). */
+/** A message at the top of the page. The server says them in this form too (flash() in src/server/forms.ts). */
 interface Said { type: string; message: string }
 /** A button in such a message, or in a line at the top of a form. */
 interface Act { label: string; run: () => void }
@@ -31,7 +31,6 @@ interface FinoteTools {
     closeModal(modal: HTMLElement | null, how?: How): void;
     fillForm(root: HTMLElement, data: Filling): void;
     csrf(): string;
-    base(): string;
     t(text: string, vars?: Texts): string;
     $: FindOne;
     $$: FindAll;
@@ -79,7 +78,7 @@ interface Window {
     FinloraCoin(canvas: HTMLCanvasElement): Promise<DrawCoin | null>;
     /** show.ts: what the app does by itself in the landing page's window (assets/show/*.js). */
     finloraShow(list: Scene[]): void;
-    /** landing.ts: all of it runs (index.php asks for it) */
+    /** landing.ts: all of it runs (the page asks for it: src/server/pages/landing.ts) */
     FinloraLanding?: true;
     /** Chart.js, on the pages with charts */
     Chart?: unknown;

@@ -23,8 +23,7 @@ interface Routes { addRoutes(routes: { condition: { requestMode: RequestMode }; 
 /** Why the screen stands there: the server sleeps, hasn't answered yet, or there is no internet. */
 type Kind = 'asleep' | 'late' | 'offline';
 
-const BASE = new URL('./', self.location.href).pathname;   // "/" on the website
-const NOT_MINE = /^(auth\/google\.php|download\.php|oauth\/|mcp(\.php|\/|$)|health\.php|\.well-known\/)/;
+const NOT_MINE = /^\/(auth\/google|download|oauth\/|mcp|health|\.well-known\/)/;
 const PATIENCE = 4000;          // no answer after this long: the server is probably starting ...
 const AWAKE_FOR = 10 * 60000;   // ... unless it answered less than 10 minutes ago
 
@@ -50,7 +49,7 @@ self.addEventListener('fetch', (e) => {
     const r = e.request;
     if (r.mode !== 'navigate' || r.method !== 'GET' || Date.now() < direct) return;
     const url = new URL(r.url);
-    if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE) || NOT_MINE.test(url.pathname.slice(BASE.length))) return;
+    if (url.origin !== self.location.origin || NOT_MINE.test(url.pathname)) return;
     e.respondWith(page(r));
 });
 
@@ -78,7 +77,7 @@ function asleep(response: Response) {
 /** The page is made here, so it works without any server. */
 function screen(kind: Kind) {
     const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
-    const html = PAGE.replaceAll('{nonce}', nonce).replace('{kind}', kind).replace('{base}', BASE);
+    const html = PAGE.replaceAll('{nonce}', nonce).replace('{kind}', kind);
     return new Response(html, {
         status: 503,
         headers: {
@@ -240,7 +239,7 @@ button:active { transform: scale(.98); }
 <script nonce="{nonce}">
 (function () {
     'use strict';
-    var kind = '{kind}', base = '{base}', el = function (id) { return document.getElementById(id); };
+    var kind = '{kind}', el = function (id) { return document.getElementById(id); };
     var kept = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
     var lang = kept('finote-lang') || (/^(id|in)\\b/i.test(navigator.language || '') ? 'id' : 'en');
     var TEXT = {
@@ -312,7 +311,7 @@ button:active { transform: scale(.98); }
         asking = true;
         tries += 1;
         var stop = new AbortController(), limit = setTimeout(function () { stop.abort(); }, 70000);
-        fetch(base + 'health.php', { cache: 'no-store', credentials: 'omit', signal: stop.signal }).then(function (r) {
+        fetch('/health', { cache: 'no-store', credentials: 'omit', signal: stop.signal }).then(function (r) {
             clearTimeout(limit);
             asking = false;
             var host = r.headers.get('x-render-routing') || '';
@@ -338,7 +337,7 @@ button:active { transform: scale(.98); }
         var f = document.createElement('iframe');
         f.hidden = true;
         f.setAttribute('sandbox', '');
-        f.src = base + 'health.php';
+        f.src = '/health';
         document.body.appendChild(f);
         setTimeout(function () { f.remove(); }, 15000);
     }
@@ -419,7 +418,7 @@ button:active { transform: scale(.98); }
     async function keep(state) {
         var mine = turn += 1, name = item(id), iv = crypto.getRandomValues(new Uint8Array(12));
         var box = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, book.key, new TextEncoder().encode(JSON.stringify({
-            modal: 'tx-modal', note: '', slot: 'tx-modal|' + book.url + '|', fill: '', title: TEXT.form[0], from: base + 'pages/dashboard.php', url: book.url, what: describe(),
+            modal: 'tx-modal', note: '', slot: 'tx-modal|' + book.url + '|', fill: '', title: TEXT.form[0], from: '/dashboard', url: book.url, what: describe(),
             pairs: [['action', 'save'], ['id', ''], ['transfer_id', '']].concat(['kind', 'amount', 'account_id', 'category_id', 'date', 'description'].map(function (n) { return [n, f[n].value]; }))
         })));
         if (mine === turn) put(name, JSON.stringify({ state: state, at: Date.now(), open: state === 'draft' ? 'offline' : '', tried: 0, iv: letters(iv), box: letters(box) }), state !== 'draft');

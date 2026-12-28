@@ -1,5 +1,8 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "module": "nodenext", "moduleResolution": "nodenext", "moduleDetection": "force", "lib": ["es2024"], "types": ["node"] },
-  "include": ["."]
+  "compilerOptions": {
+    "module": "nodenext", "moduleResolution": "nodenext", "moduleDetection": "force", "lib": ["es2024"], "types": ["node"],
+    "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true
+  },
+  "include": [".", "../tools", "../../tests"]
 }

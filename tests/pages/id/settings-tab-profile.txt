@@ -1,0 +1,32 @@
+Pengaturan · Finlora
+Profil Kategori 17 Keamanan Aplikasi AI
+Profil
+DS
+Demo Student
+Anggota sejak 28 Mei 2026
+Nama lengkap
+(field) Demo Student
+Username (opsional)
+(field) demo
+Pakai ini untuk masuk, sebagai ganti email.
+Email
+(field) demo@finote.test
+Kata sandi saat ini
+Diperlukan karena kamu masuk memakai email.
+Simpan profil
+Finlora-mu
+Transaksi tercatat 189
+Akun 4
+Target tabungan 3
+Terakhir masuk 28 Des 2026
+Tampilan
+Pilih tampilan Finlora untukmu. Pilihan ini disimpan di akunmu.
+Terang
+Gelap
+Simpan
+Bahasa
+Pilih bahasa yang dipakai Finlora. Pilihan ini disimpan di perangkat ini.
+EN
+English
+ID
+Bahasa Indonesia

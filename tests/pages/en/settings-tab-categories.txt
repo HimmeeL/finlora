@@ -1,0 +1,51 @@
+Settings · Finlora
+Profile Categories 17 Security App AI
+Categories group your income and spending in budgets and reports.
+New category
+Spending
+Bills & utilities
+8 transactions
+Education
+7 transactions
+Entertainment
+7 transactions
+Family
+0 transactions
+Fees & charges
+7 transactions system
+Food & drinks
+99 transactions
+Health
+0 transactions
+Housing
+7 transactions
+Other expense
+0 transactions
+Shopping
+7 transactions
+Transport
+35 transactions
+Income
+Bonus
+0 transactions
+Freelance
+4 transactions
+Gift
+0 transactions
+Investment return
+1 transaction
+Other income
+0 transactions
+Salary
+7 transactions
+New category
+Spending
+Income
+Name
+Icon
+Colour
+Plum Sunflower Lime Leaf Mint Blue Rose Pink Grape Mauve Stone
+The type of an existing category can't be changed.
+Cancel
+Save
+[cat-modal]

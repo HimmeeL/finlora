@@ -1,5 +1,5 @@
-# After every push, on GitHub's computers: the types are right, the made files belong to the TypeScript beside them, and
-# Finlora runs in its container with a real PostgreSQL. Nothing here reaches the live website or its data.
+# After every push, on GitHub's computers: the types are right, the tests pass, and Finlora runs in its container with a real
+# PostgreSQL. Nothing here reaches the live website or its data.
 name: check
 
 on:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  typescript:
+  tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -19,21 +19,31 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: npm install --no-audit --no-fund --no-package-lock
+      - run: npm ci --no-audit --no-fund
       - run: npm run build
-      - name: The made files are the ones in the repository
-        run: git diff --stat --exit-code
+      - run: npm test
+      - name: npm run demo starts, also in a new copy where nothing is made yet
+        run: |
+          rm -r assets/js dist sw.js desktop/main.js
+          npm run demo &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8090/health && exit; sleep 0.5; done
+          exit 1
 
   container:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      SITE: http://127.0.0.1:10000
       PGPASSWORD: only-for-this-test
       START: >-
-        --network host -e PORT=10000 -e DB_DRIVER=pgsql -v /tmp/tls:/tls:ro -e DB_SSLROOTCERT=/tls/ca.crt
+        --network host -v /tmp/tls:/tls:ro -e DB_SSLROOTCERT=/tls/ca.crt
         -e DB_HOST=localhost -e DB_USER=finlora -e DB_PASSWORD=another-one-for-this-test
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund   # for tests/outside.test.ts
       - name: An empty database, asked over an encrypted line with a checked certificate and with the two roles, like Supabase
         run: |
           mkdir /tmp/tls && cd /tmp/tls
@@ -43,7 +53,6 @@ jobs:
           sudo chown 70 server.key   # the user of PostgreSQL in its image
           docker run -d --name postgres -p 5432:5432 -v /tmp/tls:/tls:ro -e POSTGRES_PASSWORD=$PGPASSWORD postgres:17-alpine \
             -c ssl=on -c ssl_cert_file=/tls/server.crt -c ssl_key_file=/tls/server.key
-          cd "$GITHUB_WORKSPACE"
           for i in $(seq 60); do psql -h 127.0.0.1 -U postgres -qc 'SELECT 1' >/dev/null 2>&1 && break; sleep 0.5; done
           psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon' -c 'CREATE ROLE authenticated'
       - run: docker build -t finlora .
@@ -51,54 +60,36 @@ jobs:
         run: |
           docker run -d --name finlora $START finlora
           for i in $(seq 40); do docker logs finlora 2>&1 | grep '^CREATE ROLE' >/tmp/line && break; sleep 0.5; done
-          ! grep -q another-one /tmp/line   # the password itself is not in it
+          test -z "$(grep another-one /tmp/line)"   # the password itself is not in it
           sed 's/.*PASSWORD/... PASSWORD/' /tmp/line | cut -c1-60
           psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f /tmp/line
-          for i in $(seq 80); do docker logs finlora 2>&1 | grep 'its tables are ready' && break; sleep 0.5; done
+          for i in $(seq 90); do docker logs finlora 2>&1 | grep 'its tables are ready' && break; sleep 0.5; done
           psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -Atc "SELECT count(*), count(*) FILTER (WHERE pg_get_userbyid(relowner) = 'finlora'),
             count(*) FILTER (WHERE relrowsecurity), count(*) FILTER (WHERE has_table_privilege('anon', oid, 'SELECT,INSERT,UPDATE,DELETE'))
             FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace" | tee /tmp/tables | grep '^22|22|22|0$'
       - name: From outside, like a browser
-        run: python3 tests/container.py http://127.0.0.1:10000
-      - name: The live line falls over, and comes back by itself
-        run: |
-          sudo pkill -9 -f 'docker/live[.]mjs'
-          sleep 3
-          python3 tests/container.py http://127.0.0.1:10000 | tail -1 | grep 'all right'
-          pgrep -fa 'live[.](mjs|php)'
-          test "$(pgrep -fc 'app/live[.]php')" = 1
-          for p in $(pgrep -f 'live[.](mjs|php)'); do grep -hE '^(Uid|Gid|Groups):' /proc/$p/status; done | tee /tmp/rights
-          ! grep -wq 0 /tmp/rights   # nothing of root is left to them
+        run: node --test tests/outside.test.ts
       - name: It stops when it is told to
         run: |
           start=$(date +%s)
           docker stop -t 30 finlora
           took=$(($(date +%s) - start))
           echo "stopped after $took s"
-          test $took -lt 15
-      - name: What it wrote meanwhile, without anything wrong in it
+          test $took -lt 5
+      - name: What it wrote meanwhile, and nothing went wrong
         if: always()
         run: |
-          docker logs finlora 2>&1 | grep -v '" 200 \|" 30[0-9] ' | tail -60
-          ! docker logs finlora 2>&1 | grep -iE 'PHP (warning|notice|deprecated|fatal|parse)|Finlora live: app/live.php ended|segmentation'
-      - name: Without Node it still works, only without the line
+          docker logs finlora 2>&1 | tail -60
+          ! docker logs finlora 2>&1 | grep -vE '^(Finlora is ready|Finlora: the database (doesn|was empty)|CREATE ROLE|\(If finlora is there)'
+      - name: As small as Render's free plan, 512 MB and a tenth of a processor, and behind a proxy like there
         run: |
-          docker run -d --name plain $START finlora sh -c 'rm /usr/local/bin/node && exec finote-start'
-          for i in $(seq 30); do curl -sf http://127.0.0.1:10000/health.php && break; sleep 1; done
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/auth/login.php)" = 200
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/live)" = 404
-          docker rm -f plain
-      - name: As small as Render's free plan, 512 MB and a tenth of a processor
-        run: |
-          set -o pipefail
           start=$(date +%s)
-          docker run -d --name small --memory 512m --memory-swap 512m --cpus 0.1 $START finlora
-          until curl -sf -o /dev/null http://127.0.0.1:10000/health.php; do sleep 0.5; test $(($(date +%s) - start)) -lt 60; done
+          docker run -d --name small --memory 512m --memory-swap 512m --cpus 0.1 -e TRUST_PROXY=1 $START finlora
+          until curl -sf $SITE/health; do sleep 0.5; test $(($(date +%s) - start)) -lt 60; done
           echo "ready after $(($(date +%s) - start)) s"
-          python3 tests/container.py http://127.0.0.1:10000 10 | grep -v '  ok .*: '
+          SOON=10 node --test tests/outside.test.ts
           echo "the front page 80 times, for 8 people at once:"
-          seq 80 | xargs -P 8 -I{} curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://127.0.0.1:10000/ | sort -n | awk '{n[$1]++; s[n[200]] = $2} END {for (c in n) print n[c] " answers " c; print "half of them within " s[int(NR / 2)] " s, all within " s[NR] " s"}'
+          seq 80 | xargs -P 8 -I{} curl -s -o /dev/null -w '%{http_code} %{time_total}\n' $SITE/ | sort -n | awk '{n[$1]++; s[n[200]] = $2} END {for (c in n) print n[c] " answers " c; print "half of them within " s[int(NR / 2)] " s, all within " s[NR] " s"}'
           docker stats --no-stream --format '{{.MemUsage}} now' small
           echo "at most $(($(docker exec small cat /sys/fs/cgroup/memory.peak) / 1048576)) MB"
           docker inspect -f '{{.State.OOMKilled}} {{.State.Running}}' small | grep 'false true'
-          docker rm -f small

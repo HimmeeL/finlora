@@ -1,12 +1,14 @@
 /* =============================================================================
    Finlora for Windows: the Finlora website in a program of its own (Electron: the engine is inside,
-   so neither Edge nor Chrome is opened). "npm run build" makes desktop/main.js from this file, and
-   desktop/build.ps1 packs that into desktop/Finlora-Setup.exe, which people download from the website
-   (download.php).
+   so neither Edge nor Chrome is opened). desktop/build.ps1 makes desktop/Finlora-Setup.exe from this
+   file and desktop/page.html, and people download that from the website (/download).
 
    Pages, numbers and new versions come from the website; this program is only their window. So a
    change of the website is in here at once, and a new Finlora-Setup.exe is needed only when this
    program changes or for a newer Electron (see "A newer program").
+
+   The website answers the addresses that end in .php for ever (oldAddress() in src/server/routes.ts):
+   programs that were installed while it was written in PHP ask for them.
 
    It has nothing to do with the Finote program: both can be installed, each with its own sign-in.
 

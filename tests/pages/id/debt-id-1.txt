@@ -1,0 +1,67 @@
+Kak Rina · Finlora
+Kamu berutang Aktif
+Rp 1.500.000
+Borrowed for semester fee · Rp 500.000 dari Rp 2.000.000 terbayar
+Dimulai 8 Nov 2026
+Jatuh tempo 17 Jan 2027
+Pembayaran terakhir 8 Des 2026
+Terbayar 25%
+Catat pembayaran
+Pinjam lagi
+Ubah detail
+Batalkan / ikhlaskan
+Hapus
+Riwayat
+Tanggal
+Jenis
+Akun
+Catatan
+Jumlah
+8 Des 2026
+Dibayar
+8 Des 2026
+BCA
+-Rp 500.000
+8 Nov 2026
+Meminjam
+8 Nov 2026
+BCA
++Rp 2.000.000
+Catatan baru
+sisa Rp 1.500.000
+Pembayaran
+Pinjam lagi
+Jumlah
+Rp
+Akun
+BCA · Rp 16.722.500
+Bibit · Rp 2.085.000
+GoPay · Rp 579.000
+Tunai · Rp 1.422.000
+Tanpa akun
+Tanggal
+(field) 2026-12-28
+Catatan
+Batal
+Simpan
+Ubah detail
+Orang
+Keterangan
+Jatuh tempo
+Batal
+Simpan
+Ubah catatan
+Jumlah
+Rp
+Akun
+BCA · Rp 16.722.500
+Bibit · Rp 2.085.000
+GoPay · Rp 579.000
+Tunai · Rp 1.422.000
+Di luar Finlora
+Tanggal
+Catatan
+Batal
+Simpan
+[entry-modal]
+[edit-modal]

@@ -1,0 +1,89 @@
+Reports · Finlora
+Monthly Yearly
+2026
+Income
+Rp 42.185.000 new vs 2025
+Spending
+Rp 22.426.500 new vs 2025
+Kept (net)
++ Rp 19.758.500 47% of income
+Average per day
+Rp 61.952 188 transactions
+Income vs spending by month
+All of 2026
+Income Spending
+(chart) {"type":"bar","labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"datasets":[{"label":"Income","data":[0,0,0,0,0,6700000,4600000,7000000,4800000,6600000,5000000,7485000],"color":"income"},{"label":"Spending","data":[0,0,0,0,0,3035500,3062500,3291500,3194500,3219500,3285500,3337500],"color":"expense"}]}
+Income sources
+Salary Rp 33,6 jt
+Freelance Rp 8,5 jt
+Investment return Rp 85 rb
+Spending by category
+Compared with 2025
+Category
+Amount
+Share
+vs 2025
+Housing
+7 transactions
+Rp 10.500.000
+46,8%
+new
+Food & drinks
+99 transactions
+Rp 3.738.000
+16,7%
+new
+Bills & utilities
+7 transactions
+Rp 2.690.000
+12,0%
+new
+Shopping
+7 transactions
+Rp 2.570.000
+11,5%
+new
+Education
+7 transactions
+Rp 1.750.000
+7,8%
+new
+Transport
+35 transactions
+Rp 621.000
+2,8%
+new
+Entertainment
+7 transactions
+Rp 540.000
+2,4%
+new
+Fees & charges
+7 transactions
+Rp 17.500
+0,1%
+new
+Total
+Rp 22.426.500
+100%
+new
+Share
+(chart) {"type":"doughnut","labels":["Housing","Food & drinks","Bills & utilities","Shopping","Education","Transport","Entertainment","Fees & charges"],"data":[10500000,3738000,2690000,2570000,1750000,621000,540000,17500],"colors":["#A97590","#9C4A7F","#DDB521","#E2569B","#9061D8","#2590E0","#16A08A","#8A7F76"]}
+8 categories
+Biggest expenses
+Kos rent 2 Dec 2026 BCA
+-Rp 1.500.000
+Kos rent 2 Nov 2026 BCA
+-Rp 1.500.000
+Kos rent 2 Oct 2026 BCA
+-Rp 1.500.000
+Kos rent 2 Sep 2026 BCA
+-Rp 1.500.000
+Kos rent 2 Aug 2026 BCA
+-Rp 1.500.000
+Kos rent 2 Jul 2026 BCA
+-Rp 1.500.000
+Kos rent 2 Jun 2026 BCA
+-Rp 1.500.000
+Tokopedia order 20 Dec 2026 BCA
+-Rp 520.000

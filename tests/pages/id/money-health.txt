@@ -1,0 +1,43 @@
+Kesehatan keuangan · Finlora
+86
+Sangat baik
+Keuanganmu dalam kondisi sangat baik.
+Skor ini menggabungkan seberapa banyak kamu menabung, seberapa disiplin kamu dengan anggaran, berapa lama tabunganmu bisa bertahan, dan seberapa besar utangmu. Skornya diperbarui setiap kali kamu mencatat sesuatu.
+Tingkat menabung
+48% pemasukan tersimpan (3 bulan)
+30 /30
+Hebat, kamu menyimpan minimal seperlima dari penghasilanmu.
+Disiplin anggaran
+3 dari 5 anggaran sesuai rencana
+18 /25
+1 anggaran melewati batas. Kurangi pengeluaran di sana sampai akhir bulan.
+Dana darurat
+Cukup untuk 8,8 bulan pengeluaran
+25 /25
+Tabunganmu cukup untuk setengah tahun pengeluaran. Aman!
+Beban utang
+Utang tersisa Rp 1.500.000
+13 /20
+Ada yang sudah lewat jatuh tempo. Lunasi atau jadwalkan ulang dulu.
+Simulasi tabungan
+Lihat hasil dari kebiasaan menabung tiap bulan
+Jumlah awal
+Rp
+(field) 0
+Tiap bulan
+Rp
+(field) 1.590.000
+Tahun
+(field) 3
+Imbal hasil per tahun (%)
+(field) 5
+Yang kamu setor -
+Pertumbuhan -
+Total di akhir -
+Hanya ilustrasi. Imbal hasil dihitung majemuk bulanan dan tidak dijamin (mis. deposito sekitar 3-5%, reksa dana pasar uang sekitar 4-6% per tahun).
+Dana darurat
+Disarankan (6 bulan pengeluaran)
+Rp 20.341.167
+1 2 3 4 5 6
+Kamu punya Rp 29.858.500 8,8 bulan
+Rata-rata pengeluaran sekitar Rp 3.390.194 per bulan dan pemasukan sekitar Rp 6.573.722 .

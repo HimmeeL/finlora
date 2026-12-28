@@ -1,0 +1,35 @@
+Debts & receivables · Finlora
+I owe Rp 1.500.000 1 active debt
+Owed to me Rp 500.000 1 active receivable
+Overdue 1 Net position -Rp 1.000.000
+I owe 1 Owed to me 1
+Active Settled Cancelled
+KR
+Kak Rina
+Borrowed for semester fee
+Jan 17
+Rp 1.500.000
+25% paid of Rp 2 jt
+Due in 20 days
+New record Record a loan to track partial payments, due dates and what is left.
+New debt or receivable
+I borrowed
+I lent
+Person
+Amount
+Rp
+(field)
+What for (optional)
+Date
+(field) 2026-12-28
+Due date (optional)
+Account
+BCA · Rp 16.722.500
+Bibit · Rp 2.085.000
+Cash · Rp 1.422.000
+GoPay · Rp 579.000
+No account (not cash, e.g. paid for something)
+Borrowed money goes into this account; lent money leaves it. It is never counted as income or spending.
+Cancel
+Save
+[debt-modal]

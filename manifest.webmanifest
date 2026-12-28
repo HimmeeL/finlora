@@ -5,7 +5,7 @@
   "description": "Accounts, budgets, savings goals and debts in one calm place. You write it down, Finlora does the math.",
   "lang": "en",
   "dir": "ltr",
-  "start_url": "pages/dashboard.php",
+  "start_url": "/dashboard",
   "scope": "./",
   "display": "standalone",
   "background_color": "#DCEBE3",
@@ -18,9 +18,9 @@
     { "src": "assets/images/app/finlora-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Add a transaction", "short_name": "Add", "url": "pages/dashboard.php#add", "icons": [{ "src": "assets/images/app/shortcut-add.png", "sizes": "96x96", "type": "image/png" }] },
-    { "name": "Transactions", "url": "pages/transactions.php", "icons": [{ "src": "assets/images/app/shortcut-transactions.png", "sizes": "96x96", "type": "image/png" }] },
-    { "name": "Budgets", "url": "pages/budgets.php", "icons": [{ "src": "assets/images/app/shortcut-budgets.png", "sizes": "96x96", "type": "image/png" }] }
+    { "name": "Add a transaction", "short_name": "Add", "url": "/dashboard#add", "icons": [{ "src": "assets/images/app/shortcut-add.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Transactions", "url": "/transactions", "icons": [{ "src": "assets/images/app/shortcut-transactions.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Budgets", "url": "/budgets", "icons": [{ "src": "assets/images/app/shortcut-budgets.png", "sizes": "96x96", "type": "image/png" }] }
   ],
   "screenshots": [
     { "src": "assets/images/app/phone-1-en.webp", "sizes": "780x1560", "type": "image/webp", "form_factor": "narrow", "label": "Your money at a glance" },

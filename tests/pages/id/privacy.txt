@@ -1,0 +1,59 @@
+Kebijakan privasi · Finlora
+EN ID
+Finlora
+Kebijakan privasi
+Terakhir diperbarui 28 Desember 2026
+Finlora adalah aplikasi keuangan pribadi yang dibuat sebagai proyek mahasiswa. Halaman ini menjelaskan apa saja
+yang disimpan Finlora tentang kamu dan alasannya. Finlora tidak menjual datamu, tidak menampilkan iklan, dan
+tidak memakai pelacakan atau analitik.
+Yang disimpan Finlora
+Akunmu: nama, username, alamat email, dan kata sandi. Kata sandi hanya disimpan sebagai
+hash satu arah, jadi tidak ada yang bisa membacanya.
+Yang kamu catat: akun, transaksi, transfer, kategori, anggaran, target tabungan,
+dan utang. Semuanya milik akunmu dan tidak bisa dilihat pengguna lain.
+Masuk dengan Google: kalau kamu memakainya, Finlora menerima ID akun Google, alamat
+email, dan namamu, tidak lebih. Finlora tidak pernah melihat kata sandi Google-mu dan tidak punya
+akses ke Gmail, Drive, atau kontakmu.
+Catatan keamanan: saat ada yang mencoba masuk, membuat akun, atau mereset kata
+sandi, Finlora mencatat email atau username yang diketik, alamat jaringan (IP), dan waktunya, untuk mencegah orang
+menebak-nebak kata sandi. Catatan ini dihapus setelah satu hari.
+Formulir yang disimpan: supaya tidak ada yang tersimpan dobel, Finlora mencatat nomor acak
+dan hash dari tiap formulir yang kamu simpan. Catatan lama dibersihkan sendiri.
+Unduhan aplikasi Windows: Finlora mencatat nomor akunmu dan waktunya, supaya jatah
+unduhan server tidak habis. Catatan ini dihapus setelah bulan itu berakhir.
+Reset kata sandi: kode 6 digit hanya disimpan sebagai hash dan hanya bisa dipakai
+sekali, selama 10 menit. Email reset dikirim lewat Gmail.
+Aplikasi AI: kalau kamu menyambungkan aplikasi AI seperti Claude (Pengaturan → AI),
+aplikasi itu hanya bisa membaca dan mencatat data Finlora-mu setelah kamu menekan Izinkan. Finlora menyimpan
+nama aplikasinya, kapan terakhir dipakai, dan hash token aksesnya. Yang dilihat aplikasi itu diurus oleh
+pembuatnya menurut kebijakan privasinya sendiri. Kamu bisa memutusnya kapan saja.
+Cookie
+Dua cookie menjaga kamu tetap masuk: satu untuk kunjungan ini, dan satu lagi supaya kamu tidak harus masuk
+ulang saat server Finlora dimulai ulang. Keduanya hilang saat browser ditutup, kecuali kalau kamu mencentang
+“Tetap masuk”: cookie yang kedua lalu membuatmu tetap masuk sampai kamu keluar. Finlora hanya menyimpan
+hash-nya. Cookie ketiga mengingat bahasa yang kamu pilih, dan cookie keempat bahwa menu di samping kamu
+kecilkan; keduanya hanya ada kalau kamu melakukannya. Tidak ada cookie iklan atau pelacakan.
+Yang ada di perangkatmu
+Finlora sebagai aplikasi di HP atau komputer adalah website yang sama di jendelanya sendiri. Yang tersimpan
+di perangkatmu hanya hal kecil: bahasa, tampilan terang atau gelap, ukuran jendela, dan apakah ajakan
+memasang sudah ditutup.
+Yang kamu ketik tetapi belum tersimpan di Finlora juga ditaruh di perangkatmu, supaya tidak hilang saat sinyal
+putus atau halaman tertutup. Isinya terkunci: hanya bisa dibaca selama kamu masuk di perangkat itu, dan
+dihapus begitu tersimpan atau kamu buang. Kata sandi tidak pernah ikut disimpan. Kalau kamu memilih “Tetap
+masuk”, nama akun dan kategorimu juga ada di sana, supaya kamu bisa mencatat tanpa koneksi. Catatan dan angka
+yang sudah tersimpan hanya ada di server.
+Tempat datamu disimpan
+Aplikasi berjalan di Render dan databasenya di Supabase, keduanya di Singapura. Font berasal dari
+Google Fonts, sedangkan grafik dan ikon dari jsDelivr. Browsermu memuat file-file itu langsung, jadi
+layanan tersebut melihat alamat jaringanmu.
+Kalau kamu punya akun dalam mata uang lain atau kripto, Finlora mengambil kurs terbaru dari Coinbase atau
+CoinGecko. Permintaan itu datang dari server Finlora dan tidak berisi apa pun tentang kamu.
+Pilihanmu
+Hubungkan atau putuskan Google di Pengaturan → Keamanan . Kamu juga bisa menghapus Finlora
+dari daftar koneksi pihak ketiga di Akun Google-mu.
+Hapus akun Finlora di Pengaturan → Keamanan langsung menghapus akunmu
+beserta semua isinya.
+Pertanyaan
+Kirim email ke alamat dukungan yang tertera di layar masuk Google.
+Kembali ke Finlora
+Ketentuan · Privasi

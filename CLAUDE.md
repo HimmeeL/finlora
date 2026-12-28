@@ -4,15 +4,15 @@ Dibaca Claude Code di awal setiap sesi. Penjelasan lengkap tiap bagian ada di `R
 
 ## Proyek ini
 
-Finlora adalah aplikasi pencatat keuangan pribadi, gratis dan terbuka untuk semua orang: halaman dan hitungan uang di
-PHP 8 tanpa framework, yang berjalan di browser dan di aplikasi Windows ditulis dalam TypeScript, datanya di PostgreSQL
-(Supabase), online di Render. Susunan foldernya ada di `README.md`, bagian *Folder layout*.
+Finlora adalah aplikasi pencatat keuangan pribadi, gratis dan terbuka untuk semua orang. Semuanya ditulis dalam TypeScript:
+server (Node.js tanpa framework), halaman di browser, aplikasi HP, dan aplikasi Windows. Datanya di PostgreSQL (Supabase),
+situsnya di Render. Susunan foldernya ada di `README.md`, bagian *Try it, change it*.
 
 **Finote tetap hidup dan terpisah sepenuhnya** (`README.md`, bagian *Finlora and Finote*):
 
 - Repo, layanan Render, database, dan aplikasi Windows milik Finote tidak diubah dan tidak dibaca dari sini.
 - Finlora punya proyek Supabase dan akun-akunnya sendiri. Jangan pernah menyambungkannya ke database Finote.
-- Di dalam kode, nama lama sengaja tetap: cookie, simpanan browser, `FINOTE_*`, objek JavaScript `Finote`.
+- Di dalam kode, nama lama sengaja tetap: cookie, simpanan browser, header `X-Finote-*`, objek JavaScript `Finote`.
 
 ## Cara bekerja
 
@@ -20,28 +20,32 @@ PHP 8 tanpa framework, yang berjalan di browser dan di aplikasi Windows ditulis 
 2. Kerjakan di salinan (clone), bukan di folder utama.
 3. Buktikan masalahnya dulu, baru perbaiki. Setelah itu buktikan bahwa masalahnya hilang.
 4. Laporkan apa adanya: tes yang gagal ditulis gagal, yang belum dicoba ditulis belum dicoba.
-5. **Push ke `main` langsung mengganti situs.** Minta izin dulu, dan satu izin hanya untuk satu rilis.
-6. Setiap rilis: naikkan `FINOTE_VERSION` dan `FINOTE_RELEASED` di `app/bootstrap.php`, tambah satu baris di
+5. **Push ke `main` adalah rilis.** Minta izin dulu, dan satu izin hanya untuk satu rilis.
+6. Setiap rilis: naikkan `VERSION` dan `RELEASED` di `src/server/config.ts` dan versi di `package.json`, tambah satu baris di
    tabel *Versions* di `README.md`, dan pastikan aplikasi HP dan Windows tetap sama dengan situs. Folder kerja, `git push`,
    dan pemeriksaan sesudahnya selalu di repo Finlora, bukan di repo Finote.
-7. Setelah push, lihat hasil pemeriksaan otomatis di GitHub (`.github/workflows/check.yml`). Kalau merah, perbaiki dulu.
+7. Setelah push, lihat hasil pemeriksaan otomatis di GitHub (`.github/workflows/check.yml`). Kalau merah, perbaiki dulu. Kalau
+   hijau: Render → finlora → *Manual Deploy* → *Deploy latest commit*, selama Render belum merilis sendiri.
 
 ## Kode
 
-- Semua hitungan uang hanya di `app/finance.php`. Saldo tidak pernah disimpan, selalu dihitung dari riwayat.
-- Setiap query memakai prepared statement dan menyebut pemiliknya (`user_id = ?`).
-- Setiap form memakai token CSRF. Penyimpanannya dibungkus `save_once()` supaya tidak pernah tersimpan dua
-  kali, dan hasilnya disampaikan lewat `flash()`. Yang memindahkan uang memakai `save_money()`: tidak ada akun yang
-  boleh berakhir di bawah nol.
-- **TypeScript ada di `src/`.** `assets/js/*.js`, `sw.js`, `desktop/main.js`, dan `docker/live.mjs` adalah hasil jadinya: jangan
-  diubah dengan tangan. Setelah mengubah `src/`, jalankan `npm run build` (memeriksa semua tipe, lalu membuat hasilnya) dan
-  masukkan keduanya ke commit yang sama.
-- Halaman berubah di tempat tanpa dimuat ulang (`src/page/live.ts`), dan perubahan dari tempat lain sampai dalam setengah
-  detik lewat jalur langsung (`src/server/live.mts`, `app/live.php`). Kartu atau baris berulang yang tidak punya id diberi
-  `data-key`, grafik dibuat dengan `chart_html()`, dan yang menyimpan data di luar form memanggil `mark_changed()`:
-  tanpa itu perubahannya tidak muncul di perangkat lain.
-- Teks baru ditulis dalam bahasa Inggris lewat `t()` atau `te()`, terjemahannya di `app/lang/id/`.
-- Tabel baru dibuat lewat `auto_table_create()`, dengan Row Level Security di Supabase.
+- **Hitungan uang hanya di `src/server/finance.ts`**, dan aturan mencatatnya di `entries.ts`. Saldo tidak pernah disimpan, selalu
+  dihitung dari riwayat. Halaman tidak pernah menghitung sendiri.
+- Setiap query memakai prepared statement (`db.ts`) dan menyebut pemiliknya (`user_id = ?`).
+- Halaman ditulis dengan `` html`...` `` (`html.ts`): apa pun yang dimasukkan ke dalamnya otomatis aman. Jangan menyusun HTML
+  dari teks biasa, dan pakai `raw()` hanya untuk teks buatan sendiri.
+- Setiap form memakai kunci form (CSRF). Penyimpanannya dibungkus `saveOnce()` supaya tidak pernah tersimpan dua kali. Yang
+  memindahkan uang memakai `saveMoney()`: tidak ada akun yang boleh berakhir di bawah nol. Yang tidak bisa disimpan dilempar
+  sebagai `Refused` dengan alasannya.
+- Setiap `Promise` ditunggu (`await`). Yang terlupa membuat tulisan "[object Promise]" atau data yang tidak tersimpan.
+- `assets/js/`, `sw.js`, `desktop/main.js`, dan `dist/` dibuat dari `src/` saat dibutuhkan dan tidak ikut ke Git. Jangan mengubahnya.
+- Halaman berubah di tempat tanpa dimuat ulang (`src/page/live.ts`), dan perubahan dari tempat lain langsung sampai lewat jalur
+  langsung (`src/server/live.ts`). Kartu atau baris berulang yang tidak punya id diberi `data-key`, grafik dibuat dengan
+  `chart()`, dan yang menyimpan data di luar form memanggil `markChanged()`: tanpa itu perubahannya tidak muncul di perangkat lain.
+- Teks baru ditulis dalam bahasa Inggris lewat `t()`, terjemahannya di `src/server/id/`.
+- Tabel baru ditambahkan di `database/tables.sql` dengan `IF NOT EXISTS` dan Row Level Security, lalu dibuat sendiri saat server
+  mulai. Tabel yang sudah berisi hanya boleh ditambah, misalnya kolom baru yang boleh kosong.
+- Alamat lama dari versi PHP (`/pages/dashboard.php`) tetap dijawab: aplikasi Windows yang sudah terpasang memakainya.
 
 ## Tampilan ("Aurora")
 
@@ -49,7 +53,7 @@ PHP 8 tanpa framework, yang berjalan di browser dan di aplikasi Windows ditulis 
 - Warna punya arti tetap: hijau pemasukan, merah muda pengeluaran, biru saldo dan perkiraannya, kuning anggaran dan
   peringatan.
 - Tidak ada tampilan bawaan browser: scrollbar, kotak centang, pesan bantuan, daftar pilihan, dan kalender memakai gaya
-  Finlora. Daftar baru cukup diberi `class="select"`, ikon pilihannya lewat `option_look()` (`src/page/pick.ts`).
+  Finlora. Daftar baru cukup diberi `class="select"`, ikon pilihannya lewat `optionLook()` (`src/page/pick.ts`).
   Formulir di layar "tidak ada koneksi" punya versi kecilnya sendiri di `src/sw/sw.ts`.
 - Halaman yang sudah muat tidak boleh punya scrollbar, dan tidak boleh bisa digeser ke samping.
 - Ukuran memakai `rem`, dari HP kecil sampai monitor 4K.
@@ -59,17 +63,17 @@ PHP 8 tanpa framework, yang berjalan di browser dan di aplikasi Windows ditulis 
 
 ## Keamanan
 
-- Kata sandi dan kunci hanya ada di `config/local.php` (tidak ikut ke Git) dan di pengaturan Render.
+- Kata sandi dan kunci hanya ada di `.env` (tidak ikut ke Git) dan di pengaturan Render.
   Jangan pernah menulisnya di kode, commit, log, atau obrolan.
 - Data pengguna lain tidak boleh terlihat, terubah, atau terhapus.
 - Saldo dari layanan luar hanya dibaca, dan hanya untuk pemilik akunnya. Finlora tidak meminta kunci dan tidak bertransaksi.
 
 ## Menguji
 
-- Jangan pernah menguji di database situs. Pakai MySQL lokal dengan database terpisah dan data contoh.
-  `database/schema.sql` membuat database `finote` sendiri, jadi jangan diimpor ke database tes.
-- Coba di komputer dan HP (lebar 390 px), tema terang dan gelap, bahasa Inggris dan Indonesia.
-- `php -l` untuk setiap berkas PHP dan `npm run build` (tipe diperiksa ketat) harus bersih.
-- Perubahan pada tabel harus aman untuk database yang sudah berisi: tabel baru, atau kolom baru yang boleh kosong.
+- `npm run build` (semua tipe diperiksa ketat) dan `npm test` harus bersih. Kalau halaman memang sengaja berubah, `npm run accept`
+  mencatat isi barunya di `tests/pages/`; baca dulu bedanya di `git diff`.
+- **Jangan pernah menguji di database situs.** `npm test` dan `npm run demo` membuat database sendiri di memori.
+- Aturan baru tentang uang atau keamanan mendapat ujinya sendiri di `tests/`.
+- Coba juga dengan mata: komputer dan HP (lebar 390 px), tema terang dan gelap, bahasa Inggris dan Indonesia.
 - Browser uji harus memakai folder profil yang sudah disiapkan. Profil kosong dihitung Windows sebagai salah
   kata sandi, dan sepuluh kali mengunci laptop selama 10 menit.

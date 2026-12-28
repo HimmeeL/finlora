@@ -1,0 +1,46 @@
+Terms of use · Finlora
+EN ID
+Finlora
+Terms of use
+Last updated 28 December 2026
+These are the rules for using Finlora, a personal finance app made as a student project. By making an account or
+signing in, you agree to them. If you don't agree, please don't use Finlora.
+What Finlora is
+Finlora is a notebook for your money: you write things down, and Finlora does the maths. It is not a bank, it
+doesn't hold your money, and it can't pay or move real money. Using it is free.
+The figures in Finlora
+Balances, charts and forecasts are calculated from what you record, so they can be wrong if something is mistyped
+or missing. Exchange rates for currencies and crypto come from other services and can be late or slightly
+off. None of it is financial, investment or tax advice.
+Your account
+Use an email address of your own, and don't give your password to anyone.
+You are responsible for what is done through your account. Sign out if other people use the same
+device.
+If you think someone else got in, change your password in Settings → Security . Every other device
+is signed out straight away.
+If you are not an adult yet, ask a parent or guardian first.
+What you record
+What you record stays yours. Finlora stores it only so that the app can work for you. What is stored, and where,
+is in the Privacy policy .
+AI apps
+If you connect an AI app, it can read and record in Finlora on your behalf. AI can make mistakes, so check what it
+records. You can disconnect it any time in Settings → AI .
+What is not allowed
+Trying to get into other people's accounts or data.
+Disturbing Finlora, for example by flooding it with requests or getting around its security.
+Using Finlora for anything against the law.
+An account that breaks these rules can be closed.
+No guarantees
+Finlora is provided as it is. It can be slow, be offline for a while, change, or be discontinued. Don't make it
+your only record for important things such as taxes or a business. As far as the law allows, the makers of Finlora
+are not liable for losses that come from using it, from wrong figures, or from Finlora being unavailable.
+Leaving Finlora
+You can stop at any time. Delete account in Settings → Security removes your account and
+everything in it straight away, and that can't be undone.
+Changes
+If these terms change, the new version is on this page with its date. If you keep using Finlora after that, you
+agree to the new ones. Indonesian law applies to these terms.
+Questions
+Write to the support email shown for Finlora on Google's sign-in screen.
+Back to Finlora
+Terms · Privacy
