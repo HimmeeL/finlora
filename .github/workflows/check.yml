@@ -30,21 +30,23 @@ jobs:
     env:
       PGPASSWORD: only-for-this-test
       START: >-
-        --network host -e PORT=10000 -e DB_DRIVER=pgsql -e SUPABASE_SSLMODE=disable
-        -e SUPABASE_DB_HOST=127.0.0.1 -e SUPABASE_DB_PORT=5432 -e SUPABASE_DB_NAME=postgres
+        --network host -e PORT=10000 -e DB_DRIVER=pgsql
+        -v /tmp/tls:/tls:ro -e SUPABASE_SSLROOTCERT=/tls/ca.crt
+        -e SUPABASE_DB_HOST=localhost -e SUPABASE_DB_PORT=5432 -e SUPABASE_DB_NAME=postgres
         -e SUPABASE_DB_USER=postgres -e SUPABASE_DB_PASSWORD=only-for-this-test
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_PASSWORD: only-for-this-test
-        ports:
-          - 5432:5432
-        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
     steps:
       - uses: actions/checkout@v5
-      - name: An empty database, with the two roles that Supabase has
+      - name: An empty database, asked over an encrypted line with a checked certificate and with the two roles, like Supabase
         run: |
+          mkdir /tmp/tls && cd /tmp/tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=only for this test' -keyout ca.key -out ca.crt
+          openssl req -newkey rsa:2048 -nodes -subj '/CN=localhost' -keyout server.key -out server.csr
+          openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 2 -extfile <(echo 'subjectAltName=DNS:localhost') -out server.crt
+          sudo chown 70 server.key   # the user of PostgreSQL in its image
+          docker run -d --name postgres -p 5432:5432 -v /tmp/tls:/tls:ro -e POSTGRES_PASSWORD=$PGPASSWORD postgres:17-alpine \
+            -c ssl=on -c ssl_cert_file=/tls/server.crt -c ssl_key_file=/tls/server.key
+          cd "$GITHUB_WORKSPACE"
+          for i in $(seq 60); do psql -h 127.0.0.1 -U postgres -qc 'SELECT 1' >/dev/null 2>&1 && break; sleep 0.5; done
           psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon' -c 'CREATE ROLE authenticated'
           psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -f database/supabase.sql
       - run: docker build -t finlora .
