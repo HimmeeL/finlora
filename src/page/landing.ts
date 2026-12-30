@@ -3,7 +3,8 @@
  * Each part stands alone: { find its elements; leave if they are not there; ... }. With "reduce motion" the page stands still
  * and finished.
  */
-import { $, $$, target } from './lib/dom';
+import { chip, picture, taken } from './lib/chip';
+import { $, $$, target, write } from './lib/dom';
 
 /** The coin on its way: where (x, y, radius), how it is turned, and how much it plays by itself (0 to 1). */
 interface Pose { x: number; y: number; r: number; spin: number; tilt: number; idle: number }
@@ -73,7 +74,7 @@ type Wait = (ms: number) => Promise<void>;
     {
         const box = $('[data-show]')!, frame = $('.lp-show__frame', box)!, screen = $('.lp-show__screen', box)!, tall = matchMedia('(max-width: 45em)');
         const tabs = $$('[data-chapter]', box), bars = tabs.map((b) => $('em', b));
-        let win: HTMLIFrameElement | null = null, ready = false, seen = false, wish: number | null = null, at = 0, ms = 0, gone = 0, last = 0, timer: number | undefined;   // gone: how much of the chapter is over
+        let win: HTMLIFrameElement | null = null, ready = false, seen = false, rests = false, wish: number | null = null, at = 0, ms = 0, fill: Animation | null = null;   // fill: how much of the chapter is over
         const say = (what: object) => { if (ready) win!.contentWindow!.postMessage({ finloraShow: what }, '*'); };
         const fit = () => { if (win) win.style.transform = 'scale(' + (screen.clientWidth / win.offsetWidth).toFixed(5) + ')'; };
         /** Its size is always that of a real screen, so it looks the same everywhere. It wears the app's own styles. */
@@ -93,17 +94,17 @@ type Wait = (ms: number) => Promise<void>;
 
         // the five chapters fill up one after the other; a click goes there
         const tell = () => {
-            const now = performance.now(), on = seen && ready && !CALM;
-            if (on && !document.hidden) gone += Math.min(200, now - last);
-            last = now;
-            bars.forEach((em, i) => { em!.style.transform = 'scaleX(' + (i < at ? 1 : i > at ? 0 : ms ? clamp(gone / ms) : CALM && win ? 1 : 0).toFixed(3) + ')'; });
-            clearTimeout(timer);
-            if (on) timer = setTimeout(tell, 50);
+            const on = seen && !rests && !CALM;
+            say({ run: on });
+            if (!fill || fill.playState === 'finished') return;
+            if (on && ready && !document.hidden) window.Finote.play(fill); else fill.pause();
         };
         const show = (i: number) => {
             at = i;
-            gone = 0;
             tabs.forEach((b, k) => { b.parentElement!.classList.toggle('is-on', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+            bars.forEach((em, k) => { em!.style.transform = 'scaleX(' + (k < i || (k === i && CALM && win) ? 1 : 0) + ')'; });
+            fill?.cancel();
+            fill = ms && !CALM ? bars[i]!.animate({ transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: ms, fill: 'forwards', easing: 'steps(' + Math.round(ms / window.Finote.BEAT) + ')' }) : null;
             tell();
         };
         const go = (i: number) => {
@@ -119,7 +120,6 @@ type Wait = (ms: number) => Promise<void>;
                 box.classList.add('is-live');
                 if (wish !== null) go(wish);
                 else if (CALM) return;
-                say({ run: seen && !CALM });
             }
             ms = m.ms;
             show(m.at);
@@ -133,10 +133,11 @@ type Wait = (ms: number) => Promise<void>;
         // It runs on and on while it is in sight, and starts once the headline has come in.
         if (!CALM) whileSeen(screen, (on) => {
             seen = on;
-            say({ run: on });
             if (on && !win) setTimeout(() => { if (!win) build(); }, Math.max(0, 1500 - performance.now()));
             tell();
         }, .1);
+        document.addEventListener('page:rest', (e) => { rests = e.detail; tell(); });
+        document.addEventListener('visibilitychange', tell);
         tall.addEventListener('change', () => { if (win) { box.classList.remove('is-live'); wish = at; build(); } });
         show(0);
 
@@ -156,13 +157,13 @@ type Wait = (ms: number) => Promise<void>;
     if (!CALM) {
         const count = (el: Element, wait = 0) => {
             const whole = el.textContent, to = Number(whole.replace(/\D/g, '')), grouped = /\d\.\d/.test(whole), head = /^\D*/.exec(whole)![0];
-            const say = (v: number) => { el.textContent = head + (grouped ? String(v).replace(/\B(?=(\d{3})+$)/g, '.') : v); };
+            const say = (v: number) => write(el, head + (grouped ? String(v).replace(/\B(?=(\d{3})+$)/g, '.') : v));
             say(0);
             let from = 0;
             const step = (now: number) => {
                 from = from || now + wait;
                 const x = clamp((now - from) / 1400);
-                if (x < 1) { say(Math.round(to * (1 - (1 - x) ** 4))); requestAnimationFrame(step); } else el.textContent = whole;
+                if (x < 1) { say(Math.round(to * (1 - (1 - x) ** 4))); requestAnimationFrame(step); } else write(el, whole);
             };
             requestAnimationFrame(step);
         };
@@ -218,7 +219,7 @@ type Wait = (ms: number) => Promise<void>;
                 const amount = $('[data-type]', ph)!, fields = $$('[data-fill]', ph), save = $('[data-press]', ph)!, toast = $('[data-toast]', ph)!;
                 off(toast, 'is-off', true); fields.forEach((f) => off(f, 'is-empty', true)); amount.textContent = '0';
                 await wait(800);
-                for (const s of ['3', '35', '350', '3.500', '35.000']) { amount.textContent = s; await wait(150); }
+                for (const s of ['3', '35', '350', '3.500', '35.000']) { write(amount, s); await wait(150); }
                 await wait(250);
                 for (const f of fields) { off(f, 'is-empty', false); await wait(420); }
                 off(save, 'is-down', true); await wait(170); off(save, 'is-down', false); await wait(120); off(toast, 'is-off', false);
@@ -332,9 +333,9 @@ type Wait = (ms: number) => Promise<void>;
         const say = () => {
             value = Number(range.value);
             range.style.setProperty('--v', (value - +range.min) / (+range.max - +range.min) * 100 + '%');
-            $('[data-sim-month]')!.textContent = rp(value);
-            $('[data-sim-year]')!.textContent = rp(value * MONTHS);
-            $('[data-sim-note]')!.textContent = t('A {price} laptop in {n} months.', { price: rp(TARGET), n: Math.ceil(TARGET / value) });
+            write($('[data-sim-month]')!, rp(value));
+            write($('[data-sim-year]')!, rp(value * MONTHS));
+            write($('[data-sim-note]')!, t('A {price} laptop in {n} months.', { price: rp(TARGET), n: Math.ceil(TARGET / value) }));
             move();
             onStacks();
         };
@@ -374,6 +375,66 @@ type Wait = (ms: number) => Promise<void>;
         }));
     }
 
+    // ---- The sky behind the headline: five soft lights that drift ------------------------------------------------------------------
+    // Their colours and places are in landing.css. The graphics chip paints them as one picture, 30 times a second (they are slow) and
+    // together with the coin. As five layers, each of them nearly as large as the window and laid over the others again for every picture
+    // of the screen, they were the most expensive thing on this page. Without a chip they stand still.
+    const SKY = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform float tall, fine; uniform vec4 down[4], light[5], place[5];
+void main() {
+    vec2 p = vec2(gl_FragCoord.x, tall - gl_FragCoord.y) / fine;
+    vec3 c = down[0].rgb;
+    for (int i = 1; i < 4; i++) c = mix(c, down[i].rgb, clamp((p.y - down[i - 1].a) / (down[i].a - down[i - 1].a), 0., 1.));
+    for (int i = 0; i < 5; i++) c = mix(c, light[i].rgb, light[i].a * max(0., 1. - length((p - place[i].xy) / place[i].zw)));
+    o = vec4(c + (fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) - .5) / 255., 1.);   // a little uneven: no line where one shade ends and the next begins
+}`;
+    /** Paints it as it is after so many seconds, unless the page has been scrolled past it. */
+    let drift = (_seconds: number, _scrolled: number) => {};
+    {
+        const sky = $('.lp-sky')!, lights = $$('i', sky), canvas = document.createElement('canvas'), gl = CALM ? null : chip(canvas, false);
+        const begin = (gl: WebGL2RenderingContext, program: WebGLProgram) => {
+            gl.useProgram(program);
+            const [tall, fine, down, light, place] = ['tall', 'fine', 'down', 'light', 'place'].map((name) => gl.getUniformLocation(program, name));
+            const numbers = (s: string) => (s.match(/[\d.]+/g) || []).map(Number), colour = ([r, g, b, a]: number[]) => [r / 255, g / 255, b / 255, a];
+            const stops = () => [...getComputedStyle(sky).backgroundImage.matchAll(/rgb\(([^)]+)\) ([\d.]+)px/g)].flatMap(([, c, y]) => colour([...numbers(c), +y]));
+            const colours = () => lights.flatMap((l) => colour(numbers(getComputedStyle(l).getPropertyValue('--k'))));
+            if (![...stops(), ...colours()].every(Number.isFinite) || stops().length !== 16 || colours().length !== 20) return;   // a browser that writes them down in another way
+            let at: number[][] = [], was = '', end = 0, u = 0, last = 0;
+            const paint = () => {
+                gl.uniform4fv(place, at.flatMap(([x, y, rx, ry], i) => {
+                    const a = (last / (22 + i * 5) + i * .2) * 2 * Math.PI, far = u * (5 + i) * soft(clamp(last / 6));   // (they set out gently from where they stood)
+                    return [x + Math.sin(a) * far * 1.6, y + Math.cos(a + i) * far, rx, ry];
+                }));
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+            };
+            measures.push(() => {
+                const w = sky.clientWidth, h = sky.clientHeight, k = Math.min(1, Math.sqrt(9e5 / (w * h)));
+                if (was === w + 'x' + h) return;   // (a phone's address bar comes and goes)
+                was = w + 'x' + h;
+                canvas.width = Math.round(w * k);
+                canvas.height = Math.round(h * k);
+                gl.viewport(0, 0, canvas.width, canvas.height);
+                gl.uniform1f(tall, canvas.height);
+                gl.uniform1f(fine, k);
+                gl.uniform4fv(down, stops());
+                gl.uniform4fv(light, colours());
+                at = lights.map((l) => [l.offsetLeft + l.offsetWidth / 2, l.offsetTop + l.offsetHeight / 2, l.offsetWidth / 2, l.offsetHeight / 2]);
+                end = lies(sky).y + h;
+                u = rem();
+                paint();
+            });
+            measure();
+            drift = (seconds, scrolled) => { if (scrolled < end) { last = seconds; paint(); } };
+            canvas.addEventListener('webglcontextlost', () => { drift = () => {}; sky.classList.remove('is-live'); canvas.remove(); });
+            sky.append(canvas);
+            sky.classList.add('is-live');
+        };
+        const program = gl && picture(gl, SKY);
+        if (gl) taken(gl, program!).then((yes) => { if (yes) begin(gl, program!); }).catch(() => { /* they stand still */ });
+    }
+
     // ---- The coin of the headline, and its way down the page ---------------------------------------------------------------------
     // Its way is a list of places, each at a scroll position: { s, x, y, r (radius; 0: not there), spin, tilt, idle (1: it plays) }.
     // Between two of them it follows the page; a spring makes it heavy. On small screens it only lives in the headline.
@@ -385,7 +446,7 @@ type Wait = (ms: number) => Promise<void>;
         const travel = (draw: DrawCoin, canvas: HTMLCanvasElement) => {
             let box = 0, way: Place[] = [], turnSign = 0;
             const at: Pose = { x: 0, y: 0, r: 0, spin: 0, tilt: 0, idle: 1 }, speed: Pose = { x: 0, y: 0, r: 0, spin: 0, tilt: 0, idle: 0 }, parts = Object.keys(at) as (keyof Pose)[];
-            let before = 0, drawn = 0, running = false, toss = 0, mx = 0, my = 0, sx = 0, sy = 0, first = true, arrived = false;
+            let before = 0, drawn = 0, drifted = 0, played = 0, running = false, rests = false, toss = 0, mx = 0, my = 0, sx = 0, sy = 0, first = true, arrived = false;   // played: seconds
 
             measureCoin = () => {
                 const h = window.innerHeight, w = document.documentElement.clientWidth, u = rem(), end = document.documentElement.scrollHeight - h - 4;
@@ -473,20 +534,21 @@ type Wait = (ms: number) => Promise<void>;
                 word.classList.toggle('is-out', !here && way.length > 1);
                 const inSign = way.length > 1 && s >= turnSign - 1;
                 if (inSign !== arrived) { arrived = inSign; sign.classList.toggle('is-home', inSign); if (inSign) home.forEach((f) => f()); }
-                if (there && now - drawn > (moving > 4 || toss ? 13 : 30)) {
-                    drawn = now;
+                played += dt;
+                const beat = (played % 5) / 5;
+                if (there && now - drawn > (moving > 1 || toss || beat >= .7 ? 6.5 : 12)) {   // with every picture of the screen (not over 150 a second); while it only sways, 60 are enough
                     // it plays: sways, and turns right round now and then; a click tosses it; it looks at the mouse
-                    const t = now / 1000, beat = (t % 5) / 5, e = clamp((beat - .7) / .27), flip = e < .5 ? 4 * e ** 3 : 1 - (2 - 2 * e) ** 3 / 2;
+                    const t = played, e = clamp((beat - .7) / .27), flip = e < .5 ? 4 * e ** 3 : 1 - (2 - 2 * e) ** 3 / 2, follow = 1 - Math.exp(Math.max(-50, drawn - now) / 260);
+                    drawn = now;
                     let spin = at.spin + at.idle * (.32 * Math.sin(t * 1.05) + flip * TURN + sx * .5), tilt = at.tilt + at.idle * (.12 * Math.sin(t * 1.4) - sy * .35), up = 0;
-                    sx += (mx - sx) * .12; sy += (my - sy) * .12;
+                    sx += (mx - sx) * follow; sy += (my - sy) * follow;
                     if (toss) { const p = (now - toss) / 950; if (p >= 1) toss = 0; else { up = 4 * p * (1 - p) * rem() * 6; tilt += TURN * 3 * (1 - (1 - p) ** 1.6); } }
+                    if (now - drifted > 30) { drifted = now; drift(played, s); }
                     if (!draw(spin, tilt, 0, box / 2 / at.r)) { stopAll(); return; }
                     canvas.style.transform = 'translate3d(' + (at.x - box / 2).toFixed(1) + 'px,' + (at.y - box / 2 - up).toFixed(1) + 'px,0)';
                 }
-                running = there || moving > 1;
-                if (!running) before = 0;
-                else if (moving > 4 || toss || first) requestAnimationFrame(step);
-                else setTimeout(() => requestAnimationFrame(step), 20);   // only playing: 30 pictures a second are enough
+                running = there && !(rests && !toss && beat < .7) || moving > 1;
+                if (running) requestAnimationFrame(step); else before = 0;
             };
             const go = () => { if (!running) { running = true; before = 0; requestAnimationFrame(step); } };
             const stopAll = () => { canvas.remove(); running = true; word.classList.remove('is-live', 'is-out'); sign.classList.remove('is-live'); };
@@ -497,6 +559,7 @@ type Wait = (ms: number) => Promise<void>;
             word.classList.add('is-live');
             if (WIDE.matches) sign.classList.add('is-live');
             WIDE.addEventListener('change', () => sign.classList.toggle('is-live', WIDE.matches));
+            document.addEventListener('page:rest', (e) => { rests = e.detail; go(); });
             word.addEventListener('click', () => { if (!toss) { toss = performance.now(); go(); } });
             window.addEventListener('pointermove', (e) => { mx = e.clientX / window.innerWidth - .5; my = e.clientY / window.innerHeight - .5; }, { passive: true });
             go();
@@ -597,16 +660,12 @@ type Wait = (ms: number) => Promise<void>;
         });
     }
 
-    // ---- What moves by itself, on the beat of app.ts ------------------------------------------------------------------------------------------
+    // ---- What moves by itself: app.ts moves it ------------------------------------------------------------------------------------------------
     if (window.Finote?.MOVES) {
         const { move, MOVES } = window.Finote;
-        MOVES['.lp-sky'] = (sky) => $$('i', sky).map((light, i) => move(light, 22 + i * 5, (x) => {
-            const a = x * 2 * Math.PI, u = rem() * (5 + i);
-            return { transform: 'translate(' + Math.round(Math.sin(a) * u * 1.6) + 'px,' + Math.round(Math.cos(a + i) * u) + 'px)' };
-        }, i * .2, 2));
         MOVES['.lp-strip__row'] = (row) => {
             const w = row.scrollWidth / 2, back = !!row.previousElementSibling;
-            return [move(row, w / 42, (x) => ({ transform: 'translateX(' + (-(back ? 1 - x : x) * w).toFixed(1) + 'px)' }), 0)];
+            return [move(row, w / 42, (x) => ({ transform: 'translateX(' + (-(back ? 1 - x : x) * w).toFixed(1) + 'px)' }), 0, false, 1)];
         };
     }
 

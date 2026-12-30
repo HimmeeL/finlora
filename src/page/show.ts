@@ -13,11 +13,13 @@
  * A scene: { name, ms: how long, still: it begins without what moves when a page opens, best: its best moment (for "reduce
  * motion"), n: the numbers of <html> and <body>, root, body: their attributes, html (or the scene that has the same page), steps }
  */
+import { write } from './lib/dom';
+
 (() => {
     'use strict';
     const root = document.documentElement, body = document.body;
     const tell = (what: object) => parent.postMessage({ finloraShow: what }, '*');
-    let scenes: Scene[] = [], at = 0, steps: Step[] = [], next = 0, now = 0, last = 0, on = false, raf = 0;
+    let scenes: Scene[] = [], at = 0, steps: Step[] = [], next = 0, now = 0, last = 0, on = false, raf = 0, nap: number | undefined, due = 0;
     let all: Map<number, HTMLElement> = new Map(), way: { to: HTMLElement; x: number; y: number; ms: number; since: number; from: [number, number] } | null = null, slide: { from: number; to: number; ms: number; since: number } | null = null, place: [number, number] = [0, 0], lift = 0, charts: Element[] = [];
 
     // ---- What a page looks like under the mouse, or with the focus on a field --------------------------
@@ -66,7 +68,7 @@
     const count = (from: ParentNode) => from.querySelectorAll('[data-n]').forEach((el) => all.set(+el.dataset.n!, el));
     const DO: Record<string, (...more: any[]) => void> = {
         a: (el: HTMLElement, name: string, value: string | null) => { if (value === null) el.removeAttribute(name); else el.setAttribute(name, value); },
-        t: (el: HTMLElement, text: string) => { el.textContent = text; },
+        t: write,
         h: (el: HTMLElement, html: string) => { el.innerHTML = html; count(el); },
         v: (el: HTMLInputElement | HTMLSelectElement, value: string) => { if ('options' in el) el.replaceChildren(new Option(value)); else el.value = value; },
         d: (el: HTMLElement) => el.remove(),
@@ -118,9 +120,9 @@
     };
     const begin = (i: number, still?: boolean) => { open(i, still); tell({ at: i, ms: scenes[i].ms }); };
     const tick = (time: number) => {
-        raf = on ? requestAnimationFrame(tick) : 0;
-        if (last && time - last < 14) return;   // about 60 pictures a second are enough on every screen
-        now += Math.min(100, last ? time - last : 0);   // (after a while out of sight it goes on where it was)
+        raf = 0;
+        if (!on) return;
+        now += Math.min(due + 100, last ? time - last : 0);   // (after a while out of sight it goes on where it was)
         last = time;
         while (next < steps.length && steps[next][0] <= now) step(steps[next++]);
         if (way) goOn();
@@ -128,17 +130,22 @@
         if (lift && now > lift) { lift = 0; hand.classList.remove('is-there'); }
         if (charts.length) charts = charts.filter((c) => { const seen = c.getBoundingClientRect().top < innerHeight - 90; if (seen) c.classList.replace('is-waiting', 'is-growing'); return !seen; });
         if (now >= scenes[at].ms) begin((at + 1) % scenes.length);
+        // the hand and the page move with every picture of the screen; in between nothing is done until the next step
+        due = way || slide || !last ? 0 : Math.max(0, Math.min(steps[next]?.[0] ?? Infinity, scenes[at].ms, lift || Infinity) - now);
+        if (due > 25) nap = setTimeout(wake, due - 12); else wake();
     };
+    const wake = () => { clearTimeout(nap); if (!raf) raf = requestAnimationFrame(tick); };
     const run = (go: boolean) => {
+        if (on === go) return;
         on = go;
-        last = 0;
-        if (on && !raf) raf = requestAnimationFrame(tick);
+        last = due = 0;
+        if (on) wake(); else clearTimeout(nap);
     };
 
     addEventListener('message', (e) => {
         const m = e.source === parent && e.data?.finloraShow;
         if (!m || !scenes.length) return;
-        if ('go' in m) begin(m.go);
+        if ('go' in m) { begin(m.go); if (on) wake(); }
         if ('run' in m) run(m.run);
         if ('end' in m) {   // "reduce motion": the scene at its best moment, at once
             open(m.end, true);

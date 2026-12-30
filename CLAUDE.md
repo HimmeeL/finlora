@@ -61,8 +61,12 @@ situsnya di Render. Susunan foldernya ada di `README.md`, bagian *Try it, change
   Formulir di layar "tidak ada koneksi" punya versi kecilnya sendiri di `src/sw/sw.ts`.
 - Halaman yang sudah muat tidak boleh punya scrollbar, dan tidak boleh bisa digeser ke samping.
 - Ukuran memakai `rem`, dari HP kecil sampai monitor 4K.
-- Animasi boleh berjalan terus kalau ringan: hanya digeser atau dipudarkan, 30 kali per detik dengan irama yang
-  sama, berhenti saat tidak terlihat atau di balik dialog, dan mati kalau perangkat meminta gerakan dikurangi.
+- Animasi boleh berjalan terus kalau ringan: hanya digeser atau dipudarkan, dikerjakan kartu grafis (`move()` di `app.ts`), dan
+  mengikuti setiap gambar layar (60, 120, atau lebih per detik). Cahaya yang lembut dan pelan cukup 30 langkah per detik
+  (`calm`). Semuanya berhenti saat tidak terlihat, di balik dialog, atau setelah tiga menit tidak disentuh (`page:rest`), dan mati
+  kalau perangkat meminta gerakan dikurangi.
+- Yang membuat halaman tersendat: angka berjalan yang tidak ditulis lewat `write()` (`src/page/lib/dom.ts`), dan gaya yang bertanya
+  ke seluruh halaman (`body:has(...)`). Pakai kelas dari skrip sebagai gantinya.
 - Pilihan seperti bahasa letaknya di Pengaturan, bukan di menu samping.
 
 ## Keamanan

@@ -707,8 +707,6 @@ body.modal-open { overflow: hidden; }
 .input.input--code { font-size: 1.375rem; font-weight: 700; letter-spacing: .32em; text-align: center; font-variant-numeric: tabular-nums; }
 .input--code::placeholder { letter-spacing: .32em; opacity: .35; }
 /* "Allow access" page for an AI app (/oauth/authorize) */
-.consent__head { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; }
-.consent__icon { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; margin-bottom: .625rem; border-radius: 1rem; background: var(--primary-soft); color: var(--primary-ink); font-size: 1.625rem; }
 .consent__app { color: var(--primary-ink); overflow-wrap: anywhere; }
 .consent__list { list-style: none; display: flex; flex-direction: column; gap: .625rem; padding: 0; margin: 0; }
 .consent__list li { display: flex; gap: .625rem; align-items: flex-start; color: var(--text-2); font-size: .875rem; }
@@ -832,8 +830,7 @@ body.modal-open { overflow: hidden; }
 /* From page to page (switched on in html_head()): the old one fades into the new one, and the pill in the menu slides to its new place. */
 @media (prefers-reduced-motion: no-preference) {
     ::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
-    ::view-transition-old(root) { animation-duration: .16s; }
-    ::view-transition-new(root) { animation-duration: .26s; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }   /* equally long: together they are always whole, so what stays the same (the menu, the logo) doesn't flicker */
     @media (min-width: 64.0625em) { .nav__item.is-active { view-transition-name: menu-now; } }
     @media (max-width: 45em) { .tabbar__item.is-active .ti { view-transition-name: tab-now; } .tabbar { view-transition-name: tabbar; } }
 }

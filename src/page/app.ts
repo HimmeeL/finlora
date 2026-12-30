@@ -264,6 +264,7 @@ import { $, $$, target } from './lib/dom';
         $$<HTMLButtonElement>('[data-new-only]', modal).forEach((el) => { el.disabled = !making; });
         $$('[data-when-new]', modal).forEach((el) => { el.hidden = !making; });
         $$('[data-when-edit]', modal).forEach((el) => { el.hidden = making; });
+        modal.classList.toggle('is-over', $$('.modal').some((m) => m !== modal && !m.hidden));   // over another dialog
         modal.hidden = false;
         document.body.classList.add('modal-open');
         onBack(modal, () => closeModal(modal, 'away'));
@@ -521,14 +522,17 @@ import { $, $$, target } from './lib/dom';
     // ---- Dropdowns -----------------------------------------------------------
     function closeDropdowns(except?: Element | null) {
         $$('.dropdown.is-open').forEach((d) => { if (d !== except) d.classList.remove('is-open'); });
+        marked();
     }
+    const marked = () => { document.body.classList.toggle('menu-open', !!$('.page .dropdown.is-open')); };   // the bar at the bottom of a phone makes room
+    document.addEventListener('page:renewed', marked);
     document.addEventListener('click', (e) => {
         const t = target(e).closest('[data-dropdown]');
         if (t) {
             e.preventDefault();
             const dd = t.closest('.dropdown');
-            closeDropdowns(dd);
             dd!.classList.toggle('is-open');
+            closeDropdowns(dd);
             t.setAttribute('aria-expanded', String(dd!.classList.contains('is-open')));
             return;
         }
@@ -1149,23 +1153,43 @@ import { $, $$, target } from './lib/dom';
     document.addEventListener('page:renewed', rollOn);
 
     // ---- What moves by itself --------------------------------------------------------------------------
-    // Lights run along the money streams, coins along the F beside the sign-in form, a glow wanders over the gradient cards, the small cards of the front page float.
-    // The graphics chip only moves ready-made pictures, and all of them at the same moments, 30 times a second: left alone,
-    // a screen draws every movement up to 165 times a second, which looks the same and costs a multiple. They only rest
-    // out of sight and under a dialog. (Two movements of one element at the same time, and the browser takes them all
-    // away from the graphics chip for good: whatever else moves such an element has to be over first, or sit around it.)
+    // Lights run along the money streams, a glow wanders over the gradient cards, the small cards of the front page float.
+    // The graphics chip only moves ready-made pictures, as often as the screen can show a new one (60, 120 or more times a
+    // second: that is what makes it smooth), and the page itself has nothing to do for it. What is so slow that a step is
+    // less than half a point wide is calm: 30 steps a second, all such things at the same moments. Nobody can tell, and in
+    // between the chip has nothing to do. They all rest out of sight, under a dialog and when nobody is there. (Two
+    // movements of one element at the same time, and the browser takes them all away from the graphics chip for good:
+    // whatever else moves such an element has to be over first, or sit around it.)
     const BEAT = 1000 / 30;
-    /** One place per beat (or per two), round and round. at(0 ... 1): the place; ahead (0 ... 1): how far it already is. */
-    function move(el: Element, seconds: number, at: (part: number) => Keyframe, ahead: number, beats = 1) {
-        const n = Math.round(seconds * 1000 / BEAT / beats);
-        const a = el.animate(Array.from({ length: n + 1 }, (_, k) => ({ ...at(k / n), easing: 'step-end' })), { duration: n * beats * BEAT, iterations: Infinity });
-        a.startTime = -Math.round(ahead * n) * beats * BEAT;   // always on a beat
+    /** Goes on from where it is, on the beat. */
+    const play = (a: Animation) => {
+        const at = +(a.currentTime || 0);
+        a.play();
+        a.startTime = Math.round((+document.timeline.currentTime! - at) / BEAT) * BEAT;
+    };
+    /** Round and round. at(0 ... 1): where it is; ahead (0 ... 1): how far it already is; places: how many of them the browser
+     *  is told, it finds the way between them by itself. */
+    function move(el: Element, seconds: number, at: (part: number) => Keyframe, ahead: number, calm = false, places = 60) {
+        const steps = Math.max(1, Math.round(seconds * 1000 / places / BEAT)), ms = calm ? places * steps * BEAT : seconds * 1000;
+        const a = el.animate(Array.from({ length: places + 1 }, (_, k) => ({ ...at(k / places), easing: calm ? 'steps(' + steps + ')' : 'linear' })), { duration: ms, iterations: Infinity });
+        a.startTime = -Math.round(ahead * ms / BEAT) * BEAT;   // on the beat
         return a;
+    }
+    // A page that was only left open must not keep a laptop busy: when nobody has touched it for three minutes, all of this
+    // rests (page:rest), and with the next touch it goes on from where it was.
+    const REST = 180000;
+    let touched = performance.now(), resting = false;
+    const rest = (now: boolean) => { resting = now; document.dispatchEvent(new CustomEvent('page:rest', { detail: now })); };
+    const watch = () => { const left = touched + REST - performance.now(); if (left > 0) setTimeout(watch, left); else rest(true); };
+    const touch = () => { touched = performance.now(); if (resting) { rest(false); watch(); } };
+    if (!CALM) {
+        for (const what of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'focus', 'visibilitychange']) window.addEventListener(what, touch, { passive: true, capture: true });
+        watch();
     }
     const extra = (parent: Element, tag: string, name: string) => { const el = document.createElement(tag); el.className = name; el.setAttribute('aria-hidden', 'true'); parent.append(el); return el; };
     const MOVES: FinoteTools['MOVES'] = {
         /** data-way of a ribbon (flowDiagram() in src/server/visuals.ts): colour, thickness, then the points of its middle line. */
-        '.flow, .auth__f': (box) => {
+        '.flow': (box) => {
             $$('.lights', box).forEach((l) => l.remove());
             const svg = $$('svg', box).find((s) => s.clientWidth);   // the wide or the narrow drawing
             if (!svg) return [];
@@ -1190,25 +1214,19 @@ import { $, $$, target } from './lib/dom';
         '.card-hero': (card) => {
             const w = card.clientWidth, h = card.clientHeight, glow = $('.hero-glow', card) || extra(card, 'i', 'hero-glow');
             return [move(glow, 26, (x) => ({
-                transform: 'translate(' + Math.round(w * (.5 + .42 * Math.cos(x * 2 * Math.PI))) + 'px,' + Math.round(h * (.5 + .5 * Math.sin(x * 4 * Math.PI))) + 'px)',
-            }), .1, 2)];
+                transform: 'translate(' + (w * (.5 + .42 * Math.cos(x * 2 * Math.PI))).toFixed(1) + 'px,' + (h * (.5 + .5 * Math.sin(x * 4 * Math.PI))).toFixed(1) + 'px)',
+            }), .1, true)];
         },
         '.lp-float': (box) => $$('.lp-float__c', box).map((card, i) => move(card, 6.5 + i, (x) => {
             const up = (1 - Math.cos(x * 2 * Math.PI)) / 2;
             return { transform: 'translateY(' + (-14 * up).toFixed(2) + 'px) rotate(' + up.toFixed(3) + 'deg)' };
-        }, 0, 2)),
+        }, 0, true)),
     };
     if (!CALM && window.ResizeObserver && window.IntersectionObserver && document.timeline) {
         const all: Map<Element, { make: (el: HTMLElement) => Animation[]; list: Animation[]; seen: boolean }> = new Map();   // element -> { make, list: its animations, seen }
         const settle = () => all.forEach(({ list, seen }) => {
-            const on = seen && !document.body.classList.contains('modal-open');
-            list.forEach((a) => {
-                if (on === (a.playState !== 'paused')) return;
-                if (!on) { a.pause(); return; }
-                const at = a.currentTime!;
-                a.play();
-                a.startTime = Math.round((+document.timeline.currentTime! - +at) / BEAT) * BEAT;   // back on the beat
-            });
+            const on = seen && !resting && !document.body.classList.contains('modal-open');
+            list.forEach((a) => { if (on === (a.playState !== 'paused')) return; if (on) play(a); else a.pause(); });
         });
         const size = new ResizeObserver((seen) => {
             seen.forEach(({ target: el }) => { const m = all.get(el)!; m.list.forEach((a) => a.cancel()); m.list = m.make(el as HTMLElement); });
@@ -1244,7 +1262,7 @@ import { $, $$, target } from './lib/dom';
             });
             begin(e.detail.changed);
         });
-        ['modal:open', 'modal:close'].forEach((e) => document.addEventListener(e, settle, true));
+        ['modal:open', 'modal:close', 'page:rest'].forEach((e) => document.addEventListener(e, settle, true));
     }
 
     // ---- A light follows the mouse over the green cards --------------------------------------------------
@@ -1335,5 +1353,5 @@ import { $, $$, target } from './lib/dom';
 
     window.Finote = { toast, rp, rpShort, money, figure, parseRp, openModal, closeModal, fillForm, csrf, t, $, $$,
         openFromAddress, busy, confirmFirst, wake, quiet, asApp, loadingLine, heard: (yes: boolean) => { heard = yes ? Date.now() : 0; }, forgetAhead: () => forgetAhead(),
-        onBack, offBack, keep, CALM, move, MOVES, sent, every, flashes, still: () => still(), own: { on: 0, n: 0 } };   // (own: forms on their way, and how many went)
+        onBack, offBack, keep, CALM, BEAT, play, move, MOVES, sent, every, flashes, still: () => still(), own: { on: 0, n: 0 } };   // (own: forms on their way, and how many went)
 })();

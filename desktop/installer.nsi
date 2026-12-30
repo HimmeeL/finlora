@@ -59,11 +59,11 @@ VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "Finlora"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductVersion" "${VERSION}"
 
-; What the window shows: Finlora's icon, one line of text and a bar in Finlora's green. Nothing to press.
+; What the window shows: Finlora's icon, one line of text and a bar in Finlora's blue. Nothing to press.
 !macro LOOK TEXT
     FindWindow $0 "#32770" "" $HWNDPARENT
-    SetCtlColors $HWNDPARENT "" FCFEFC
-    SetCtlColors $0 "" FCFEFC
+    SetCtlColors $HWNDPARENT "" F8FAFF
+    SetCtlColors $0 "" F8FAFF
     ${ForEach} $1 -1 3 + 1   ; the line at the bottom (-1) and the buttons
         GetDlgItem $2 $HWNDPARENT $1
         ShowWindow $2 0
@@ -71,13 +71,13 @@ VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductVersion" "${VERSION}"
     GetDlgItem $2 $HWNDPARENT 1028   ; the name of the program that made this
     ShowWindow $2 0
     GetDlgItem $2 $0 1006
-    SetCtlColors $2 17201B FCFEFC
+    SetCtlColors $2 121A33 F8FAFF
     GetDlgItem $2 $0 1031              ; the icon
-    SetCtlColors $2 "" FCFEFC
+    SetCtlColors $2 "" F8FAFF
     GetDlgItem $2 $0 1004
     System::Call 'uxtheme::SetWindowTheme(p r2, w " ", w " ")'
-    SendMessage $2 0x409 0 0x6B9A1E    ; the bar (blue, green, red)
-    SendMessage $2 0x2001 0 0xE3EBDC   ; behind it
+    SendMessage $2 0x409 0 0xDE5B2F    ; the bar (blue, green, red)
+    SendMessage $2 0x2001 0 0xFAE5DE   ; behind it
     System::Call '*(i, i, i, i) p .r3' ; the window ends as far below the bar as everything begins from its left
     System::Call 'user32::GetWindowRect(p r2, p r3)'
     System::Call '*$3(i, i, i, i .r5)'

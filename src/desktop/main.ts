@@ -7,8 +7,8 @@
    change of the website is in here at once, and a new Finlora-Setup.exe is needed only when this
    program changes or for a newer Electron (see "A newer program").
 
-   The website answers the addresses that end in .php for ever (oldAddress() in src/server/routes.ts):
-   programs that were installed while it was written in PHP ask for them.
+   The programs of 2.0.0 still ask for the addresses the website had then (/pages/dashboard.php). It answers those
+   for ever: oldAddress() in src/server/routes.ts.
 
    It has nothing to do with the Finote program: both can be installed, each with its own sign-in.
 
@@ -107,7 +107,7 @@ function open(): void {
         if (!ours(page.getURL())) return;
         const [lang, met] = await page.executeJavaScript('navigator.serviceWorker.getRegistration().then((r) => [document.documentElement.lang, !!r?.active])') as [string, boolean];
         Object.assign(state, { lang: lang === 'id' ? 'id' : 'en', met });
-        if (new URL(page.getURL()).pathname.startsWith('/pages/')) setTimeout(renew, 15000);   // signed in
+        setTimeout(renew, 15000);
     });
     page.on('did-change-theme-color', (_e, c) => {
         if (!c) return;
@@ -126,7 +126,7 @@ function open(): void {
     });
 
     // Finlora's own colours at once; the website takes their place as soon as it answers.
-    screenOf('start').then(() => (state.met ? load('/pages/dashboard.php') : knock()));
+    screenOf('start').then(() => (state.met ? load('/dashboard') : knock()));
 }
 
 let inside = false;   // the window shows the website (not one of the screens in page.html)
@@ -146,11 +146,11 @@ async function knock(kind: Screen = 'start'): Promise<void> {
     for (let pause = kind === 'start' ? 0 : 4000; ; pause = 4000) {
         await new Promise((ready) => setTimeout(ready, pause));
         if (me !== knocking) return;
-        const now: Screen | '' = await session.defaultSession.fetch(SITE + '/health.php', { cache: 'no-store', signal: AbortSignal.timeout(70000) }).then(
+        const now: Screen | '' = await session.defaultSession.fetch(SITE + '/health', { cache: 'no-store', signal: AbortSignal.timeout(70000) }).then(
             (r) => (r.status === 502 || r.status === 504 || (r.status >= 400 && /hibernat/i.test(r.headers.get('x-render-routing') ?? '')) ? 'asleep' : ''),
             (e: Error) => (e.name === 'TimeoutError' ? 'asleep' : 'offline'));
         if (me !== knocking) return;
-        if (!now) return load('/pages/dashboard.php');
+        if (!now) return load('/dashboard');
         if (now !== kind) screenOf(kind = now);
     }
 }
@@ -261,7 +261,9 @@ async function renew(): Promise<void> {
     lately = Date.now();
     try {
         const site = session.defaultSession, file = DATA('Finlora-Setup.exe');
-        const news = await (await site.fetch(SITE + '/download.php?news')).json() as News;
+        const said = await site.fetch(SITE + '/download?news');
+        if (!said.ok) { lately = 0; return; }   // nobody is signed in yet: asked again after the next page
+        const news = await said.json() as News;
         const tries = state.tried === news.version ? state.tries ?? 0 : 0;
         if (!newer(news.version, app.getVersion()) || tries > 4) return fs.rmSync(file, { force: true });
         const key = crypto.createPublicKey({ key: Buffer.from(fs.readFileSync(path.join(__dirname, 'key.pub'), 'latin1'), 'base64'), format: 'der', type: 'spki' });
@@ -273,7 +275,7 @@ async function renew(): Promise<void> {
             return sum.digest('hex') === news.sha256;
         };
         if (!fs.existsSync(file) || !await good()) {   // (it is there when its installer had to give up: Finlora was opened again)
-            const got = await site.fetch(SITE + '/download.php');
+            const got = await site.fetch(SITE + '/download');
             if (!got.ok || !got.body || !/^application\/octet-stream/.test(got.headers.get('content-type') ?? '')) return;
             await pipeline(Readable.fromWeb(got.body as ReadableStream), fs.createWriteStream(file));
             if (!await good()) return fs.rmSync(file, { force: true });

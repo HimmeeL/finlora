@@ -3,15 +3,13 @@
  * size, can turn any way and costs no download. FinloraCoin(canvas) answers with draw(), or with null where that isn't possible
  * (landing.ts then keeps the ready-made picture).
  */
+import { chip, picture, taken } from './lib/chip';
+
 window.FinloraCoin = async function (canvas) {
     'use strict';
-    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
+    const gl = chip(canvas, true);
     if (!gl) return null;
-    const card = gl.getExtension('WEBGL_debug_renderer_info');
-    if (/swiftshader|software|basic render/i.test(card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : '') && !/[?&]coin=always/.test(location.search)) return null;   // no graphics chip: the processor would have to paint it
 
-    const vertex = `#version 300 es
-void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0, 1); }`;
     const fragment = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 out vec4 o;
@@ -70,14 +68,8 @@ void main() {
     c += vec3(1., .97, .85) * pow(max(dot(N, normalize(vec3(-.4369, .6752, .5957) + V)), 0.), 120.) * .55;
     o = vec4(min(c, 1.), 1.);
 }`;
-    const part = (type: number, text: string) => { const s = gl.createShader(type); gl.shaderSource(s!, text); gl.compileShader(s!); return s; };
-    const program = gl.createProgram();
-    gl.attachShader(program, part(gl.VERTEX_SHADER, vertex)!);
-    gl.attachShader(program, part(gl.FRAGMENT_SHADER, fragment)!);
-    gl.linkProgram(program);
-    const wait = gl.getExtension('KHR_parallel_shader_compile');   // the page goes on while the chip's program is being made
-    while (wait && !gl.getProgramParameter(program, wait.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 30));
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+    const program = picture(gl, fragment);
+    if (!await taken(gl, program)) return null;
     gl.useProgram(program);
 
     /** A sign as a picture of distances: .5 on its edge, more inside (in coin radii). Exact, after Felzenszwalb and Huttenlocher. */

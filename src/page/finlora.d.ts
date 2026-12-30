@@ -47,7 +47,9 @@ interface FinoteTools {
     offBack(el: HTMLElement): void;
     keep(key: string, value: string): void;
     CALM: boolean;
-    move(el: Element, seconds: number, at: (part: number) => Keyframe, ahead: number, beats?: number): Animation;
+    BEAT: number;
+    play(a: Animation): void;
+    move(el: Element, seconds: number, at: (part: number) => Keyframe, ahead: number, calm?: boolean, places?: number): Animation;
     MOVES: Record<string, (el: HTMLElement) => Animation[]>;
     sent: Sent | null;
     every(root: Node): Node[];
@@ -102,6 +104,8 @@ type DrawCoin = (spin: number, tilt?: number, roll?: number, zoom?: number) => b
 
 interface DocumentEventMap {
     'page:renewed': CustomEvent<{ changed: Element[]; theme: boolean }>;
+    /** detail: true when nobody has touched the page for a while (app.ts), false with the next touch */
+    'page:rest': CustomEvent<boolean>;
     'modal:open': CustomEvent<{ trigger?: HTMLElement | null }>;
     'modal:close': CustomEvent<{ how: How }>;
 }

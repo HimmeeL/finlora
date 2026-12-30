@@ -34,7 +34,7 @@ function Get-Part([string]$folder, [string]$url, [string]$sha256) {
     [IO.Compression.ZipFile]::ExtractToDirectory($zip, $dir)
     return $dir
 }
-$electron = Get-Part 'electron-45.8.2' 'https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip' '995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3'
+$electron = Get-Part 'electron-45.8.3' 'https://github.com/electron/electron/releases/download/v45.8.3/electron-v45.8.3-win32-x64.zip' 'ecd177071a451c969516cc945187ea1c9dcd5c95804c852081e8d36a994c7600'
 if (-not $Store) { $nsis = Get-Part 'nsis-3.13' 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip' 'ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8' }
 
 # ---- The key that installed apps trust: made once, stays in this Windows account, can't be copied out ----

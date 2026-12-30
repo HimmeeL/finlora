@@ -60,11 +60,7 @@ async function ask(): Promise<Html> {
     if (asks.size > 4) asks.delete([...asks.keys()][0]);   // a few tabs at once at most
     asks.set(key, { app, returnTo, challenge, state, resource, uid: user.id, at: unixTime() });
     sendCsp([new URL(returnTo).origin]);   // the form below sends the browser on to the app
-    return authPage({ title: t('Allow access') }, html`<div class="consent__head">
-            <span class="consent__icon" aria-hidden="true">${icon('sparkles')}</span>
-            <h1 class="auth__title">${th('Allow {app} to use your Finlora?', { app: html`<span class="consent__app">${app.name}</span>` })}</h1>
-            <p class="auth__sub">${th('Signed in as {email}', { email: html`<strong>${user.email}</strong>` })}</p>
-        </div>
+    return authPage({ title: t('Allow access') }, html`${authTitle(th('Allow {app} to use your Finlora?', { app: html`<span class="consent__app">${app.name}</span>` }), th('Signed in as {email}', { email: html`<strong>${user.email}</strong>` }))}
 
         <div class="stack-sm">
             <p class="fw-700">${t('It will be able to:')}</p>

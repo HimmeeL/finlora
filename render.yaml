@@ -12,6 +12,7 @@ services:
     plan: free
     region: singapore
     healthCheckPath: /
+    autoDeployTrigger: checksPass   # a push to main goes live by itself once GitHub's checks are green (needs Render's GitHub app to see this repository)
     envVars:
       - key: TRUST_PROXY
         value: "1"

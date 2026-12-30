@@ -8,8 +8,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 // Finlora's version, shown at the bottom of Settings. Raise both with every release: README -> Versions.
-export const VERSION = '2.2.0';
-export const RELEASED = '2026-12-29';
+export const VERSION = '2.3.0';
+export const RELEASED = '2026-12-30';
 /** The short address people type on their phone (firebase-link/: it only sends them on to the website). */
 export const SHORT_LINK = 'finlora-app.web.app';
 // (Finlora grew out of Finote, a website of its own with its own accounts: that is why the code still has the old name

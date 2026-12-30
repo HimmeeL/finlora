@@ -56,7 +56,8 @@ src/server/               the server
   db.ts, start.ts           questions to the database; makes its tables
   config.ts                 settings and version
 src/page/                 what runs in the browser: app.ts (dialogs, fields, menus), forms.ts, live.ts, pick.ts (lists and
-                          calendar), charts.ts, landing.ts with coin.ts and show.ts, simulator.ts, wallet.ts
+                          calendar), charts.ts, landing.ts with coin.ts and show.ts, simulator.ts, wallet.ts, door.ts (the pages
+                          in front of the app), and what several of them use (lib/)
 src/sw/sw.ts              the phone app's waiting and "no connection" screens
 src/desktop/main.ts       the Windows app's window
 src/tools/                build, demo, reset link
@@ -198,12 +199,19 @@ pages always stay light. Colour tokens live at the top of `assets/css/app.css` (
 
 ### Keeping it light
 
-A page that just stands there must cost nothing, or it keeps a laptop's graphics chip busy without anyone touching anything. So:
+What moves has to be smooth on every screen, also on one that shows 120 pictures a second, and a page that just stands there
+must not keep a laptop busy. So:
 
-- what keeps moving (the lights along the money flow, the cards of the front page, the light on the large card) is
-  only shifted or faded, never painted again, and all of it takes its steps together, 30 a second (`step-end`
-  keyframes and one clock in `app.ts`), however fast the screen is. It rests when it is out of sight or a dialog is
-  open, and stays still when the device asks for less motion;
+- what keeps moving is only shifted or faded, never painted again. The graphics chip does that by itself, with every picture
+  of the screen, and the page has no work with it (`move()` in `app.ts`). What is so soft and slow that nobody can tell (the
+  light on the large card, the cards of the front page) takes 30 steps a second instead, all of it at the same moments;
+- the coin, the silk behind the sign-in card and the sky of the front page are drawn by the chip, point by point
+  (`src/page/lib/chip.ts`): with every picture while they really move, 60 times a second while they only sway;
+- all of it rests when it is out of sight, when a dialog is open, and when nobody has touched the page for three minutes
+  (`page:rest`); with the next touch it goes on from where it was. It stays still when the device asks for less motion;
+- a figure that counts changes nothing but its letters (`write()` in `src/page/lib/dom.ts`), and no style asks the whole page
+  a question (`body:has(...)`; a class set by the script instead). Either makes the browser look at every element again,
+  dozens of times a second, and then pictures are missing;
 - no `backdrop-filter` on anything that is always visible; only an open dialog blurs the page behind it.
   While a page is scrolled, its top bar paints the page's own backdrop instead (`theme.css`);
 - `app.ts` lets the browser fetch the next page while the mouse rests on its link (speculation rules, the app's own pages
@@ -239,12 +247,26 @@ last ` · ` of its text stands on the right, and `data-pick="code"` is for short
 doesn't run, the browser's own list opens. The form of the "no connection" screen has small ones of its own (`sw.ts`),
 as nothing can be loaded there.
 
+### The pages in front of the app
+
+Sign in, sign up, a forgotten password and *Allow access* (`authPage()` in `src/server/layout.ts`): a white card in the middle, the
+gold coin on its upper edge, and behind it silk in the logo's colours. `src/page/door.ts` lets both move.
+
+- The silk is one small program for the graphics chip. It paints at most 230,000 points, and the browser stretches them: it is
+  soft anyway. Where even that is too much, it takes fewer by itself. Without a chip the colours lie still (`theme.css`), and the
+  coin is a picture.
+- From one of these pages to the next the silk and the coin go on, and only the card changes.
+- Nothing has to be scrolled on a laptop, also when there is a mistake to tell. On a low window the spaces get smaller first,
+  then the coin; it gives way before anything else does.
+- *Terms* and *Privacy* have the plain page (`wide`): they are there to be read.
+
 ### The landing page
 
 `src/server/pages/landing.ts`, with its own `landing.css` and `src/page/landing.ts`. The *o* of "coin" in the headline is a coin
 that the graphics chip draws (`src/page/coin.ts`, WebGL2). On wide screens it goes down the page with the reader: into the
 month's income, out again at what is left, into the phone, onto the savings, over the three steps and into the sign at the end.
-Its way is one list of places in `measureCoin()`.
+Its way is one list of places in `measureCoin()`. The sky behind the headline is one picture as well; its colours and places are in
+`landing.css`, and without WebGL it is there too, but stands still.
 
 - The window under the headline is Finlora itself, not a film: real pages with sample data, sharp at every size. `assets/show/`
   holds per language one recording for wide screens and one for phones (about 45 seconds, some 25 KB on the way): the HTML
@@ -577,6 +599,7 @@ phone and Windows app, or *On this computer* for a local copy) and the commit. W
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
+| 2.3.0   | 30 Dec 2026 | Signing in, signing up and a new password have **a card in the middle** now, on silk that flows in the logo's colours, with the gold coin on its edge. From one of these pages to the next only the card changes. **Everything that moves is smooth**, also on a screen that shows 120 pictures a second, and rests when nobody has touched the page for three minutes. The Windows app is new as well: its waiting screen and its installer wear the logo's colours, and its engine is the newest (Electron 45.8.3). Whoever has it gets that by itself |
 | 2.2.0   | 29 Dec 2026 | **A new look**: Finlora wears its logo now, outside and inside. The gradient runs from green over blue to violet, and a gold coin marks where you are, today, and how far something has come. Signing in and signing up have new pages, the charts have the same colours, and the dark mode is a deep navy. *Money health* gives no score before there are income, spending and a week of notes, and says what is still missing; averages, no-spend days and comparisons count only from the first note. A tap on a day of the spending calendar tells what was spent, and an old or mistyped address has a page with a way back |
 | 2.1.0   | 29 Dec 2026 | The inside of Finlora is TypeScript now as well, so everything is one language. Accounts, notes and the look are the same, and nobody has to sign in again. Pages come faster, what is saved elsewhere appears at once, and addresses are shorter (`/dashboard`; the old ones keep working). `npm run demo` shows Finlora on any computer, and tests that stay in the project check it after every change |
 | 2.0.0   | 28 Dec 2026 | **Finlora**: the new version of Finote, a website of its own with its own accounts (see *Finlora and Finote*), a new name and a new logo. What is saved somewhere else now appears within half a second instead of up to five seconds. The scripts are written in TypeScript and are less than half as large. The landing page is new: the app itself at work in a window, and a coin that goes down the page with you. New next to the privacy policy: the terms of use. The Windows app stands beside Finote's |

@@ -17,7 +17,7 @@ html, body { user-select: none; -webkit-user-select: none; }
 @keyframes show-along { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
 @keyframes show-round { from { opacity: 0; transform: rotate(-110deg) scale(.8); } }
 
-.hand { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.hand { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; transition: opacity .25s; will-change: transform; }   /* (a layer of its own: without it the page below was painted again at every step of the hand) */
 .hand.is-there { opacity: 1; }
 .hand i { position: absolute; left: -1.75rem; top: -1.75rem; width: 3.5rem; height: 3.5rem; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(45, 140, 240, .1) 40%, rgba(45, 140, 240, .45) 62%, transparent 66%); }
 .hand svg { position: absolute; left: -4px; top: -2.5px; max-width: none; transform-origin: 4px 3px; filter: drop-shadow(0 3px 5px rgba(12, 22, 52, .35)); }

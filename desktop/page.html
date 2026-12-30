@@ -60,7 +60,7 @@ button:focus-visible { outline: .1875rem solid rgba(47, 91, 222, .5); outline-of
     };
     if (kind === 'done') return show('done');
     if (kind === 'offline') {
-        var again = el('again'), open = function () { location.href = site + '/pages/dashboard.php'; };
+        var again = el('again'), open = function () { location.href = site + '/dashboard'; };
         show('offline');
         again.textContent = TEXT.again;
         again.hidden = false;
@@ -76,7 +76,7 @@ button:focus-visible { outline: .1875rem solid rgba(47, 91, 222, .5); outline-of
         var f = document.createElement('iframe');
         f.hidden = true;
         f.setAttribute('sandbox', '');
-        f.src = site + '/health.php';
+        f.src = site + '/health';
         document.body.appendChild(f);
         setTimeout(function () { f.remove(); }, 15000);
     };

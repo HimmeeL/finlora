@@ -3,7 +3,7 @@
  *
  *   const user = await requireLogin();
  *   return appPage({ title: t('Debts'), active: 'debts' }, html`...`);       the app's pages: menu, top bar, the "Add" form
- *   return authPage({ title: t('Sign in') }, html`...`);                     sign-in and sign-up: the logo, and the form beside it
+ *   return authPage({ title: t('Sign in') }, html`...`);                     sign-in and sign-up: a card in the middle
  *
  * The front page has its own markup (pages/landing.ts).
  */
@@ -53,15 +53,14 @@ const TIPS = [
 // ---------------------------------------------------------------------------
 // What every page has
 // ---------------------------------------------------------------------------
-interface Head { title: string; dark?: boolean; /** what the page begins with on a phone, when that isn't the app's pale blue */ top?: string; styles?: string[]; googleFont?: boolean; more?: Put }
+interface Head { title: string; dark?: boolean; /** in front of the app, on the silk: then the page begins with its colour, not with the app's pale blue */ door?: boolean; styles?: string[]; googleFont?: boolean; more?: Put }
 /** Everything before <body>. */
-export const head = ({ title, dark = false, top, styles = [], googleFont = false, more }: Head): Html => html`<!doctype html>
-<html lang="${lang()}" data-theme="${dark ? 'dark' : 'light'}"${inWindowsApp() && html` data-app`}>
+export const head = ({ title, dark = false, door = false, styles = [], googleFont = false, more }: Head): Html => html`<!doctype html>
+<html lang="${lang()}" data-theme="${dark ? 'dark' : 'light'}"${door && html` class="at-door"`}${inWindowsApp() && html` data-app`}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    ${top && !inWindowsApp() && html`<meta name="theme-color" content="${top}" media="(max-width: 59.9375em)">
-    `}<meta name="theme-color" content="${dark ? '#17233C' : '#E8F5F8'}">
+    <meta name="theme-color" content="${dark ? '#17233C' : door && !inWindowsApp() ? '#1E83B8' : '#E8F5F8'/* (the Windows app knows only the other two) */}">
     <meta name="csrf-token" content="${csrfToken()}">
     <meta name="base-url" content="/">${more/* (that one is for pages that were opened before 2.1.0) */}
     <title>${title} · Finlora</title>
@@ -196,42 +195,36 @@ function tabBar(active: string): Html {
 // Sign-in, sign-up and the like
 // ---------------------------------------------------------------------------
 /** What the page is for, and a line about it. */
-export const authTitle = (title: string, about: Put): Html => html`<div><h1 class="auth__title">${title}</h1><p class="auth__sub">${about}</p></div>`;
+export const authTitle = (title: Put, about: Put): Html => html`<div><h1 class="auth__title">${title}</h1><p class="auth__sub">${about}</p></div>`;
 /** agree: here people sign in or make an account, so they read what they agree to. */
 export interface AuthPage { title: string; googleFont?: boolean; wide?: boolean; agree?: boolean }
 
 /**
- * Beside the form: the logo as large as the window. Its F is a ribbon that small coins roll along (app.ts: data-way), and in its
- * corner lies the coin, which door.ts lets turn. Nothing in it is needed to sign in, so screen readers pass it by.
+ * One card in the middle of the window. Behind it flows the silk and on its upper edge lies the coin, both drawn by door.ts, for which
+ * the first picture of the page waits: from one of these pages to the next the silk doesn't stop. Nothing of that is needed to
+ * sign in, so screen readers pass it by. wide: a long text to read, on a page that keeps still.
  */
-const authSide = (): Html => {
-    const [before, after] = t('Make every {coin} count.').split('{coin}');
-    return html`<div class="auth__side" aria-hidden="true">
-        <p class="auth__line">${before}<b>${t('coin')}</b>${after}</p>
-        <div class="auth__f">
-            <svg viewBox="0 0 288 336"><defs><linearGradient id="auth-f" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".78"/></linearGradient></defs><path fill="url(#auth-f)" d="M0,124a124,124 0 0 1 124,-124H274a14,14 0 0 1 14,14a100,100 0 0 1 -100,100H118a24,24 0 0 0 -24,24V322a14,14 0 0 1 -14,14a80,80 0 0 1 -80,-80Z" data-way="#F3BC1C 90 296 57 238 57 178 57 124 57 78 57 47 87 47 134 47 202 47 262 47 344"/></svg>
-            <span class="auth__coin"><img src="${asset('images/landing/coin.webp')}" width="320" height="320" alt=""></span>
-        </div>
-    </div>`;
-};
-
 export function authPage({ title, googleFont, wide = false, agree = false }: AuthPage, content: Put): Html {
     const link = (address: string, name: string): Html => html`<a href="${address}">${t(name)}</a>`;
-    return html`${head({ title, googleFont, top: wide ? undefined : '#136F96' })}
+    return html`${head({ title, googleFont, door: !wide, more: !wide && html`
+    <script src="${asset('js/door.js')}" defer blocking="render"></script>` })}
 <body class="auth-body">
 <main class="auth${wide && ' auth--wide'}">
-    ${!wide && authSide()}
+    ${!wide && html`<div class="auth__scene" aria-hidden="true"></div>`}
     <div class="auth__main">
         <div class="auth__top">${brand('/')}${langSwitch()}</div>
         <section class="auth__panel">
+            ${!wide && html`<span class="auth__coin" aria-hidden="true"><img src="${asset('images/landing/coin.webp')}" width="320" height="320" alt=""></span>`}
+            <div class="auth__inner">
 ${content}
-        </section>
-        <p class="auth__legal">${agree
+            <p class="auth__legal">${agree
         ? th('By continuing you agree to the {terms} and the {privacy}, and that Finlora stores what you record.', { terms: link('/terms', 'Terms'), privacy: link('/privacy', 'Privacy policy') })
         : html`${link('/terms', 'Terms')} · ${link('/privacy', 'Privacy')}`}</p>
+            </div>
+        </section>
     </div>
 </main>
-${overlays()}${script('js/app.js')}${script('js/forms.js')}${!wide && html`${script('js/coin.js')}${script('js/door.js')}`}</body>
+${overlays()}${script('js/app.js')}${script('js/forms.js')}${!wide && script('js/coin.js')}</body>
 </html>
 `;
 }

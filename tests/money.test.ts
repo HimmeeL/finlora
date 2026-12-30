@@ -103,6 +103,22 @@ test('money in another currency is kept in it, and counted in rupiah', async () 
     assert.deepEqual([await balance(me, 'Euros'), await balance(me, 'Cash')], ['37,50 EUR', 'Rp 1.070.000']);
 });
 
+test('savings and debts go through rupiah accounts only', async () => {
+    const euros = await idOf('accounts', 'Euros'), goal = await idOf('savings_goals', 'Laptop'), things = ['savings_entries', 'debt_entries', 'debts'];
+    const loan = { action: 'save', type: 'debt', person_name: 'Siti', amount: '1.000', description: '', due_date: '' };
+    assert.ok((await me.save('/debts', { ...loan, account_id: '', date: TODAY })).done);
+    const saved = (await row('SELECT id FROM savings_entries ORDER BY id'))!.id, before = await Promise.all(things.map(count));
+    for (const [path, form] of [
+        ['/savings', { action: 'entry', id: goal, type: 'deposit', amount: '1.000', note: '' }],
+        ['/debts', loan], ['/debt?id=' + await idOf('debts', 'Siti'), { action: 'entry', kind: 'addition', amount: '1.000', note: '' }],
+        ['/transactions', { action: 'change', saving_id: saved, amount: '1.000', note: '' }],
+    ] as [string, Record<string, string | number>][]) {
+        assert.deepEqual(await me.save(path, { ...form, account_id: euros, date: TODAY }), { wrong: 'Savings and debts are in rupiah, so choose a rupiah account.' }, path);
+    }
+    assert.deepEqual(await Promise.all(things.map(count)), before);
+    assert.equal(await balance(me, 'Euros'), '37,50 EUR');
+});
+
 test("nobody gets at somebody else's notes", async () => {
     const other = await signUp(site, 'budi'), mine = (await row("SELECT id, amount FROM transactions WHERE description = 'Sent twice'"))!;
     const goal = await idOf('savings_goals', 'Laptop'), debt = await idOf('debts', 'Budi'), bca = await idOf('accounts', 'BCA'), things = ['accounts', 'transactions', 'transfers', 'savings_entries', 'debt_entries'];
