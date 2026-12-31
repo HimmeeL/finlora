@@ -30,6 +30,7 @@
    - window.Finote.toast(type, message) / Finote.rp(n) / Finote.rpShort(n) / Finote.money(n, 'USDC') / Finote.figure(el, text) / Finote.parseRp(s)
    - Finote.t('English text', {name: value})  the text in the chosen language (from #finote-i18n)
    ============================================================================= */
+import { askForChip } from './lib/chip';
 import { $, $$, target } from './lib/dom';
 
 (function () {
@@ -45,6 +46,15 @@ import { $, $$, target } from './lib/dom';
         if (document.fonts.check(...icons)) return;
         late.add('icons-late'); document.fonts.load(...icons).then(() => late.remove('icons-late'), () => { /* it never came: no icon is better than a box */ });
     }, Math.max(0, 2500 - performance.now()));
+
+    // Without a graphics chip the page is made lighter (html.no-chip). Then the next page is simply there: to fade one into the other,
+    // the processor would have to paint both, a dozen times.
+    askForChip();
+    const noChip = () => document.documentElement.classList.contains('no-chip');
+    window.addEventListener('pageswap', (e) => { if (noChip()) e.viewTransition?.skipTransition(); });
+    // (A menu that is in view as a whole needn't be cut off at its edges: at round corners that is work for every picture.)
+    const menu = $('.sidebar');
+    if (menu && noChip()) new ResizeObserver(() => menu.classList.toggle('is-whole', menu.scrollHeight <= menu.clientHeight)).observe(menu);
 
     const csrf = () => $('meta[name="csrf-token"]')?.content || '';
 
@@ -1180,7 +1190,9 @@ import { $, $$, target } from './lib/dom';
     /** Round and round. at(0 ... 1): where it is; ahead (0 ... 1): how far it already is; places: how many of them the browser
      *  is told, it finds the way between them by itself. */
     function move(el: Element, seconds: number, at: (part: number) => Keyframe, ahead: number, calm = false, places = 60) {
-        const steps = Math.max(1, Math.round(seconds * 1000 / places / BEAT)), ms = calm ? places * steps * BEAT : seconds * 1000;
+        const beat = calm && noChip() ? 2 * BEAT : BEAT;   // (without a chip every step is work for the processor)
+        calm ||= noChip();
+        const steps = Math.max(1, Math.round(seconds * 1000 / places / beat)), ms = calm ? places * steps * beat : seconds * 1000;
         const a = el.animate(Array.from({ length: places + 1 }, (_, k) => ({ ...at(k / places), easing: calm ? 'steps(' + steps + ')' : 'linear' })), { duration: ms, iterations: Infinity });
         a.startTime = -Math.round(ahead * ms / BEAT) * BEAT;   // on the beat
         return a;

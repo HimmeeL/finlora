@@ -5,7 +5,27 @@
 export function chip(canvas: HTMLCanvasElement, alpha: boolean): WebGL2RenderingContext | null {
     const gl = canvas.getContext('webgl2', { alpha, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
     const card = gl?.getExtension('WEBGL_debug_renderer_info');
-    return card && /swiftshader|software|basic render/i.test(gl!.getParameter(card.UNMASKED_RENDERER_WEBGL)) && !/[?&]coin=always/.test(location.search) ? null : gl;
+    return card && /swiftshader|llvmpipe|software|basic render/i.test(gl!.getParameter(card.UNMASKED_RENDERER_WEBGL)) && !/[?&]coin=always/.test(location.search) ? null : gl;
+}
+
+const KNOWN = 'finote-chip';   // 'yes' or 'no', for this tab
+/**
+ * works: this browser has a chip to draw with. Without one the processor paints every picture of a page, not only of a canvas; then the
+ * page wears html.no-chip, for which theme.css and app.ts leave out what would cost it most.
+ */
+export function chipWorks(works: boolean) {
+    document.documentElement.classList.toggle('no-chip', !works);
+    try { sessionStorage.setItem(KNOWN, works ? 'yes' : 'no'); } catch (e) { /* then the next page asks as well */ }
+}
+
+/** Finds out if it does. That takes a moment, so it is asked in a quiet one, and only once in a tab (after a "no" on every page: the setting may have been changed). */
+export function askForChip() {
+    let known: string | null = null;
+    try { known = sessionStorage.getItem(KNOWN); } catch (e) { /* asked below */ }
+    if (known) chipWorks(known === 'yes');
+    if (known === 'yes') return;
+    const ask = () => { const gl = chip(document.createElement('canvas'), false); chipWorks(!!gl); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
+    if ('requestIdleCallback' in window) requestIdleCallback(ask, { timeout: 1000 }); else setTimeout(ask, 1000);
 }
 
 /** Has the chip taken this program? The page goes on while it is being made. */

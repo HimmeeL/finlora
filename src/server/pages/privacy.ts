@@ -45,8 +45,8 @@ const ENGLISH = html`
 
             <h2>What is on your device</h2>
             <p>Finlora as an app on your phone or computer is the same website in a window of its own. Your device keeps
-                only small things: the language, light or dark, the window's size, and whether the card about installing
-                was closed.</p>
+                only small things: the language, light or dark, the window's size, whether the card about installing
+                was closed, and, until you close the page, whether your browser draws with a graphics chip.</p>
             <p>What you typed but is not saved in Finlora yet is put on your device as well, so that it isn't lost when the
                 signal drops or the page closes. It is locked: it can only be read while you are signed in on that device,
                 and it is deleted as soon as it is saved or you throw it away. Passwords are never kept. If you chose “Keep me
@@ -109,8 +109,8 @@ const INDONESIAN = html`
 
             <h2>Yang ada di perangkatmu</h2>
             <p>Finlora sebagai aplikasi di HP atau komputer adalah website yang sama di jendelanya sendiri. Yang tersimpan
-                di perangkatmu hanya hal kecil: bahasa, tampilan terang atau gelap, ukuran jendela, dan apakah ajakan
-                memasang sudah ditutup.</p>
+                di perangkatmu hanya hal kecil: bahasa, tampilan terang atau gelap, ukuran jendela, apakah ajakan
+                memasang sudah ditutup, dan, sampai halamannya ditutup, apakah browsermu menggambar dengan kartu grafis.</p>
             <p>Yang kamu ketik tetapi belum tersimpan di Finlora juga ditaruh di perangkatmu, supaya tidak hilang saat sinyal
                 putus atau halaman tertutup. Isinya terkunci: hanya bisa dibaca selama kamu masuk di perangkat itu, dan
                 dihapus begitu tersimpan atau kamu buang. Kata sandi tidak pernah ikut disimpan. Kalau kamu memilih “Tetap

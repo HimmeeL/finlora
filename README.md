@@ -216,6 +216,13 @@ must not keep a laptop busy. So:
   light on the large card, the cards of the front page) takes 30 steps a second instead, all of it at the same moments;
 - the coin, the silk behind the sign-in card and the sky of the front page are drawn by the chip, point by point
   (`src/page/lib/chip.ts`): with every picture while they really move, 60 times a second while they only sway;
+- a browser may have no graphics chip to draw with: the setting is off, or the chip's driver is too old for it. Then the processor
+  paints every picture of every page, and a slow laptop comes to about 30 a second. Finlora finds out by itself
+  (`askForChip()`), and the page wears `html.no-chip`: no blur behind a dialog, nothing large that fades, a backdrop that moves
+  along with the page, larger steps for what moves by itself. It looks the same otherwise. To try it, start Chrome or Edge
+  with `--disable-gpu`;
+- what comes in with an animation lets go of it afterwards (`backwards`, never `both`): or every part of the page stays a layer
+  of its own, on every device;
 - all of it rests when it is out of sight, when a dialog is open, and when nobody has touched the page for three minutes
   (`page:rest`); with the next touch it goes on from where it was. It stays still when the device asks for less motion;
 - a figure that counts changes nothing but its letters (`write()` in `src/page/lib/dom.ts`), and no style asks the whole page
@@ -262,8 +269,8 @@ Sign in, sign up, a forgotten password, *Allow access* and the app for a phone (
 card in the middle, the gold coin on its upper edge, and behind it silk in the logo's colours. `src/page/door.ts` lets both move.
 
 - The silk is one small program for the graphics chip. It paints at most 230,000 points, and the browser stretches them: it is
-  soft anyway. Where even that is too much, it takes fewer by itself. Without a chip the colours lie still (`theme.css`), and the
-  coin is a picture.
+  soft anyway. Where even that is too much, it takes fewer by itself. Without a chip the processor works out the same silk
+  (`weaveByHand()`) with a sixth of the points, 20 to 30 times a second, and the coin is a picture that turns.
 - From one of these pages to the next the silk and the coin go on, and only the card changes.
 - The fields stand in one column, one under the other. Nothing has to be scrolled on a laptop, also when there is a mistake to
   tell: on a low window the long forms (`long`) get smaller spaces first (`--air`), then the coin gives way. Only several mistakes
@@ -284,7 +291,8 @@ Its way is one list of places in `measureCoin()`. The sky behind the headline is
   that wears the app's own `app.css` and `theme.css`. Nothing in it can be clicked, and it asks the server for nothing.
   It runs while it is in sight. After a change to the look of those pages, check it, and record it again if it differs
   (`npm test` only notices when it shows something that is gone from the app).
-- Without WebGL the headline keeps a ready-made picture of the coin. With *reduce motion* the page stands still and
+- Without WebGL the headline keeps a ready-made picture of the coin, and the window a picture of the app until a chapter is
+  clicked. With *reduce motion* the page stands still and
   finished; a click on a chapter shows it at its best moment. Without scripts, or when `landing.js` does not arrive,
   everything is there too.
 - Everything that moves stops when it is out of sight, and the coins at the end lie still after a few seconds.
@@ -632,6 +640,7 @@ phone and Windows app, or *On this computer* for a local copy) and the commit. W
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
+| 2.6.1   | 1 Jan 2027  | **Smoother on computers whose browser draws without the graphics chip**, because that is switched off or not possible there. The silk behind the sign-in card moves there as well now instead of standing still. A dialog opens with about twice as many pictures, and a change of page with three times as many. Everywhere else it looks and moves as before |
 | 2.6.0   | 31 Dec 2026 | **Installing Finlora never warns.** On a computer nothing has to be downloaded any more: with *Install Finlora*, in *Settings -> App* and on the landing page, Chrome or Edge make the app themselves, with its own window and icon. The program for Windows, which browsers warned about, is no longer offered; whoever has it keeps it, and it still renews itself. On Android, whatever the brand, every other browser goes on in Chrome, because a phone can block what they make as unsafe (Samsung's does); and the button says when Chrome is ready |
 | 2.5.0   | 31 Dec 2026 | **Finlora on a phone with one button**: the QR code leads to a small page of its own with *Install Finlora* on it, and the way on in the browser below. An iPhone gets two short steps instead, because Apple allows no such button. On a computer the long lists of steps are gone. The window on the landing page shows *Budgets* and *Savings goals* the way they look now |
 | 2.4.0   | 31 Dec 2026 | **Rupiah with sen**: type a comma and the decimals follow (12.500,75); they show only where there are any. **Budgets** say how much money there is, how much of it is promised already and what is left to plan with; a budget at its limit moves below the others, and one over it to the very end. **Debts** are easy to tell apart: everybody has a colour of their own, and one line says who, what for and how much. The form for a repayment starts at 0. Signing up is one straight column again, and the dashed "New ..." boxes are gone: the button at the top does the same |

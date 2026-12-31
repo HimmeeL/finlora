@@ -34,8 +34,8 @@ remembers the language you picked, and a fourth that you collapsed the menu at t
 only if you did. There are no advertising or tracking cookies.
 What is on your device
 Finlora as an app on your phone or computer is the same website in a window of its own. Your device keeps
-only small things: the language, light or dark, the window's size, and whether the card about installing
-was closed.
+only small things: the language, light or dark, the window's size, whether the card about installing
+was closed, and, until you close the page, whether your browser draws with a graphics chip.
 What you typed but is not saved in Finlora yet is put on your device as well, so that it isn't lost when the
 signal drops or the page closes. It is locked: it can only be read while you are signed in on that device,
 and it is deleted as soon as it is saved or you throw it away. Passwords are never kept. If you chose “Keep me

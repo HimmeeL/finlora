@@ -64,6 +64,7 @@ export const head = ({ title, dark = false, door = false, styles = [], googleFon
     <meta name="csrf-token" content="${csrfToken()}">
     <meta name="base-url" content="/">${more/* (that one is for pages that were opened before 2.1.0) */}
     <title>${title} · Finlora</title>
+    <script nonce="${nonce()}">try { if (sessionStorage.getItem('finote-chip') === 'no') document.documentElement.classList.add('no-chip'); } catch (e) { /* src/page/lib/chip.ts */ }</script>
     <link rel="icon" href="${asset('images/favicon.svg')}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="${asset('images/app/apple-touch-icon.png')}">
     ${!besideChrome() && html`<link rel="manifest" href="${lang() === 'id' ? '/manifest.id.webmanifest' : '/manifest.webmanifest'}">`}

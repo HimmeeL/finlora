@@ -3,7 +3,7 @@
  * Each part stands alone: { find its elements; leave if they are not there; ... }. With "reduce motion" the page stands still
  * and finished.
  */
-import { chip, picture, taken } from './lib/chip';
+import { chip, chipWorks, picture, taken } from './lib/chip';
 import { $, $$, target, write } from './lib/dom';
 
 /** The coin on its way: where (x, y, radius), how it is turned, and how much it plays by itself (0 to 1). */
@@ -21,6 +21,9 @@ type Wait = (ms: number) => Promise<void>;
     const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
     const soft = (u: number) => u * u * (3 - 2 * u);
     const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const skyCanvas = document.createElement('canvas'), skyLine = CALM ? null : chip(skyCanvas, false);   // the line to the graphics chip for the sky
+    if (!CALM) chipWorks(!!skyLine);
+    const NO_CHIP = !CALM && !skyLine;   // the processor paints this page: the window below stands upright and waits for a click
 
     // ---- What comes into sight ------------------------------------------------------------------------------
     // Runs once per element: .is-visible (landing.css), then whatever else is waiting for it.
@@ -86,7 +89,7 @@ type Wait = (ms: number) => Promise<void>;
             win = document.createElement('iframe');
             Object.assign(win, { width: String(w), height: String(h), tabIndex: -1, inert: true });
             win.setAttribute('aria-hidden', 'true');
-            win.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8">' + wear + '<link rel="stylesheet" href="' + box.dataset.styles + '"></head><body><script src="' + box.dataset.show + '"></' + 'script><script src="' + box.dataset[kind] + '"></' + 'script></body></html>';
+            win.srcdoc = '<!DOCTYPE html><html class="' + (NO_CHIP ? 'no-chip' : '') + '"><head><meta charset="utf-8">' + wear + '<link rel="stylesheet" href="' + box.dataset.styles + '"></head><body><script src="' + box.dataset.show + '"></' + 'script><script src="' + box.dataset[kind] + '"></' + 'script></body></html>';
             screen.append(win);
             fit();
         };
@@ -133,7 +136,7 @@ type Wait = (ms: number) => Promise<void>;
         // It runs on and on while it is in sight, and starts once the headline has come in.
         if (!CALM) whileSeen(screen, (on) => {
             seen = on;
-            if (on && !win) setTimeout(() => { if (!win) build(); }, Math.max(0, 1500 - performance.now()));
+            if (on && !win && !NO_CHIP) setTimeout(() => { if (!win) build(); }, Math.max(0, 1500 - performance.now()));
             tell();
         }, .1);
         document.addEventListener('page:rest', (e) => { rests = e.detail; tell(); });
@@ -142,7 +145,7 @@ type Wait = (ms: number) => Promise<void>;
         show(0);
 
         // leaning back at first, upright once it is what you look at
-        if (!CALM) {
+        if (!CALM && !NO_CHIP) {
             let top = 0;
             measures.push(() => { top = lies(box).y; if (tall.matches) frame.style.transform = ''; });
             followers.push((y, h) => {
@@ -393,7 +396,7 @@ void main() {
     /** Paints it as it is after so many seconds, unless the page has been scrolled past it. */
     let drift = (_seconds: number, _scrolled: number) => {};
     {
-        const sky = $('.lp-sky')!, lights = $$('i', sky), canvas = document.createElement('canvas'), gl = CALM ? null : chip(canvas, false);
+        const sky = $('.lp-sky')!, lights = $$('i', sky), canvas = skyCanvas, gl = skyLine;
         const begin = (gl: WebGL2RenderingContext, program: WebGLProgram) => {
             gl.useProgram(program);
             const [tall, fine, down, light, place] = ['tall', 'fine', 'down', 'light', 'place'].map((name) => gl.getUniformLocation(program, name));

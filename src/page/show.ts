@@ -17,7 +17,7 @@ import { write } from './lib/dom';
 
 (() => {
     'use strict';
-    const root = document.documentElement, body = document.body;
+    const root = document.documentElement, body = document.body, lighter = root.classList.contains('no-chip');   // (landing.ts says if there is no graphics chip)
     const tell = (what: object) => parent.postMessage({ finloraShow: what }, '*');
     let scenes: Scene[] = [], at = 0, steps: Step[] = [], next = 0, now = 0, last = 0, on = false, raf = 0, nap: number | undefined, due = 0;
     let all: Map<number, HTMLElement> = new Map(), way: { to: HTMLElement; x: number; y: number; ms: number; since: number; from: [number, number] } | null = null, slide: { from: number; to: number; ms: number; since: number } | null = null, place: [number, number] = [0, 0], lift = 0, charts: Element[] = [];
@@ -109,6 +109,7 @@ import { write } from './lib/dom';
             [...el.attributes].forEach((a) => { if (!(a.name in has)) el.removeAttribute(a.name); });
             Object.entries(has).forEach(([name, value]) => el.setAttribute(name, value));
         });
+        if (lighter) root.classList.add('no-chip');
         body.innerHTML = (typeof scene.html === 'number' ? scenes[scene.html].html : scene.html) as string;
         all = new Map([[scene.n[0], root], [scene.n[1], body]]);
         count(body);

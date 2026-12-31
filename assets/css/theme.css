@@ -32,22 +32,36 @@
 .app-body {
     --glow-1: rgba(136, 230, 196, .5); --glow-2: rgba(200, 186, 255, .55); --glow-3: rgba(204, 190, 255, .5); --glow-4: rgba(160, 206, 255, .5); --glow-5: rgba(186, 218, 255, .6);
     --side: 0px;   /* where .main starts */
+    --backdrop:
+        radial-gradient(47.5rem 35rem at -4% -6vh, var(--glow-1), transparent 70%),
+        radial-gradient(47.5rem 32.5rem at 104% -8vh, var(--glow-2), transparent 70%),
+        radial-gradient(47.5rem 35rem at 102% calc(100% + 4vh), var(--glow-3), transparent 70%),
+        radial-gradient(40rem 30rem at 12% calc(100% + 8vh), var(--glow-4), transparent 70%),
+        radial-gradient(46rem 22rem at 52% -12vh, var(--glow-5), transparent 70%);
 }
-.app-body::before, .auth-body::before {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background:
-        radial-gradient(47.5rem 35rem at -4% -6%, var(--glow-1), transparent 70%),
-        radial-gradient(47.5rem 32.5rem at 104% -8%, var(--glow-2), transparent 70%),
-        radial-gradient(47.5rem 35rem at 102% 104%, var(--glow-3), transparent 70%),
-        radial-gradient(40rem 30rem at 12% 108%, var(--glow-4), transparent 70%),
-        radial-gradient(46rem 22rem at 52% -12%, var(--glow-5), transparent 70%);
-}
+.app-body::before, .auth-body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.app-body::before { background: var(--backdrop); }
 .auth-body::before {   /* (stands still: moving it kept a quarter of a laptop's graphics chip busy) */
     background:
         radial-gradient(46vw 60vh at 104% -6%, rgba(200, 186, 255, .55), transparent 72%),
         radial-gradient(46vw 56vh at 60% 108%, rgba(150, 228, 202, .5), transparent 72%),
         radial-gradient(40vw 50vh at 104% 96%, rgba(160, 206, 255, .5), transparent 72%);
 }
+
+/* A browser without a graphics chip (html.no-chip: src/page/lib/chip.ts). The processor paints every picture of the page, so the page
+   goes without what it would have to work out anew each time: the blur behind a dialog, whole pages and dialogs that fade in or
+   grow, and a backdrop that stays while the page moves over it (it belongs to the page and moves along: all of that is one sheet,
+   and only the top bar keeps its colours, across the whole window). */
+.no-chip .modal { -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+.no-chip .modal__dialog { animation-name: glide-in; }
+@keyframes glide-in { from { transform: translateY(1.5rem); } }
+.no-chip .page > *, .no-chip .page > :is(.wide-2, .wide-4, .wide-split) > * { animation: none; }
+.no-chip .app-body { background: var(--backdrop), var(--bg); }
+.no-chip .app-body::before { display: none; }
+.no-chip .topbar { --from: calc(-1 * var(--side)); }
+.no-chip .topbar.is-scrolled::before { left: var(--from); --side: 0px; }
+.no-chip .sidebar { box-shadow: none; }
+.no-chip .sidebar.is-whole { overflow: visible; }
 
 /* Shell ------------------------------------------------------------------------- */
 .nav__item { border-radius: 999px; padding: .625rem .875rem; }
@@ -526,7 +540,7 @@ article .callout { background: rgba(255, 255, 255, .7); }
 
 /* The pages in front of the app ----------------------------------------------------
    One card in the middle of the window. Behind it the colours of the logo flow like silk, and on its upper edge lies the coin:
-   door.ts draws both. Where it can't, the colours below lie still and the coin is a picture. */
+   door.ts draws both; until then the colours below lie still and the coin is a picture. */
 .auth { position: relative; isolation: isolate; }
 .auth__scene {
     position: fixed; inset: 0; z-index: -1; overflow: hidden;
@@ -558,7 +572,8 @@ article .callout { background: rgba(255, 255, 255, .7); }
 .auth__coin { position: absolute; left: 50%; top: 0; width: 5.375rem; aspect-ratio: 1; margin: -3rem 0 0 -2.6875rem; border-radius: 50%; cursor: pointer; }
 .auth__coin::before { content: ""; position: absolute; inset: 84% 8% -12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(26, 46, 112, .34), transparent); }
 .auth__coin > * { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; max-width: none; }
-.auth__coin.is-live img { visibility: hidden; }
+.auth__coin.is-live > img { visibility: hidden; }
+.auth__coin span img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; backface-visibility: hidden; }   /* without a graphics chip: door.ts turns a picture of each side */
 .auth__title { font-size: 2rem; letter-spacing: -.045em; line-height: 1.12; text-align: center; text-wrap: balance; }
 .auth__sub { font-size: .9375rem; text-align: center; text-wrap: balance; }
 .auth__ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .625rem; }   /* pages/get-app.ts */
@@ -1580,7 +1595,7 @@ button.acc-card__open { display: block; max-width: 100%; padding: 0; border: 0; 
    Bigger letters on 2K and 4K monitors come from the root size at the top of app.css.
    ============================================================================= */
 .wide-2, .wide-4, .wide-split { display: contents; }
-.page > :is(.wide-2, .wide-4, .wide-split) > * { animation: rise .35s ease .08s both; }
+.page > :is(.wide-2, .wide-4, .wide-split) > * { animation: rise .35s ease .08s backwards; isolation: isolate; }
 @media (min-width: 105em) {
     .wide-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 

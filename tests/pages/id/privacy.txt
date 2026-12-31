@@ -35,8 +35,8 @@ hash-nya. Cookie ketiga mengingat bahasa yang kamu pilih, dan cookie keempat bah
 kecilkan; keduanya hanya ada kalau kamu melakukannya. Tidak ada cookie iklan atau pelacakan.
 Yang ada di perangkatmu
 Finlora sebagai aplikasi di HP atau komputer adalah website yang sama di jendelanya sendiri. Yang tersimpan
-di perangkatmu hanya hal kecil: bahasa, tampilan terang atau gelap, ukuran jendela, dan apakah ajakan
-memasang sudah ditutup.
+di perangkatmu hanya hal kecil: bahasa, tampilan terang atau gelap, ukuran jendela, apakah ajakan
+memasang sudah ditutup, dan, sampai halamannya ditutup, apakah browsermu menggambar dengan kartu grafis.
 Yang kamu ketik tetapi belum tersimpan di Finlora juga ditaruh di perangkatmu, supaya tidak hilang saat sinyal
 putus atau halaman tertutup. Isinya terkunci: hanya bisa dibaca selama kamu masuk di perangkat itu, dan
 dihapus begitu tersimpan atau kamu buang. Kata sandi tidak pernah ikut disimpan. Kalau kamu memilih “Tetap

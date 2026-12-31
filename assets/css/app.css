@@ -821,7 +821,7 @@ body.modal-open { overflow: hidden; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop-in { from { opacity: 0; transform: translateY(.375rem) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(.625rem); } to { opacity: 1; transform: none; } }
-.page > * { animation: rise .35s ease both; }
+.page > * { animation: rise .35s ease backwards; isolation: isolate; }   /* backwards: once it is over it is gone (with "both" every part of a page stayed a layer of its own for good). isolation: the shadow of one part never falls on the next */
 .page > *:nth-child(2) { animation-delay: .04s; }
 .page > *:nth-child(3) { animation-delay: .08s; }
 .page > *:nth-child(4) { animation-delay: .12s; }
