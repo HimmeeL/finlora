@@ -6,9 +6,9 @@
 import { cut, DB_INT_MAX, Refused } from './ctx.ts';
 import { accountCurrencies, accountCurrency, CURRENCIES } from './currency.ts';
 import { row, rows, scalar, transaction, type Row } from './db.ts';
-import { budgetAlert, checkMoneyEntry, deleteMoneyEntry, withinBalances, writeMoneyEntry, type Entry, type TypedAmount, type Wish } from './entries.ts';
+import { budgetAlert, checkMoneyEntry, deleteMoneyEntry, feeFrom, withinBalances, writeMoneyEntry, type Entry, type TypedAmount, type Wish } from './entries.ts';
 import {
-    accountsWithBalance, budgetStatus, categoriesFor, debtsWithBalance, entriesWhere, findEntries, goalsWithProgress, monthTotals, owned, periodTotals, totalBalance, transferFees,
+    accountsWithBalance, budgetStatus, categoriesFor, debtBudgets, debtsWithBalance, entriesWhere, findEntries, goalsWithProgress, monthTotals, owned, periodTotals, totalBalance, transferFees,
     type Entered,
 } from './finance.ts';
 import { markChanged } from './forms.ts';
@@ -38,7 +38,11 @@ const ENTRY = {
     account_id: id('The account the money leaves (expense, transfer) or arrives in (income). IDs come from get_overview.'),
     to_account_id: id('Transfer only: the account the money goes to.'),
     received: sum('Transfer between accounts in different currencies only (then required): what arrives in to_account_id, in its currency.'),
-    fee: { type: 'number', minimum: 0, maximum: MONEY_MAX, description: 'Transfer only: a fee taken from account_id, in its currency, saved as an expense. Optional.' },
+    fee: { type: 'number', minimum: 0, maximum: MONEY_MAX, description: 'Transfer only: what it costs, in the currency of the account that pays it (fee_from); saved as an expense. Optional.' },
+    fee_from: {
+        type: 'string', enum: ['account_id', 'to_account_id'],
+        description: 'Transfer only: which account pays the fee. account_id (default): on top of amount, as banks charge it. to_account_id: out of what arrives, as when an e-wallet is topped up (amount 15000, fee 1000: 14000 is left there).',
+    },
     category_id: id('Income or expense: a category of the same type, from get_overview. Optional.'),
     date: day('YYYY-MM-DD. Default: today (Asia/Jakarta). A later date makes the entry scheduled.'),
     description: { type: 'string', maxLength: 255, description: 'A short note, e.g. "Nasi goreng". Optional.' },
@@ -139,8 +143,10 @@ async function wishOf(uid: number, sent: Sent, now: Wish): Promise<Wish> {
     const toCur = await accountCurrency(uid, wish.to_account_id ?? 0), toMoved = toCur !== await accountCurrency(uid, now.to_account_id ?? 0);
     if ('amount' in sent) wish.amount = amountOf(sent.amount, 'amount', cur);
     else if (moved) no(`The entry moves to an account in ${cur}: give amount again, in ${cur}.`);
-    if ('fee' in sent) wish.fee = sent.fee === null ? undefined : amountOf(sent.fee, 'fee', cur, true);
-    else if (moved && wish.fee?.is) no(`The entry moves to an account in ${cur}: give fee again, in ${cur} (0 for none).`);
+    if ('fee_from' in sent) wish.fee_from = sent.fee_from === null || ENTRY.fee_from.enum.includes(String(sent.fee_from)) ? feeFrom(sent.fee_from) : no('fee_from must be account_id or to_account_id.');
+    const feeIn = feeFrom(wish.fee_from) === 'account_id' ? cur : toCur;
+    if ('fee' in sent) wish.fee = sent.fee === null ? undefined : amountOf(sent.fee, 'fee', feeIn, true);
+    else if (wish.fee?.is && feeIn !== await accountCurrency(uid, now[feeFrom(now.fee_from)] ?? 0)) no(`The fee is now paid from an account in ${feeIn}: give fee again, in ${feeIn} (0 for none).`);
     if ('received' in sent) {
         wish.received = sent.received === null ? undefined : amountOf(sent.received, 'received', toCur);
         if (wish.received && wish.kind === 'transfer' && cur === toCur) no('received is only for a transfer between accounts in different currencies.');
@@ -175,7 +181,7 @@ const plain = (amount: number, cur = 'IDR'): number => round(amount, cur === 'ID
 
 async function overview(uid: number, { month }: Sent): Promise<object> {
     if (month != null && !/^(19[7-9]\d|20\d\d|2100)-(0[1-9]|1[0-2])$/.test(String(month))) no(`month must be written YYYY-MM, e.g. ${today().slice(0, 7)}.`);
-    const [y, m] = month == null ? yearMonth() : yearMonth(month + '-01'), totals = await monthTotals(uid, y, m), categories = await categoriesFor(uid);
+    const [y, m] = month == null ? yearMonth() : yearMonth(month + '-01'), totals = await monthTotals(uid, y, m), categories = await categoriesFor(uid), plans = await debtBudgets(uid, y, m);
     const accounts = (await accountsWithBalance(uid, true)).map(({ id, name, type, currency, balance, balance_rp, is_archived }) => ({
         id, name, type, balance: plain(balance, currency), ...currency !== 'IDR' && { currency, balance_idr: balance_rp === null ? null : plain(balance_rp) }, ...!!is_archived && { archived: true },
     }));
@@ -195,9 +201,13 @@ async function overview(uid: number, { month }: Sent): Promise<object> {
         savings_goals: (await goalsWithProgress(uid, 'active')).map((g) => ({
             name: g.name, saved: plain(g.saved), ...g.target_amount !== null && { target: plain(g.target_amount) }, ...g.target_date && { target_date: g.target_date },
         })),
-        debts: (await debtsWithBalance(uid, { status: 'active' })).map((d) => ({
-            person: d.person_name, direction: d.type === 'debt' ? 'the user owes' : 'owed to the user', left: plain(d.remaining), ...d.due_date && { due_date: d.due_date },
-        })),
+        debts: (await debtsWithBalance(uid, { status: 'active' })).map((d) => {
+            const plan = plans.find((b) => b.debt.id === d.id);
+            return {
+                person: d.person_name, direction: d.type === 'debt' ? 'the user owes' : 'owed to the user', left: plain(d.remaining), ...d.due_date && { due_date: d.due_date },
+                ...plan && { planned_for_month: plain(plan.amount), paid_in_month: plain(plan.paid) },
+            };
+        }),
     };
 }
 
@@ -228,7 +238,8 @@ async function shown(uid: number, entries: Entered[]): Promise<Map<string, objec
             ...r.category_id !== null && { category_id: r.category_id, category: r.category }, ...note, ...r.fee_of && { transfer_fee_of: 'transfer:' + r.fee_of },
             ...r.kind === 'adjustment' && { balance_change: plain(r.delta, cur), read_only: true },
         } : r.src === 'transfer' ? {
-            to_account_id: r.other_account_id, to_account: r.other_account_name, ...toCur !== cur && { received: plain(r.other_amount!, toCur), received_currency: toCur }, ...fee && { fee: plain(fee, cur) }, ...note,
+            to_account_id: r.other_account_id, to_account: r.other_account_name, ...toCur !== cur && { received: plain(r.other_amount!, toCur), received_currency: toCur },
+            ...fee && (fee.account_id === r.account_id ? { fee: plain(fee.amount, cur) } : { fee: plain(fee.amount, toCur), fee_from: 'to_account_id' }), ...note,
         } : { [r.src === 'saving' ? 'goal' : 'person']: r.title, read_only: true };
         out.set(ref, {
             ref, date: r.date, kind: r.kind === 'transfer_out' ? 'transfer' : r.kind, amount: Math.abs(plain(r.delta, cur)),
@@ -299,10 +310,10 @@ async function entryNow(uid: number, which: Which): Promise<Wish> {
         return { ...same, kind: its.type, amount: amount(own?.amount ?? its.amount), account_id: its.account_id, category_id: its.category_id ?? 0 };
     }
     const own = new Map((await rows('SELECT account_id, amount FROM foreign_amounts WHERE transfer_id = ? AND user_id = ?', [its.id, uid])).map((r: Row) => [r.account_id, r.amount]));
-    const { from_account_id: from, to_account_id: to } = its, across = await accountCurrency(uid, from) !== await accountCurrency(uid, to);
+    const { from_account_id: from, to_account_id: to } = its, fee = (await transferFees(uid, [its.id])).get(its.id), across = await accountCurrency(uid, from) !== await accountCurrency(uid, to);
     return {
         ...same, kind: 'transfer', amount: amount(own.get(from) ?? its.amount), account_id: from, to_account_id: to,
-        fee: amount((await transferFees(uid, [its.id])).get(its.id) ?? 0), received: across ? amount(own.get(to) ?? its.amount) : undefined,
+        fee: amount(fee?.amount ?? 0), fee_from: fee?.account_id === to ? 'to_account_id' : 'account_id', received: across ? amount(own.get(to) ?? its.amount) : undefined,
     };
 }
 

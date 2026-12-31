@@ -94,13 +94,18 @@ export interface TypedAmount { typed: string; is: number | null }
 export interface Wish {
     kind: string; amount: TypedAmount; date: string; description: string; account_id: number;
     category_id?: number;                                                      // income and expenses
-    to_account_id?: number; fee?: TypedAmount; received?: TypedAmount;         // transfers (received: what arrives in an account with other money)
+    to_account_id?: number; received?: TypedAmount;                            // transfers (received: what arrives in an account with other money)
+    fee?: TypedAmount; fee_from?: string;                                      // what a transfer costs, and who pays: account_id, or to_account_id out of what arrives
     id?: number; transfer_id?: number;                                         // the income or expense, or the transfer, that is being changed
 }
+/** Which account pays the fee of a transfer: a bank takes it from the sender, a top-up of an e-wallet out of what arrives. */
+export type FeeFrom = 'account_id' | 'to_account_id';
+export const feeFrom = (value: unknown): FeeFrom => value === 'to_account_id' ? value : 'account_id';
 /** An entry that may be saved. */
 export interface Entry {
     kind: 'expense' | 'income' | 'transfer'; amount: number; date: string; description: string; account_id: number; currency: string;
-    category_id: number | null; to_account_id: number; fee: number; received: number; id: number; transfer_id: number;
+    category_id: number | null; to_account_id: number; received: number; id: number; transfer_id: number;
+    fee: number; fee_from: FeeFrom;
     /** What amount and fee are worth in rupiah. */
     rp: number; fee_rp: number;
 }
@@ -114,10 +119,10 @@ export async function checkMoneyEntry(uid: number, wish: Wish): Promise<Entry> {
     if (!await owned('accounts', accountId, uid)) throw new Refused(t('Choose an account.'));
 
     let fee = 0;
+    const payer = feeFrom(wish.fee_from);
     if (kind === 'transfer') {
-        if (wish.fee?.typed && wish.fee.is === null) throw new Refused(moneyError(wish.fee.typed, 'a fee', cur));
+        if (wish.fee?.typed && wish.fee.is === null) throw new Refused(moneyError(wish.fee.typed, 'a fee', payer === 'account_id' ? cur : toCur));
         fee = wish.fee?.is ?? 0;
-        if (fee >= amount) throw new Refused(t('The fee must be smaller than the amount transferred.'));
         if (!await owned('accounts', toId, uid)) throw new Refused(t('Choose the account the money goes to.'));
         if (toId === accountId) throw new Refused(t('Pick two different accounts for a transfer.'));
     } else if (categoryId && (await owned('categories', categoryId, uid))?.type !== kind) {
@@ -131,7 +136,7 @@ export async function checkMoneyEntry(uid: number, wish: Wish): Promise<Entry> {
     if (transferId && !await owned('transfers', transferId, uid)) throw new Refused(t('That transfer no longer exists.'));
 
     const entry = {
-        kind, amount, date, description: cut(wish.description.trim(), 255), account_id: accountId, currency: cur, fee, received: amount, id, transfer_id: transferId,
+        kind, amount, date, description: cut(wish.description.trim(), 255), account_id: accountId, currency: cur, fee, fee_from: payer, received: amount, id, transfer_id: transferId,
         category_id: kind === 'transfer' ? null : categoryId || null, to_account_id: kind === 'transfer' ? toId : 0,
     } satisfies Partial<Entry>;
     const across = kind === 'transfer' && cur !== toCur;
@@ -141,6 +146,7 @@ export async function checkMoneyEntry(uid: number, wish: Wish): Promise<Entry> {
         if (!received || received <= 0) throw new Refused(t('This transfer changes currency: also enter how much {currency} arrives.', { currency: toCur }));
         entry.received = received;
     }
+    if (fee && fee >= (payer === 'account_id' ? amount : entry.received)) throw new Refused(t('The fee must be smaller than the amount transferred.'));
     return { ...entry, ...await inRupiah(uid, entry, across && toCur === 'IDR') };
 }
 
@@ -149,12 +155,12 @@ export async function checkMoneyEntry(uid: number, wish: Wish): Promise<Entry> {
  * there. Everything else has the rate of the day; an entry that is being changed keeps the rate it was saved with.
  */
 async function inRupiah(uid: number, e: Omit<Entry, 'rp' | 'fee_rp'>, intoRupiah: boolean): Promise<{ rp: number; fee_rp: number }> {
-    if (e.currency === 'IDR') return { rp: e.amount, fee_rp: e.fee };
-    const rate = intoRupiah ? e.received / e.amount : await savedRate(uid, e) ?? await fxRate(e.currency, e.date);
+    const own = e.currency === 'IDR', rate = own ? 1 : intoRupiah ? e.received / e.amount : await savedRate(uid, e) ?? await fxRate(e.currency, e.date);
     if (rate === null) throw new Refused(fxMissingError(e.currency));
-    const rp = intoRupiah ? e.received : Math.max(1, round(e.amount * rate));
+    const rp = own ? e.amount : intoRupiah ? e.received : Math.max(1, round(e.amount * rate));
     if (rp > MONEY_MAX) throw new Refused(t('That number is too large. The most Finlora can store is {max}.', { max: money(MONEY_MAX) }));
-    return { rp, fee_rp: e.fee > 0 ? Math.max(1, round(e.fee * rate)) : 0 };
+    const its = e.fee_from === 'account_id' ? rate : rp / e.received;   // what one unit of the fee is worth
+    return { rp, fee_rp: !e.fee || its === 1 ? e.fee : Math.max(1, round(e.fee * its)) };
 }
 
 /** The rupiah one unit was worth when an entry was saved, as long as it stays in the same currency; otherwise null. */
@@ -186,9 +192,9 @@ export async function writeMoneyEntry(uid: number, e: Entry): Promise<Saved> {
         }
         await foreignAmountsPut(uid, 'transfer_id', id, [[e.account_id, e.amount], [e.to_account_id, e.received]]);
         if (e.fee_rp > 0) {
-            const fee = await insertId(`INSERT INTO transactions (user_id, account_id, category_id, transfer_id, type, amount, description, date)
-                      VALUES (?, ?, ?, ?, 'expense', ?, 'Transfer fee', ?)`, [uid, e.account_id, await feeCategory(uid), id, e.fee_rp, e.date]);
-            await foreignAmountsPut(uid, 'transaction_id', fee, [[e.account_id, e.fee]]);
+            const payer = e[e.fee_from], fee = await insertId(`INSERT INTO transactions (user_id, account_id, category_id, transfer_id, type, amount, description, date)
+                      VALUES (?, ?, ?, ?, 'expense', ?, 'Transfer fee', ?)`, [uid, payer, await feeCategory(uid), id, e.fee_rp, e.date]);
+            await foreignAmountsPut(uid, 'transaction_id', fee, [[payer, e.fee]]);
         }
         return { transfer_id: id, updated };
     }
@@ -299,7 +305,7 @@ export async function seedUserDefaults(uid: number): Promise<void> {
 export async function clearUserData(uid: number): Promise<void> {
     if (!(uid > 0)) throw new Error('clearUserData() needs a user id');
     await transaction(async () => {
-        for (const table of ['savings_entries', 'debt_entries', 'transactions', 'transfers', 'budgets', 'savings_goals', 'debts', 'accounts', 'categories']) {
+        for (const table of ['savings_entries', 'debt_entries', 'transactions', 'transfers', 'budgets', 'debt_budgets', 'savings_goals', 'debts', 'accounts', 'categories']) {
             await q(`DELETE FROM ${table} WHERE user_id = ?`, [uid]);
         }
         await seedUserDefaults(uid);

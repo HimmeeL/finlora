@@ -188,7 +188,7 @@ function endCard(end: Outlook, planned: Upcoming[], lastMonth: number, foreign: 
         [t(income.planned > 0 ? 'Other usual income' : 'Usual income'), income.usual],
         [t('Scheduled spending'), -spending.planned],
         [spending.planned > 0 ? tn(days, 'Other usual spending, {n} day', 'Other usual spending, {n} days') : tn(days, 'Usual spending, {n} day', 'Usual spending, {n} days'), -spending.usual],
-        [t('Debts due'), -end.debts],
+        [t('Debts to pay'), -end.debts],
         [t(end.savings >= 0 ? 'Into savings' : 'Out of savings'), -end.savings],
         [t('Other scheduled changes'), end.other],
     ];

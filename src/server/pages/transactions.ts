@@ -4,10 +4,10 @@ import { input, inputId, isPost, Refused, url } from '../ctx.ts';
 import { accountCurrency, curMoney, parseAmount } from '../currency.ts';
 import { planDialog, planEditButton } from '../dialogs.ts';
 import {
-    budgetAlert, changePlanEntry, checkMoneyEntry, deleteMoneyEntry, deletePlanEntry, scheduledShortage, writeMoneyEntry, type Plan, type TypedAmount,
+    budgetAlert, changePlanEntry, checkMoneyEntry, deleteMoneyEntry, deletePlanEntry, feeFrom, scheduledShortage, writeMoneyEntry, type Plan, type TypedAmount,
 } from '../entries.ts';
 import {
-    accountsWithBalance, categoriesFor, dailySums, entryId, entryUrl, findEntries, ledgerKindLabel, owned, periodTotals, sum, transferFees, type Account, type Entered,
+    accountsWithBalance, categoriesFor, dailySums, entryId, entryUrl, findEntries, ledgerKindLabel, owned, periodTotals, sum, transferFees, type Account, type Entered, type TransferFee,
 } from '../finance.ts';
 import { csrfField, flash, handleForm, saveMoney } from '../forms.ts';
 import { each, eachAsync, html, type Html } from '../html.ts';
@@ -29,7 +29,8 @@ async function save(uid: number): Promise<void> {
     const typed = (name: string, its: string): TypedAmount => ({ typed: input(name), is: parseAmount(input(name), its) });
     const entry = await checkMoneyEntry(uid, {
         kind: input('kind'), amount: typed('amount', cur), date: input('date'), description: input('description'), account_id: inputId('account_id'), category_id: inputId('category_id'),
-        to_account_id: inputId('to_account_id'), fee: typed('fee', cur), received: typed('received', toCur), id: inputId('id'), transfer_id: inputId('transfer_id'),
+        to_account_id: inputId('to_account_id'), received: typed('received', toCur), fee: typed('fee', feeFrom(input('fee_from')) === 'account_id' ? cur : toCur), fee_from: input('fee_from'),
+        id: inputId('id'), transfer_id: inputId('transfer_id'),
     });
     const { updated } = await saveMoney(() => writeMoneyEntry(uid, entry)), { kind, date } = entry;
 
@@ -171,15 +172,15 @@ interface Look {
 const tile = (tone: string, sign: string): Html => html`<span class="icon-tile icon-tile--md is-${tone}">${icon(sign)}</span>`;
 const line = (...parts: string[]): Html => html`${parts.map((part, i) => html`${i > 0 && html`<span class="sep"></span>`}<span>${part}</span>`)}`;
 
-function transfer(r: Entered, cur: string, fee: number | undefined): Look {
+function transfer(r: Entered, cur: string, fee: Fee | undefined): Look {
     const from = dn(r.account_name), to = dn(r.other_account_name ?? '?');
     return {
         tile: tile('primary', 'arrows-exchange'), about: line(`${from} → ${to}`), amount: amount(-r.delta, 'transfer', cur, false),
-        facts: { kind: t('Transfer'), from, to, fee: fee === undefined ? '' : curMoney(fee, cur) },
+        facts: { kind: t('Transfer'), from, to, fee: fee ? `${curMoney(fee.amount, fee.currency)} · ${fee.account_id === r.account_id ? from : to}` : '' },
         // the accounts first: they set the currency of the amounts after them (app.ts)
         fill: {
-            transfer_id: r.ref_id, kind: 'transfer', account_id: r.account_id, to_account_id: r.other_account_id, amount: -r.delta, received: r.other_amount ?? '', fee: fee ?? '',
-            description: r.note ?? '', date: r.date,
+            transfer_id: r.ref_id, kind: 'transfer', account_id: r.account_id, to_account_id: r.other_account_id, ...fee && { fee_from: fee.account_id === r.account_id ? 'account_id' : 'to_account_id' },
+            amount: -r.delta, received: r.other_amount ?? '', fee: fee?.amount ?? '', description: r.note ?? '', date: r.date,
         },
         bin: 'transfer_id',
     };
@@ -208,10 +209,11 @@ function planned(r: Entered, plan: Plan): Look {
     };
 }
 
-/** fee: what a transfer cost. */
-async function entryRow(uid: number, r: Entered, fee: number | undefined): Promise<Html> {
+/** What a transfer cost, with the currency of the account that paid it. */
+interface Fee extends TransferFee { currency: string }
+async function entryRow(uid: number, r: Entered, cost: TransferFee | undefined): Promise<Html> {
     const cur = await accountCurrency(uid, r.account_id), later = r.date > today(), moved = r.src === 'transfer';
-    const look = r.src === 'transfer' ? transfer(r, cur, fee) : r.src === 'tx' ? transaction(r, cur) : planned(r, r.src);
+    const look = r.src === 'transfer' ? transfer(r, cur, cost && { ...cost, currency: await accountCurrency(uid, cost.account_id) }) : r.src === 'tx' ? transaction(r, cur) : planned(r, r.src);
     const facts = Object.fromEntries(Object.entries({ ...look.facts, added: `${fmtDate(r.created_at)}, ${r.created_at.slice(11, 16)}` }).filter(([, text]) => text));
     const { link, fill, bin } = look;
     return html`

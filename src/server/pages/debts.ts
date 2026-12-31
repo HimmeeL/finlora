@@ -72,13 +72,13 @@ function inOrder(list: Debt[]): Debt[] {
 
 /** A colour for everybody, to tell them apart: the next one of this list for each new person (colours beside each other are far apart). */
 const PEOPLE = ['blue', 'pink', 'green', 'amber', 'violet', 'teal', 'rose', 'lime', 'orange', 'brown'];
-function colors(records: Debt[]): (d: Debt) => string {
+export function colors(records: Debt[]): (d: Debt) => string {
     const people = [...new Set([...records].sort((a, b) => a.id - b.id).map(person))];
     return (d) => PEOPLE[people.indexOf(person(d)) % PEOPLE.length];
 }
 
 /** Two letters of a name: "SW" for Sari Wulandari, "Bu" for Budi. */
-const letters = (name: string): string => /\S\s+\S/.test(name) ? initials(name) : [...name.trim()].slice(0, 2).join('');
+export const letters = (name: string): string => /\S\s+\S/.test(name) ? initials(name) : [...name.trim()].slice(0, 2).join('');
 
 /** One record. Only what tells it from the others is on it: who, what for, how much, and a date or a payment if there is one. */
 function debtCard(d: Debt, color: string): Html {

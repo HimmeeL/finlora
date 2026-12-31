@@ -4,11 +4,11 @@ import { input } from '../ctx.ts';
 import { rows, type Row } from '../db.ts';
 import { categoryBreakdown, dailyExpense, entryUrl, monthlySeries, periodTotals, type MonthOf, type Movement, type Slice, type Totals, sum } from '../finance.ts';
 import { html, type Html, type Put } from '../html.ts';
-import { dn, fmtDate, monthName, t, tn } from '../i18n.ts';
+import { dn, fmtDate, fmtDayMonth, monthName, t, tn } from '../i18n.ts';
 import { firstNote, heatmap, monthHeatmap } from '../insights.ts';
 import { appPage } from '../layout.ts';
 import { money, moneyAbout, moneyShort, pct } from '../money.ts';
-import { daysBetween, daysIn, monthBounds, parseYm, shiftMonth, today, yearMonth } from '../time.ts';
+import { addMonths, dayOf, daysBetween, daysIn, monthBounds, parseYm, shiftMonth, today, yearMonth } from '../time.ts';
 import { amount, cardHead, emptyState, figure, icon, iconTile, monthSwitcher, paletteHex, paletteKey, progressBar, statMeta, tabs } from '../ui.ts';
 import { chart, sparkBars } from '../visuals.ts';
 
@@ -35,12 +35,19 @@ function periodAsked(): [shown: Period, before: Period] {
     return [months(year, month), { ...months(...before), name: monthName(before[1]) }];
 }
 
+/** What the figures are compared with: the period before, and of one that isn't over yet only as many days of it. */
+function sameDays(shown: Period, before: Period): Period {
+    const now = today(), to = addMonths(now, shown.whole === 'year' ? -12 : -1);
+    if (now < shown.from || now >= shown.to || to >= before.to) return before;
+    return { ...before, to, name: shown.whole === 'year' ? `${fmtDayMonth(before.from)} – ${fmtDate(to)}` : (dayOf(to) > 1 ? '1–' : '') + fmtDayMonth(to) };
+}
+
 export async function reports(): Promise<Html> {
-    const { id: uid } = await requireLogin(), [shown, before] = periodAsked(), yearly = shown.whole === 'year';
+    const { id: uid } = await requireLogin(), [shown, before] = periodAsked(), past = sameDays(shown, before), yearly = shown.whole === 'year';
     // Only what has happened counts; scheduled entries wait for their day.
     const upTo = (day: string): string => day < today() ? day : today(), until = upTo(shown.to);
-    const totals = await periodTotals(uid, shown.from, until), old = await periodTotals(uid, before.from, upTo(before.to));
-    const spent = await categoryBreakdown(uid, 'expense', shown.from, until), spentBefore = await categoryBreakdown(uid, 'expense', before.from, before.to);
+    const totals = await periodTotals(uid, shown.from, until), old = await periodTotals(uid, past.from, upTo(past.to));
+    const spent = await categoryBreakdown(uid, 'expense', shown.from, until), spentBefore = await categoryBreakdown(uid, 'expense', past.from, upTo(past.to));
 
     return appPage({
         title: t('Reports'), active: 'reports', subtitle: t('How your money moved in {period}', { period: shown.name }), charts: true,
@@ -54,15 +61,15 @@ export async function reports(): Promise<Html> {
     ${yearly ? yearSwitcher(shown.year) : monthSwitcher(shown.year, shown.month)}
 </div>
 
-${figures(shown, before, totals, old, yearly ? [] : await monthlySeries(uid, 6, shown.year, shown.month), await firstNote(uid))}
+${figures(shown, past, totals, old, yearly ? [] : await monthlySeries(uid, 6, shown.year, shown.month), await firstNote(uid))}
 
 <div class="grid grid-main">
-    ${yearly ? await yearChart(uid, shown, totals) : await paceChart(uid, shown, before, totals.expense + old.expense)}
+    ${yearly ? await yearChart(uid, shown, totals) : await paceChart(uid, shown, before)}
     ${yearly ? sources(await categoryBreakdown(uid, 'income', shown.from, until)) : await calendar(uid, shown)}
 </div>
 
 <div class="grid grid-main grid-main--split">
-    ${byCategory(shown, before, spent, new Map(spentBefore.map((c) => [c.name, c.total])), totals, old)}
+    ${byCategory(shown, past, spent, new Map(spentBefore.map((c) => [c.name, c.total])), totals, old)}
     <div class="stack">
         ${spent.length > 0 && shares(spent)}
         ${biggest(await rows(`SELECT 'tx' AS src, t.id AS ref_id, t.amount, t.date, COALESCE(NULLIF(t.description, ''), c.name, 'Uncategorized') AS title,
@@ -80,6 +87,7 @@ const yearSwitcher = (year: number): Html => html`<div class="month-switch"><a c
 /** How much more or less than before, green where that is good. */
 function trend(now: number, before: number, moreIsGood: boolean): Html {
     if (before <= 0) return html`<span class="text-3">${t('new')}</span>`;
+    if (now === before) return html`<span class="text-3">0%</span>`;
     const change = (now - before) / before * 100, good = moreIsGood ? change >= 0 : change <= 0;
     return html`<span class="trend ${good ? 'trend--good' : 'trend--bad'}">${icon(change >= 0 ? 'trending-up' : 'trending-down')}${pct(Math.abs(change))}</span>`;
 }
@@ -117,7 +125,7 @@ async function yearChart(uid: number, { year, name }: Period, { income, expense 
 }
 
 /** What was spent up to each day of the month, beside the month before. */
-async function paceChart(uid: number, shown: Period, before: Period, spent: number): Promise<Html> {
+async function paceChart(uid: number, shown: Period, before: Period): Promise<Html> {
     const length = Math.max(daysIn(shown.from), daysIn(before.from)), name = monthName(shown.month);
     const running = async ({ from, to }: Period): Promise<(number | null)[]> => {
         const perDay = await dailyExpense(uid, from, to);
@@ -127,11 +135,11 @@ async function paceChart(uid: number, shown: Period, before: Period, spent: numb
             return day > to || day > today() ? null : all += perDay.get(day) ?? 0;
         });
     };
-    const earlier = await running(before), compare = earlier.some((n) => n);
+    const now = await running(shown), earlier = await running(before), compare = earlier.some((n) => n);
     return chartCard('chart-line', t('Spending pace'), compare ? t('Running total this month compared with {period}', { period: before.name }) : t('Running total this month'),
         [['key--expense', name], ...compare ? [['c-slate', before.name] as [string, string]] : []],
-        spent > 0 ? chart('chart-main', t('Chart'), { type: 'line', labels: Array.from({ length }, (_, i) => String(i + 1)), datasets: [
-            { label: name, data: await running(shown), color: 'expense', fill: true },
+        compare || now.some((n) => n) ? chart('chart-main', t('Chart'), { type: 'line', running: true, labels: Array.from({ length }, (_, i) => String(i + 1)), titles: Array.from({ length }, (_, i) => t('Day {n}', { n: i + 1 })), datasets: [
+            { label: name, data: now, color: 'expense', fill: true },
             ...compare ? [{ label: before.name, data: earlier, color: paletteHex('slate'), dashed: true }] : []] }) : '',
         t('No spending in {period}', { period: shown.name }));
 }

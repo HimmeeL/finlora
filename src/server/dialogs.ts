@@ -125,6 +125,14 @@ export async function entryDialog(uid: number, changes: boolean): Promise<Html> 
                 <div class="field" data-show-for="transfer" hidden>
                     <label class="label" for="tx-fee">${t('Transfer fee')} <small>${t('(optional, counted as an expense)')}</small></label>
                     ${moneyInput('fee', null, html`id="tx-fee"`)}
+                    <div class="fee" data-fee hidden>
+                        <span class="hint" id="tx-fee-from">${t('The fee is taken from')}</span>
+                        <div class="seg" role="radiogroup" aria-labelledby="tx-fee-from">
+                            <label><input type="radio" name="fee_from" value="account_id" checked><span></span></label>
+                            <label><input type="radio" name="fee_from" value="to_account_id"><span></span></label>
+                        </div>
+                        <p class="fee__sum num" data-fee-sum></p>
+                    </div>
                 </div>
                 <div class="form-row">
                     ${field('tx-date', t('Date'), html`<input class="input" type="date" id="tx-date" name="date" value="${today()}" data-default-today required>`)}

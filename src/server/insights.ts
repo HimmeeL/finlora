@@ -4,7 +4,7 @@
  */
 import { perRequest } from './ctx.ts';
 import { row, rows, scalar, type Row } from './db.ts';
-import { budgetStatus, categoryBreakdown, dailyExpense, debtTotals, dueUntil, monthlySeries, netWorth, periodTotals, scheduledUntil, sum } from './finance.ts';
+import { budgetStatus, categoryBreakdown, dailyExpense, debtBudgets, debtsToPay, debtTotals, dueUntil, monthlySeries, netWorth, periodTotals, scheduledUntil, sum } from './finance.ts';
 import { each, html, type Html } from './html.ts';
 import { dayNameShort, dn, fmtDate, t, th, tn } from './i18n.ts';
 import { digits, money, moneyShort, NBSP, pct, round } from './money.ts';
@@ -159,7 +159,7 @@ export async function monthOutlook(uid: number): Promise<Outlook> {
     const guess = (n: number): number => Math.max(0, round(n, n >= 1_000_000 ? -4 : -3));
     const income = { planned: plan.income, usual: guess(usualIn - plan.income) }, spending = { planned: -plan.expense, usual: guess(usualOut + plan.expense) };
 
-    const { debts, owed } = await dueUntil(uid, to);
+    const { owed } = await dueUntil(uid, to), debts = sum((await debtsToPay(uid, await debtBudgets(uid, year, month), to)).map((d) => d.amount));
     const { money: balance } = await netWorth(uid);
     return {
         now: balance, to, days, income, spending, savings: -plan.savings, other: plan.other, debts, owed, basis, months: like.length,

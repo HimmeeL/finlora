@@ -1,20 +1,28 @@
 Budgets · Finlora
 December 2026
-Your money now
+Your money
 Rp 18.723.500
-Still budgeted
--Rp 1.335.000
-Not planned yet
+BCA
+Rp 16.722.500
+Cash
+Rp 1.422.000
+GoPay
+Rp 579.000
+Still to pay
+Rp 1.335.000
+Bills & utilities
+Rp 60.000
+Entertainment
+Rp 100.000
+Food & drinks
+Rp 962.000
+Transport
+Rp 213.000
+Budgets: Rp 1.585.000 of Rp 2.800.000 used
+Left over
 Rp 17.388.500
-December 2026
-Rp 1.215.000
-left to spend · Rp 1.585.000 of Rp 2.800.000 used
-The thin line is today. Past it, you spend faster than the month goes by.
-Per day left Rp 303,8 rb
-Days left 4
-Near the limit 1
-Over the limit 1
-Rp 1.752.500 of this month's spending is in categories without a budget.
+≈ Rp 4,3 jt/day 4 days left
+For everything that has no budget.
 Bills & utilities
 1 transaction
 Careful
@@ -47,6 +55,22 @@ Rp 213.000 left
 ≈ Rp 53,3 rb/day
 Details
 Edit
+Housing
+1 transaction
+No budget yet
+Rp 1.500.000 used
+Set a budget
+Education
+1 transaction
+No budget yet
+Rp 250.000 used
+Set a budget
+Fees & charges
+1 transaction
+No budget yet
+Rp 2.500 used
+Set a budget
+Over
 Shopping
 1 transaction
 Over
@@ -55,14 +79,6 @@ Rp 120.000 over
 130%
 Details
 Edit
-Suggested budgets
-Based on your average spending over the previous 3 months
-Education avg Rp 250.000/month
-Use
-Fees & charges avg Rp 10.000/month
-Use
-Housing avg Rp 1.500.000/month
-Use
 Bills & utilities
 Rp 60.000
 left to spend · December 2026
@@ -76,7 +92,7 @@ Per day left
 Rp 15.000 · 4 days left
 Usually, per month
 Rp 383.333
-Spending per month Limit
+Spending per month Monthly limit
 Jul 410 rb Aug 350 rb Sep 390 rb Oct 390 rb Nov 370 rb Dec 390 rb
 What it went to
 Listrik + internet 5 Dec · BCA
@@ -97,7 +113,7 @@ Per day left
 Rp 25.000 · 4 days left
 Usually, per month
 Rp 86.667
-Spending per month Limit
+Spending per month Monthly limit
 Jul 70 rb Aug 110 rb Sep 60 rb Oct 100 rb Nov 100 rb Dec 50 rb
 What it went to
 Bioskop 21 Dec · GoPay
@@ -118,7 +134,7 @@ Per day left
 Rp 240.500 · 4 days left
 Usually, per month
 Rp 516.667
-Spending per month Limit
+Spending per month Monthly limit
 Jul 490 rb Aug 635 rb Sep 510 rb Oct 565 rb Nov 475 rb Dec 538 rb
 What it went to
 Kopi susu 28 Dec · Cash
@@ -147,7 +163,7 @@ Per day left
 Rp 53.250 · 4 days left
 Usually, per month
 Rp 84.000
-Spending per month Limit
+Spending per month Monthly limit
 Jul 90 rb Aug 114 rb Sep 102 rb Oct 72 rb Nov 78 rb Dec 87 rb
 What it went to
 Gojek 20 Dec · GoPay
@@ -174,7 +190,7 @@ Spent
 Rp 520.000
 Usually, per month
 Rp 410.000
-Spending per month Limit
+Spending per month Monthly limit
 Jul 250 rb Aug 330 rb Sep 380 rb Oct 340 rb Nov 510 rb Dec 520 rb
 What it went to
 Tokopedia order 20 Dec · BCA
@@ -184,8 +200,8 @@ Edit
 Remove
 New budget
 For December 2026
-Category
-Choose a category
+Category or debt
+Choose a category or a debt
 Bills & utilities · avg Rp 390 rb
 Education · avg Rp 250 rb
 Entertainment · avg Rp 90 rb
@@ -197,7 +213,8 @@ Housing · avg Rp 1,5 jt
 Other expense
 Shopping · avg Rp 410 rb
 Transport · avg Rp 90 rb
-Monthly limit
+Kak Rina, Borrowed for semester fee · Rp 1.500.000
+Amount for this month
 Rp
 Rp 17.388.500 of your money is not planned yet.
 Cancel

@@ -18,6 +18,7 @@ export default {
     'Running total this month': 'Total berjalan bulan ini',
     'Running total this month compared with {period}': 'Total berjalan bulan ini dibanding {period}',
     'Chart': 'Grafik',
+    'Day {n}': 'Tanggal {n}',
     '{n} no-spend day so far': '{n} hari tanpa belanja sejauh ini',
     '{n} no-spend days so far': '{n} hari tanpa belanja sejauh ini',
     'Less': 'Sedikit',

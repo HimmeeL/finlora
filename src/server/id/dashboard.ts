@@ -51,7 +51,7 @@ export default {
     'Other usual spending, {n} days': 'Belanja lain biasanya, {n} hari',
     'Usual spending, {n} day': 'Belanja biasanya, {n} hari',
     'Usual spending, {n} days': 'Belanja biasanya, {n} hari',
-    'Debts due': 'Utang jatuh tempo',
+    'Debts to pay': 'Bayar utang',
     'Into savings': 'Masuk ke tabungan',
     'Out of savings': 'Keluar dari tabungan',
     'Other scheduled changes': 'Perubahan terjadwal lain',

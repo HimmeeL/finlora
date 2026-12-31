@@ -250,11 +250,12 @@ export function findEntries(uid: number, { from, to, type, account, category, te
     return entriesWhere(uid, rules.join(' AND '), values, limit);
 }
 
-/** What was paid for each of these transfers, in the money of the account that paid. */
-export async function transferFees(uid: number, transferIds: number[]): Promise<Map<number, number>> {
-    const list = await rows(`SELECT t.transfer_id, SUM(COALESCE(f.amount, t.amount)) AS fee FROM transactions t LEFT JOIN foreign_amounts f ON f.transaction_id = t.id
-             WHERE t.user_id = ? AND t.transfer_id = ANY(?) GROUP BY t.transfer_id`, [uid, transferIds]);
-    return new Map(list.map((r) => [r.transfer_id, r.fee]));
+/** What was paid for each of these transfers, and which account paid it; the amount is in the money of that account. */
+export interface TransferFee { amount: number; account_id: number }
+export async function transferFees(uid: number, transferIds: number[]): Promise<Map<number, TransferFee>> {
+    const list = await rows(`SELECT t.transfer_id, t.account_id, SUM(COALESCE(f.amount, t.amount)) AS amount FROM transactions t LEFT JOIN foreign_amounts f ON f.transaction_id = t.id
+             WHERE t.user_id = ? AND t.transfer_id = ANY(?) GROUP BY t.transfer_id, t.account_id`, [uid, transferIds]);
+    return new Map(list.map(({ transfer_id, amount, account_id }) => [transfer_id, { amount, account_id }]));
 }
 
 /** The balance at the end of each of the last days, by day: from what it is now, and what moved on each day. */
@@ -386,20 +387,84 @@ export function budgetTotals(all: Budget[]): { amount: number; spent: number; re
     };
 }
 
+/** What was spent in a month in categories that have no budget, the largest first (category_id null: entries without a category). */
+export const withoutBudget = async (uid: number, budgets: Budget[], year: number, month: number): Promise<Slice[]> =>
+    (await categoryBreakdown(uid, 'expense', ...monthBounds(year, month))).filter((c) => !budgets.some((b) => b.category_id === c.category_id));
+
+/** How much of a debt is to be paid back in a month. */
+export interface DebtBudget {
+    id: number; amount: number; paid: number; tx_count: number; pct: number;
+    /** Never more than what is left of the debt itself. */
+    remaining: number;
+    debt: Debt;
+}
+export async function debtBudgets(uid: number, year: number, month: number): Promise<DebtBudget[]> {
+    const [from, to] = monthBounds(year, month), debts = new Map((await debtsWithBalance(uid, { type: 'debt' })).map((d) => [d.id, d]));
+    return (await rows(`SELECT b.id, b.debt_id, b.amount, COALESCE(p.paid, 0) AS paid, COALESCE(p.count, 0) AS tx_count
+              FROM debt_budgets b
+              LEFT JOIN (SELECT debt_id, SUM(amount) AS paid, COUNT(*) AS count FROM debt_entries
+                          WHERE user_id = ? AND kind = 'payment' AND date BETWEEN ? AND ? GROUP BY debt_id) p ON p.debt_id = b.debt_id
+             WHERE b.user_id = ? AND b.year = ? AND b.month = ? ORDER BY b.id`, [uid, from, to, uid, year, month])).map((b): DebtBudget => {
+        const debt = debts.get(b.debt_id)!, { id, amount, paid, tx_count } = b;
+        return { id, amount, paid, tx_count, debt, pct: Math.min(100, paid / amount * 100), remaining: debt.status === 'active' ? Math.min(debt.remaining, Math.max(0, minus(amount, paid))) : 0 };
+    });
+}
+
+/** A line of the plan for a month. what: whose name it is. date: the day it is written down for, or due. */
+export interface PlanLine { what: 'account' | 'category' | 'debt' | 'entry' | 'month'; name: string; amount: number; date?: string }
+
+/**
+ * What is to be paid back until the end of a month: as much as is planned for it, and of a debt without a plan everything when it
+ * is due by then. before: what the plans of the months before it take of each debt.
+ */
+export async function debtsToPay(uid: number, planned: DebtBudget[], until: string, before = new Map<number, number>()): Promise<PlanLine[]> {
+    const plan = new Map(planned.map((b) => [b.debt.id, b.remaining]));
+    return (await debtsWithBalance(uid, { type: 'debt', status: 'active' })).map((d): PlanLine => {
+        const left = minus(d.remaining, before.get(d.id) ?? 0), due = d.due_date && d.due_date <= until ? d.due_date : undefined;
+        return { what: 'debt', name: d.person_name, amount: Math.min(left, plan.get(d.id) ?? (due ? left : 0)), date: due };
+    }).filter((l) => l.amount > 0);
+}
+
 /** What there is to plan a month with, until its last day. All in rupiah. */
 export interface MoneyPlan {
-    /** What can be spent today: the accounts in use, without investments. */
-    ready: number;
-    /** What is promised already: what the budgets of the month still need, what is written down for later, and debts that are due. */
-    budgeted: number; scheduled: number; due: number;
+    /** The money: the accounts in use (without investments), and what is written down to come in until then. */
+    have: PlanLine[]; ready: number;
+    /**
+     * What it is promised to: what the budgets of the month still need, debts that are planned or due, and what is written down for
+     * later. Before a month to come stands what this month and those in between still need.
+     */
+    pay: PlanLine[]; promised: number;
     /** What is left for anything else. Below zero: more is promised than there is. */
     free: number;
+    /** How many days it has to last: from today until that last day. */
+    days: number;
 }
-export async function moneyToPlan(uid: number, budgets: Budget[], until: string): Promise<MoneyPlan> {
-    const ready = sum((await accountsWithBalance(uid)).filter((a) => a.type !== 'investment').map((a) => a.balance_rp ?? 0));
-    const budgeted = sum(budgets.map((b) => Math.max(0, b.remaining)));   // (one that is over gives nothing back)
-    const scheduled = sum([...(await scheduledUntil(uid, until)).values()].map((n) => Math.max(0, -n))), due = (await dueUntil(uid, until)).debts;
-    return { ready, budgeted, scheduled, due, free: sum([ready, -budgeted, -scheduled, -due]) };
+export async function moneyToPlan(uid: number, year: number, month: number, budgets: Budget[], debts: DebtBudget[]): Promise<MoneyPlan> {
+    const until = monthBounds(year, month)[1], [ledger, params] = await ledgerSql(uid);
+    const earlier: PlanLine[] = [], taken = new Map<number, number>();
+    for (let [y, m] = yearMonth(); ym(y, m) < ym(year, month); [y, m] = shiftMonth(y, m, 1)) {
+        const needs = (await budgetStatus(uid, y, m)).map((b) => Math.max(0, b.remaining));
+        for (const { debt, remaining } of await debtBudgets(uid, y, m)) {
+            const had = taken.get(debt.id) ?? 0, more = Math.min(remaining, minus(debt.remaining, had));
+            taken.set(debt.id, sum([had, more]));
+            needs.push(more);
+        }
+        earlier.push({ what: 'month', name: monthName(m), amount: sum(needs) });
+    }
+    const accounts = (await accountsWithBalance(uid)).filter((a) => a.type !== 'investment');
+    // (a transfer between two of these accounts adds up to nothing)
+    const later = (await rows(`SELECT l.title, l.date, SUM(${(await accountCurrencies(uid)).size ? 'l.rp' : 'l.delta'}) AS amount FROM (${ledger}) l
+              WHERE l.date > ? AND l.date <= ? AND l.account_id = ANY(?) GROUP BY l.src, l.ref_id, l.title, l.date ORDER BY l.date, l.ref_id`, [...params, today(), until, accounts.map((a) => a.id)]))
+        .map((r): PlanLine => ({ what: 'entry', name: r.title, date: r.date, amount: r.amount }));
+    const have = [...accounts.map((a): PlanLine => ({ what: 'account', name: a.name, amount: a.balance_rp ?? 0 })), ...later.filter((l) => l.amount > 0)];
+    const pay = [
+        ...earlier,
+        ...budgets.map((b): PlanLine => ({ what: 'category', name: b.name, amount: b.remaining })),
+        ...await debtsToPay(uid, debts, until, taken),
+        ...later.map((l) => ({ ...l, amount: -l.amount })),
+    ].filter((l) => l.amount > 0);   // (a budget that is over gives nothing back)
+    const ready = sum(have.map((l) => l.amount)), promised = sum(pay.map((l) => l.amount));
+    return { have, ready, pay, promised, free: minus(ready, promised), days: daysUntil(until) + 1 };
 }
 
 /** What was spent per category in each of the last months up to this one, by category and month ('2026-07'); every month is there. */
@@ -645,7 +710,7 @@ export async function upcomingItems(uid: number, days = 30): Promise<Upcoming[]>
 // ---------------------------------------------------------------------------
 // Whose is it?
 // ---------------------------------------------------------------------------
-type Table = 'accounts' | 'categories' | 'transactions' | 'transfers' | 'budgets' | 'savings_goals' | 'savings_entries' | 'debts' | 'debt_entries';
+type Table = 'accounts' | 'categories' | 'transactions' | 'transfers' | 'budgets' | 'debt_budgets' | 'savings_goals' | 'savings_entries' | 'debts' | 'debt_entries';
 /** The row with this id when it belongs to the user, otherwise null. */
 export const owned = async (table: Table, id: number, uid: number): Promise<Row | null> =>
     id > 0 && id <= DB_INT_MAX ? row(`SELECT * FROM ${table} WHERE id = ? AND user_id = ?`, [id, uid]) : null;

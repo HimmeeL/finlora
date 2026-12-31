@@ -832,17 +832,16 @@ import { $, $$, target } from './lib/dom';
         syncTxCurrency(form);
     }
 
-    /** The amount and fee are in the account's currency; a transfer to another currency also asks what arrives. */
+    /** The amount is in the account's currency; a transfer to another currency also asks what arrives. */
     function syncTxCurrency(form: HTMLElement) {
         const field = (name: string) => form.querySelector<HTMLInputElement>('[name="' + name + '"]');
         const side = (name: string) => {
             const o = (field(name) as HTMLSelectElement | null)?.selectedOptions[0];
             const cur = o?.dataset.cur || 'IDR';
-            return { chosen: !!o?.value, cur, rate: cur === 'IDR' ? 1 : Number(o!.dataset.rate) || 0 };
+            return { chosen: !!o?.value, cur, rate: cur === 'IDR' ? 1 : Number(o!.dataset.rate) || 0, name: o?.text.split(' · ').slice(0, -1).join(' · ') ?? '' };
         };
         const from = side('account_id'), to = side('to_account_id'), amount = field('amount')!;
         setCurrency(amount, from.cur);
-        if (field('fee')) setCurrency(field('fee')!, from.cur);
         const chips = $('.chips', amount.closest('.field')!);
         if (chips) chips.hidden = from.cur !== 'IDR';
         const n = parseAmount(amount.value, from.cur) || 0;
@@ -862,6 +861,18 @@ import { $, $$, target } from './lib/dom';
             chip.dataset.useRate = est > 0 ? est.toFixed(to.cur === 'IDR' ? 0 : CUR[to.cur][1]) : '';
             chip.textContent = est > 0 ? t('At today\'s rate: {amount}', { amount: money(Number(chip.dataset.useRate), to.cur) }) : '';
         }
+        const costs = $('[data-fee]', form);
+        if (costs) {   // one of the two accounts pays the fee: what each of them loses and gets stands below it
+            const [bySender, byReceiver] = $$<HTMLInputElement>('input', costs), fee = field('fee')!, payer = byReceiver.checked ? to : from;
+            setCurrency(fee, payer.cur);
+            const cost = parseAmount(fee.value, payer.cur) || 0, out = n + (payer === from ? cost : 0);
+            const into = (across ? parseAmount(field('received')!.value, to.cur) || 0 : n) - (payer === to ? cost : 0);
+            costs.hidden = kind !== 'transfer' || !(cost > 0) || !from.chosen || !to.chosen;
+            bySender.nextElementSibling!.textContent = from.name;
+            byReceiver.nextElementSibling!.textContent = to.name;
+            const sums = [n > 0 && from.name + ' ' + money(-out, from.cur), into > 0 && to.name + ' +' + money(into, to.cur)];
+            $('[data-fee-sum]', costs)!.replaceChildren(...sums.filter(Boolean).map((text) => Object.assign(document.createElement('span'), { textContent: text })));
+        }
         const hint = $('[data-rp-hint]', form);
         if (hint) {
             hint.hidden = across || from.cur === 'IDR' || !(n > 0) || !from.rate;
@@ -870,15 +881,20 @@ import { $, $$, target } from './lib/dom';
     }
     document.addEventListener('change', (e) => {
         const form = target(e).closest('[data-tx-form]');
-        if (form && target<Field>(e).name === 'kind') syncTxForm(form);
-        else if (form && /account_id$/.test(target<Field>(e).name)) syncTxCurrency(form);
+        const { name } = target<Field>(e);
+        if (form && name === 'to_account_id') {   // a top-up of an e-wallet costs something there; a bank charges the sender
+            const payer = target<HTMLSelectElement>(e).selectedOptions[0]?.dataset.wallet === undefined ? 'account_id' : 'to_account_id';
+            $$<HTMLInputElement>('input[name="fee_from"]', form).forEach((side) => { side.checked = side.value === payer; });
+        }
+        if (form && name === 'kind') syncTxForm(form);
+        else if (form && /account_id$|^fee_from$/.test(name)) syncTxCurrency(form);
         if (target(e).matches('[data-currency-for]')) {
             const money = target<Field>(e).form!.querySelector<HTMLInputElement>('[name="' + CSS.escape(target(e).dataset.currencyFor!) + '"]');
             if (money) setCurrency(money, target<Field>(e).value);
         }
     });
     document.addEventListener('input', (e) => {
-        const form = target<Field>(e).name === 'amount' && target(e).closest('[data-tx-form]');
+        const form = /^(amount|fee|received)$/.test(target<Field>(e).name) && target(e).closest('[data-tx-form]');
         if (form) syncTxCurrency(form);
     });
     document.addEventListener('click', (e) => {
@@ -1354,19 +1370,22 @@ import { $, $$, target } from './lib/dom';
     }
 
     // What an address opens: #add the form for a new transaction ("Add a transaction", held on the app's icon),
-    // #entry-tx-12 the details of that entry (a click on it on the Dashboard), #budget-3 of that budget, #adjust-3 "Adjust balance" of that account.
+    // #entry-tx-12 the details of that entry (a click on it on the Dashboard), #budget-3 of that budget, #adjust-3 "Adjust balance" of that account,
+    // #pay a repayment of that debt ("Pay" on Budgets).
     function openFromAddress() {
         const form = document.getElementById('tx-modal'), entry = /^#(entry-[a-z]+-\d+)$/.exec(location.hash)?.[1];
         const adjust = /^#adjust-\d+$/.test(location.hash) && $(location.hash);
         const budget = /^#budget-\d+$/.test(location.hash) && $('[data-open="' + location.hash.slice(1) + '"]');
-        if (!(location.hash === '#add' && form) && !(entry && detail) && !adjust && !budget) return;
+        const pay = location.hash === '#pay' && $('[data-open="entry-modal"]');
+        if (!(location.hash === '#add' && form) && !(entry && detail) && !adjust && !budget && !pay) return;
         history.replaceState(null, '', location.pathname + location.search);   // or it would open again after saving
         if (budget) {
             budget.closest('.card')!.scrollIntoView({ block: 'center', behavior: 'instant' });
             openModal(document.getElementById(budget.dataset.open!), budget);
             return;
         }
-        if (!entry) { openModal(adjust ? document.getElementById(adjust.dataset.open!) : form, adjust || $('.fab')); return; }
+        const button = adjust || pay;
+        if (!entry) { openModal(button ? document.getElementById(button.dataset.open!) : form, button || $('.fab')); return; }
         const row = document.getElementById(entry);
         if (!row) { toast('warning', t('That entry is not in this list.')); return; }
         row.scrollIntoView({ block: 'center', behavior: 'instant' });

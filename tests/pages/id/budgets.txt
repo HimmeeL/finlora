@@ -1,20 +1,28 @@
 Anggaran · Finlora
 Desember 2026
-Uangmu sekarang
+Uangmu
 Rp 18.723.500
-Sisa anggaran
--Rp 1.335.000
-Belum dibagi
+BCA
+Rp 16.722.500
+GoPay
+Rp 579.000
+Tunai
+Rp 1.422.000
+Masih harus dibayar
+Rp 1.335.000
+Hiburan
+Rp 100.000
+Makan & minum
+Rp 962.000
+Tagihan rutin
+Rp 60.000
+Transportasi
+Rp 213.000
+Anggaran: Rp 1.585.000 dari Rp 2.800.000 terpakai
+Sisa
 Rp 17.388.500
-Desember 2026
-Rp 1.215.000
-sisa untuk belanja · Rp 1.585.000 dari Rp 2.800.000 terpakai
-Garis tipis itu hari ini. Kalau sudah lewat garis, belanjamu lebih cepat daripada jalannya bulan.
-Sisa per hari Rp 303,8 rb
-Sisa hari 4
-Hampir batas 1
-Lewat batas 1
-Rp 1.752.500 dari pengeluaran bulan ini ada di kategori tanpa anggaran.
+≈ Rp 4,3 jt/hari 4 hari lagi
+Untuk semua yang belum ada anggarannya.
 Hiburan
 1 transaksi
 Aman
@@ -47,6 +55,22 @@ sisa Rp 213.000
 ≈ Rp 53,3 rb/hari
 Detail
 Ubah
+Tempat tinggal
+1 transaksi
+Tanpa anggaran
+Rp 1.500.000 terpakai
+Buat anggaran
+Pendidikan
+1 transaksi
+Tanpa anggaran
+Rp 250.000 terpakai
+Buat anggaran
+Biaya admin
+1 transaksi
+Tanpa anggaran
+Rp 2.500 terpakai
+Buat anggaran
+Lewat
 Belanja
 1 transaksi
 Lewat
@@ -55,14 +79,6 @@ lewat Rp 120.000
 130%
 Detail
 Ubah
-Saran anggaran
-Berdasarkan rata-rata pengeluaranmu 3 bulan sebelumnya
-Biaya admin rata-rata Rp 10.000/bulan
-Pakai
-Pendidikan rata-rata Rp 250.000/bulan
-Pakai
-Tempat tinggal rata-rata Rp 1.500.000/bulan
-Pakai
 Hiburan
 Rp 100.000
 sisa untuk belanja · Desember 2026
@@ -76,7 +92,7 @@ Sisa per hari
 Rp 25.000 · 4 hari lagi
 Biasanya per bulan
 Rp 86.667
-Pengeluaran per bulan Batas
+Pengeluaran per bulan Batas bulanan
 Jul 70 rb Agu 110 rb Sep 60 rb Okt 100 rb Nov 100 rb Des 50 rb
 Dipakai untuk apa
 Bioskop 21 Des · GoPay
@@ -97,7 +113,7 @@ Sisa per hari
 Rp 240.500 · 4 hari lagi
 Biasanya per bulan
 Rp 516.667
-Pengeluaran per bulan Batas
+Pengeluaran per bulan Batas bulanan
 Jul 490 rb Agu 635 rb Sep 510 rb Okt 565 rb Nov 475 rb Des 538 rb
 Dipakai untuk apa
 Kopi susu 28 Des · Tunai
@@ -126,7 +142,7 @@ Sisa per hari
 Rp 15.000 · 4 hari lagi
 Biasanya per bulan
 Rp 383.333
-Pengeluaran per bulan Batas
+Pengeluaran per bulan Batas bulanan
 Jul 410 rb Agu 350 rb Sep 390 rb Okt 390 rb Nov 370 rb Des 390 rb
 Dipakai untuk apa
 Listrik + internet 5 Des · BCA
@@ -147,7 +163,7 @@ Sisa per hari
 Rp 53.250 · 4 hari lagi
 Biasanya per bulan
 Rp 84.000
-Pengeluaran per bulan Batas
+Pengeluaran per bulan Batas bulanan
 Jul 90 rb Agu 114 rb Sep 102 rb Okt 72 rb Nov 78 rb Des 87 rb
 Dipakai untuk apa
 Gojek 20 Des · GoPay
@@ -174,7 +190,7 @@ Terpakai
 Rp 520.000
 Biasanya per bulan
 Rp 410.000
-Pengeluaran per bulan Batas
+Pengeluaran per bulan Batas bulanan
 Jul 250 rb Agu 330 rb Sep 380 rb Okt 340 rb Nov 510 rb Des 520 rb
 Dipakai untuk apa
 Tokopedia order 20 Des · BCA
@@ -184,8 +200,8 @@ Ubah
 Hapus
 Anggaran baru
 Untuk Desember 2026
-Kategori
-Pilih kategori
+Kategori atau utang
+Pilih kategori atau utang
 Belanja · rata-rata Rp 410 rb
 Biaya admin · rata-rata Rp 10 rb
 Hiburan · rata-rata Rp 90 rb
@@ -197,7 +213,8 @@ Pengeluaran lain
 Tagihan rutin · rata-rata Rp 390 rb
 Tempat tinggal · rata-rata Rp 1,5 jt
 Transportasi · rata-rata Rp 90 rb
-Batas bulanan
+Kak Rina, Borrowed for semester fee · Rp 1.500.000
+Jumlah untuk bulan ini
 Rp
 Rp 17.388.500 uangmu belum dibagi.
 Batal

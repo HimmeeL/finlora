@@ -19,6 +19,7 @@ interface Asked {
     titles?: string[];
     notes?: string[];
     fit?: boolean;
+    running?: boolean;
     /** doughnut */
     data: number[];
     colors: string[];
@@ -33,7 +34,7 @@ interface Config { type: string; data: { labels: string[]; datasets: object[] };
 interface ChartJs {
     canvas: HTMLCanvasElement;
     ctx: CanvasRenderingContext2D;
-    chartArea: { top: number; bottom: number };
+    chartArea: { top: number; bottom: number; left: number };
     config: { type: string };
     data: { labels: string[]; datasets: { data: number[]; real?: number[] }[] };
     options: object;
@@ -186,15 +187,18 @@ declare const Chart: {
         return { suggestedMin: lo >= 0 ? Math.max(0, lo - room) : lo - room, suggestedMax: hi <= 0 ? Math.min(0, hi + room) : hi + room };
     }
 
+    /** Where the newest value is: the days to come have none. */
+    const newest = (values: (number | null)[]) => { let at = values.length - 1; while (at > 0 && values[at] === null) at--; return at; };
+
     /** Writes the newest value beside the last point: under it when the line comes from above, else over it. */
     const endLabel = {
         id: 'endLabel',
         afterDatasetsDraw(chart: ChartJs) {
-            const { ctx, chartArea: area } = chart, points = chart.getDatasetMeta(0).data, c = colors(), u = unit();
-            const last = points[points.length - 1], before = points[points.length - 2];
+            const { ctx, chartArea: area } = chart, points = chart.getDatasetMeta(0).data, c = colors(), u = unit(), at = newest(chart.data.datasets[0].data);
+            const last = points[at], before = points[at - 1];
             if (!last) return;
             const under = before && before.y < last.y - 1 && last.y + 28 * u < area.bottom;
-            const text = window.Finote.rpShort(chart.data.datasets[0].data[points.length - 1]);
+            const text = window.Finote.rpShort(chart.data.datasets[0].data[at]);
             ctx.save();
             ctx.font = '800 ' + 13 * u + 'px ' + Chart.defaults.font.family;
             ctx.textAlign = 'right';
@@ -203,7 +207,7 @@ declare const Chart: {
             ctx.lineWidth = 4 * u;
             ctx.strokeStyle = c.surface;
             ctx.fillStyle = c.text;
-            const x = last.x + 5 * u, y = last.y + (under ? 10 : -10) * u;
+            const y = last.y + (under ? 10 : -10) * u, x = Math.max(last.x + 5 * u, area.left + ctx.measureText(text).width + 2 * u);   // (the first days of a month are close to the axis)
             ctx.strokeText(text, x, y);
             ctx.fillText(text, x, y);
             ctx.restore();
@@ -212,40 +216,43 @@ declare const Chart: {
 
     /** cfg: { labels, datasets: [{label, data, color, fill, dashed}], cur, titles, notes, fit }
         titles, notes: the tooltip's title and extra line for each point.
-        fit: for one total over time: axis around the values (fitted), the last point marked with its value. */
+        fit: for one total over time: axis around the values (fitted), the last point marked with its value.
+        running: a total that grows from nothing through the days of a month. The line begins at zero, before the first day (or the 1st
+        would be a point without a line), and its newest point is marked with its value. */
     function line(cfg: Asked): Build {
-        const foreign = cfg.cur && cfg.cur !== 'IDR';
+        const foreign = cfg.cur && cfg.cur !== 'IDR', marked = cfg.fit || cfg.running, first = cfg.running ? 1 : 0;   // first: where the first label is
         return (c, u) => ({
             type: 'line',
-            plugins: cfg.fit ? [endLabel] : [],
+            plugins: marked ? [endLabel] : [],
             data: {
-                labels: cfg.labels,
-                datasets: cfg.datasets.map((d) => {
-                    const col = c[d.color] || d.color;
+                labels: first ? ['', ...cfg.labels] : cfg.labels,
+                datasets: cfg.datasets.map((d, i) => {
+                    const col = c[d.color] || d.color, data = first ? [0, ...d.data] : d.data, at = newest(data);
                     return {
-                        label: d.label, data: d.data, borderColor: col, borderWidth: 2.5 * u, cubicInterpolationMode: 'monotone',   // (so that a running total never seems to go down)
-                        pointRadius: 0, pointHoverRadius: 5 * u, pointBackgroundColor: col, spanGaps: true,
+                        label: d.label, data, borderColor: col, borderWidth: 2.5 * u, cubicInterpolationMode: 'monotone',   // (so that a running total never seems to go down)
+                        pointRadius: 0, pointHoverRadius: (ctx: Point) => (ctx.dataIndex < first ? 0 : 5 * u), pointBackgroundColor: col, spanGaps: true,
                         borderDash: d.dashed ? [6 * u, 6 * u] : [],
                         fill: d.fill ? 'origin' : false, backgroundColor: d.fill ? fade(col, 0, 0.35) : col,
-                        ...(cfg.fit ? {
+                        ...(marked && !i ? {
                             clip: false,
-                            pointRadius: (ctx: Point) => (ctx.dataIndex === d.data.length - 1 ? 5 * u : 0), pointBorderColor: c.surface, pointBorderWidth: 2 * u,
+                            pointRadius: (ctx: Point) => (ctx.dataIndex === at ? 5 * u : 0), pointBorderColor: c.surface, pointBorderWidth: 2 * u,
                         } : {}),
                     };
                 }),
             },
             options: {
                 interaction: { mode: 'index', intersect: false },
-                layout: cfg.fit ? { padding: { right: 8 * u, top: 4 * u } } : {},
+                layout: marked ? { padding: { right: 8 * u, top: (first ? 22 : 4) * u } } : {},   // (room for the value over a point at the very top)
                 scales: {
                     // flat labels; a phone shows fewer of them instead of tilting them
-                    x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: matchMedia('(max-width: 45em)').matches ? 5 : 8, maxRotation: 0, autoSkipPadding: 14 * u } },
+                    x: { grid: { display: false }, border: { display: false }, ticks: first ? { autoSkip: false, maxRotation: 0, callback: (_: unknown, i: number) => (i === 1 || i && !(i % 5) ? cfg.labels[i - 1] : '') }
+                        : { maxTicksLimit: matchMedia('(max-width: 45em)').matches ? 5 : 8, maxRotation: 0, autoSkipPadding: 14 * u } },
                     y: { grid: { color: c.grid }, border: { display: false }, ticks: { callback: foreign ? curTick(cfg.cur!) : rpTick, maxTicksLimit: 5 },
                         ...(cfg.fit ? fitted(cfg.datasets[0].data) : { beginAtZero: true }) },
                 },
-                plugins: { tooltip: { callbacks: {
+                plugins: { tooltip: { filter: (item: Point) => item.dataIndex >= first, callbacks: {
                     label: foreign ? curLabel(cfg.cur!) : rpLabel,
-                    ...(cfg.titles ? { title: (items: Point[]) => cfg.titles![items[0].dataIndex] } : {}),
+                    ...(cfg.titles ? { title: (items: Point[]) => (items.length ? cfg.titles![items[0].dataIndex - first] : '') } : {}),
                     ...(cfg.notes ? { footer: (items: Point[]) => cfg.notes![items[0].dataIndex] } : {}),
                 } } },
             },

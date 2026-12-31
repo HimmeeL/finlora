@@ -2,9 +2,9 @@ Laporan · Finlora
 Bulanan Tahunan
 Desember 2026
 Pemasukan
-Jul Agu Sep Okt Nov Des Rp 7.485.000 50% vs November
+Jul Agu Sep Okt Nov Des Rp 7.485.000 50% vs 1–28 Nov
 Pengeluaran
-Jul Agu Sep Okt Nov Des Rp 3.337.500 2% vs November
+Jul Agu Sep Okt Nov Des Rp 3.337.500 2% vs 1–28 Nov
 Tersimpan (bersih)
 + Rp 4.147.500 55% dari pemasukan
 Rata-rata per hari
@@ -12,17 +12,17 @@ Rp 119.196 29 transaksi
 Laju pengeluaran
 Total berjalan bulan ini dibanding November
 Desember November
-(chart) {"type":"line","labels":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"],"datasets":[{"label":"Desember","data":[0,1502500,1502500,1542500,2022500,2067500,2094500,2094500,2094500,2144500,2144500,2144500,2144500,2164500,2179500,2211500,2211500,2314500,2334500,3174500,3224500,3254500,3299500,3299500,3299500,3319500,3319500,3337500,null,null,null],"color":"expense","fill":true},{"label":"November","data":[0,1502500,1502500,1502500,1872500,1922500,1922500,1937500,1937500,1937500,2037500,2037500,2547500,2657500,2657500,2707500,2766500,2826500,2826500,3106500,3106500,3171500,3221500,3221500,3246500,3255500,3255500,3285500,3285500,3285500,null],"color":"#7B88A6","dashed":true}]}
+(chart) {"type":"line","running":true,"labels":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"],"titles":["Tanggal 1","Tanggal 2","Tanggal 3","Tanggal 4","Tanggal 5","Tanggal 6","Tanggal 7","Tanggal 8","Tanggal 9","Tanggal 10","Tanggal 11","Tanggal 12","Tanggal 13","Tanggal 14","Tanggal 15","Tanggal 16","Tanggal 17","Tanggal 18","Tanggal 19","Tanggal 20","Tanggal 21","Tanggal 22","Tanggal 23","Tanggal 24","Tanggal 25","Tanggal 26","Tanggal 27","Tanggal 28","Tanggal 29","Tanggal 30","Tanggal 31"],"datasets":[{"label":"Desember","data":[0,1502500,1502500,1542500,2022500,2067500,2094500,2094500,2094500,2144500,2144500,2144500,2144500,2164500,2179500,2211500,2211500,2314500,2334500,3174500,3224500,3254500,3299500,3299500,3299500,3319500,3319500,3337500,null,null,null],"color":"expense","fill":true},{"label":"November","data":[0,1502500,1502500,1502500,1872500,1922500,1922500,1937500,1937500,1937500,2037500,2037500,2547500,2657500,2657500,2707500,2766500,2826500,2826500,3106500,3106500,3171500,3221500,3221500,3246500,3255500,3255500,3285500,3285500,3285500,null],"color":"#7B88A6","dashed":true}]}
 Kalender pengeluaran
 11 hari tanpa belanja sejauh ini
 Sen Sel Rab Kam Jum Sab Min 1 2 1,5jt 3 4 40rb 5 480rb 6 45rb 7 27rb 8 9 10 50rb 11 12 13 14 20rb 15 15rb 16 32rb 17 18 103rb 19 20rb 20 840rb 21 50rb 22 30rb 23 45rb 24 25 26 20rb 27 28 18rb 29 30 31
 Sedikit Banyak
 Pengeluaran per kategori
-Dibanding November
+Dibanding 1–28 Nov
 Kategori
 Jumlah
 Porsi
-vs November
+vs 1–28 Nov
 Tempat tinggal
 1 transaksi
 Rp 1.500.000

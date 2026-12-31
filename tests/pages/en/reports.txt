@@ -2,9 +2,9 @@ Reports · Finlora
 Monthly Yearly
 December 2026
 Income
-Jul Aug Sep Oct Nov Dec Rp 7.485.000 50% vs November
+Jul Aug Sep Oct Nov Dec Rp 7.485.000 50% vs 1–28 Nov
 Spending
-Jul Aug Sep Oct Nov Dec Rp 3.337.500 2% vs November
+Jul Aug Sep Oct Nov Dec Rp 3.337.500 2% vs 1–28 Nov
 Kept (net)
 + Rp 4.147.500 55% of income
 Average per day
@@ -12,17 +12,17 @@ Rp 119.196 29 transactions
 Spending pace
 Running total this month compared with November
 December November
-(chart) {"type":"line","labels":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"],"datasets":[{"label":"December","data":[0,1502500,1502500,1542500,2022500,2067500,2094500,2094500,2094500,2144500,2144500,2144500,2144500,2164500,2179500,2211500,2211500,2314500,2334500,3174500,3224500,3254500,3299500,3299500,3299500,3319500,3319500,3337500,null,null,null],"color":"expense","fill":true},{"label":"November","data":[0,1502500,1502500,1502500,1872500,1922500,1922500,1937500,1937500,1937500,2037500,2037500,2547500,2657500,2657500,2707500,2766500,2826500,2826500,3106500,3106500,3171500,3221500,3221500,3246500,3255500,3255500,3285500,3285500,3285500,null],"color":"#7B88A6","dashed":true}]}
+(chart) {"type":"line","running":true,"labels":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"],"titles":["Day 1","Day 2","Day 3","Day 4","Day 5","Day 6","Day 7","Day 8","Day 9","Day 10","Day 11","Day 12","Day 13","Day 14","Day 15","Day 16","Day 17","Day 18","Day 19","Day 20","Day 21","Day 22","Day 23","Day 24","Day 25","Day 26","Day 27","Day 28","Day 29","Day 30","Day 31"],"datasets":[{"label":"December","data":[0,1502500,1502500,1542500,2022500,2067500,2094500,2094500,2094500,2144500,2144500,2144500,2144500,2164500,2179500,2211500,2211500,2314500,2334500,3174500,3224500,3254500,3299500,3299500,3299500,3319500,3319500,3337500,null,null,null],"color":"expense","fill":true},{"label":"November","data":[0,1502500,1502500,1502500,1872500,1922500,1922500,1937500,1937500,1937500,2037500,2037500,2547500,2657500,2657500,2707500,2766500,2826500,2826500,3106500,3106500,3171500,3221500,3221500,3246500,3255500,3255500,3285500,3285500,3285500,null],"color":"#7B88A6","dashed":true}]}
 Spending calendar
 11 no-spend days so far
 Mon Tue Wed Thu Fri Sat Sun 1 2 1,5jt 3 4 40rb 5 480rb 6 45rb 7 27rb 8 9 10 50rb 11 12 13 14 20rb 15 15rb 16 32rb 17 18 103rb 19 20rb 20 840rb 21 50rb 22 30rb 23 45rb 24 25 26 20rb 27 28 18rb 29 30 31
 Less More
 Spending by category
-Compared with November
+Compared with 1–28 Nov
 Category
 Amount
 Share
-vs November
+vs 1–28 Nov
 Housing
 1 transaction
 Rp 1.500.000

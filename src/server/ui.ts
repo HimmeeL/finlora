@@ -181,8 +181,8 @@ export const options = (all: Choice[], selected: string | number = '', none?: st
  * none: what is shown for no choice at all (null: there is no such line).
  */
 export const accountOptions = async (accounts: Account[], selected: number | null = null, none: string | null = t('Choose account')): Promise<Html> =>
-    html`${none !== null && html`<option value="">${none}</option>`}${await eachAsync(accounts, async (a) =>   // for other currencies app.ts also needs the rate
-        html`<option value="${a.id}"${a.currency !== 'IDR' && html` data-cur="${a.currency}" data-rate="${await fxRate(a.currency)}"`}${optionLook(a.type_icon, a.color)}${a.id === selected && html` selected`}${!!a.is_archived && html` hidden`}>${dn(a.name)} · ${curMoney(a.balance, a.currency)}</option>`)}`;
+    html`${none !== null && html`<option value="">${none}</option>`}${await eachAsync(accounts, async (a) =>   // app.ts asks for the rate of other currencies, and for e-wallets
+        html`<option value="${a.id}"${a.type === 'ewallet' && html` data-wallet`}${a.currency !== 'IDR' && html` data-cur="${a.currency}" data-rate="${await fxRate(a.currency)}"`}${optionLook(a.type_icon, a.color)}${a.id === selected && html` selected`}${!!a.is_archived && html` hidden`}>${dn(a.name)} · ${curMoney(a.balance, a.currency)}</option>`)}`;
 
 /** Round samples to choose a colour. */
 export const colorPicker = (name: string, selected = 'green'): Html =>

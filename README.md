@@ -96,7 +96,9 @@ ever as well: Windows apps and bookmarks have them (`oldAddress()` in `routes.ts
   (`/transactions?month=2026-12#entry-tx-15`, see `entryUrl()`).
 - **Quick add**: the *Add* button (or the `N` key) opens the transaction form on every page,
   with one-tap amount chips; a budget warning appears right after an expense that pushes a budget over 75%.
-  Amounts can have sen: type a comma and the decimals follow (`12.500,75`).
+  Amounts can have sen: type a comma and the decimals follow (`12.500,75`). The fee of a transfer comes out of the account that
+  is charged: topping up an e-wallet costs something there, a bank takes it from the sender; below it stands what each of them
+  loses and gets.
 - **Money health**: a 0-100 score from saving rate, budget discipline, emergency
   cushion and debt load, each with a tip; an emergency-fund target; a savings simulator.
 - **Dashboard**: net worth month by month, where the money is (by account type), the balance expected
@@ -111,14 +113,18 @@ ever as well: Windows apps and bookmarks have them (`oldAddress()` in `routes.ts
 - **English and Indonesian**: English by default; *Settings -> Language* inside the app, an *EN | ID*
   switch on the landing and sign-in pages. The choice is kept in a cookie for a year. Every sign-in opens the Dashboard.
 - **Reports**: monthly/yearly view, spending-pace chart vs last month, spending calendar heatmap with
-  no-spend days, category comparison, biggest expenses, print button (on paper always the light look).
-- **Budgets**: press a budget and its details open (what is left, six months against the limit, what the money went
-  to), with *Edit* and *Remove* below; copy last month; suggested budgets from your 3-month average. Beside the month stands
-  what there is to plan with (`moneyToPlan()`): the money in bank, e-wallet and cash, less what the budgets still need, what is
-  scheduled and which debts are due until its end. Budgets at their limit come after those with something left, and those over
-  it at the very end.
+  no-spend days, category comparison, biggest expenses, print button (on paper always the light look). A month or a year that
+  isn't over is compared with the same days of the one before.
+- **Budgets**: at the top stands the month as a sum on paper (`moneyToPlan()`): the money in bank, e-wallet and cash with a
+  salary that is written down for later, less what is still to pay (what the budgets still need, debts that are planned or due,
+  what is scheduled), and what is left over, also per day. Below it come three parts: what still has something left, *Limit*, and
+  *Over*. Spending in a category without a budget has a card as well, and a debt can be planned for a month like a budget
+  (`debt_budgets`): what is paid back fills it by itself. Press a budget and its details open (what is left, six months against
+  the limit, what the money went to), with *Edit* and *Remove* below; copy last month; suggested budgets from your 3-month
+  average.
 - **Debts and receivables**: everybody has a colour of their own; what is due first is on top, then whom you owe most. Paid back
-  in parts, on a day to come as well: that is *Scheduled*, and Budgets keep it apart.
+  in parts, on a day to come as well: that is *Scheduled*, and Budgets keep it apart. How much of a debt is for this month is
+  planned on *Budgets*.
 - **Accounts**: 90-day balance chart and running-balance history per account.
 - **AI apps** such as Claude read and write your notes, if you allow it (see *AI apps*).
 - **Clear all data** (*Settings -> Security*): start over like a new account. Everything the user
@@ -640,6 +646,7 @@ phone and Windows app, or *On this computer* for a local copy) and the commit. W
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
+| 2.7.0   | 1 Jan 2027  | **Budgets begin with the month as a sum**: your money, account by account and with the salary to come, less what is still to pay, and what is left for food, also per day. Below it the budgets stand in three parts, one under the other: something left, *Limit*, and *Over*. What was spent in a category without a budget is there too, and a debt can be planned for a month. **The fee of a transfer** can come out of the account it goes to, as with GoPay and OVO. **Reports** draw the first days of a month as well, and compare a month that isn't over with the same days of the one before |
 | 2.6.1   | 1 Jan 2027  | **Smoother on computers whose browser draws without the graphics chip**, because that is switched off or not possible there. The silk behind the sign-in card moves there as well now instead of standing still. A dialog opens with about twice as many pictures, and a change of page with three times as many. Everywhere else it looks and moves as before |
 | 2.6.0   | 31 Dec 2026 | **Installing Finlora never warns.** On a computer nothing has to be downloaded any more: with *Install Finlora*, in *Settings -> App* and on the landing page, Chrome or Edge make the app themselves, with its own window and icon. The program for Windows, which browsers warned about, is no longer offered; whoever has it keeps it, and it still renews itself. On Android, whatever the brand, every other browser goes on in Chrome, because a phone can block what they make as unsafe (Samsung's does); and the button says when Chrome is ready |
 | 2.5.0   | 31 Dec 2026 | **Finlora on a phone with one button**: the QR code leads to a small page of its own with *Install Finlora* on it, and the way on in the browser below. An iPhone gets two short steps instead, because Apple allows no such button. On a computer the long lists of steps are gone. The window on the landing page shows *Budgets* and *Savings goals* the way they look now |

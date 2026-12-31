@@ -53,6 +53,7 @@ export default {
     'scheduled': 'terjadwal',
     'Adjustment': 'Penyesuaian',
     'transfer fee': 'biaya transfer',
+    'The fee is taken from': 'Biaya dipotong dari',
     'Edit transfer': 'Ubah transfer',
     'Edit transaction': 'Ubah transaksi',
     'Delete this transfer? Balances will be recalculated.': 'Hapus transfer ini? Saldo akan dihitung ulang.',

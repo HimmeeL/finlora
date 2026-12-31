@@ -253,15 +253,38 @@ article.card.c-amber .icon-tile { color: #5A3C00; }
 .btn-primary:focus-visible, .fab:focus-visible { box-shadow: var(--ring), 0 .875rem 1.625rem -1rem rgba(27, 90, 201, .85); }
 .input, .select, .textarea { border-radius: 1rem; border-color: #D3DCEF; background-color: rgba(255, 255, 255, .92); }
 .tabs, .seg, .month-switch { border-radius: 999px; }
-.tabs, .month-switch, .to-plan { background: rgba(255, 255, 255, .7); border: 1px solid #fff; }
+.tabs, .month-switch { background: rgba(255, 255, 255, .7); border: 1px solid #fff; }
 /* Budgets, beside the month: the money that is there, less what is promised, and what is left to plan with */
-.to-plan { display: flex; flex-wrap: wrap; margin: 0; padding: .25rem; border-radius: 1.375rem; }
-.to-plan > div { padding: .4375rem 1rem; border-radius: 1.125rem; }
-.to-plan dt { font-size: .75rem; color: var(--text-2); }
-.to-plan dd { margin: 0; font-size: 1.0625rem; font-weight: 800; letter-spacing: var(--tight); white-space: nowrap; }
-.to-plan > .is-free { background: var(--primary-soft); color: var(--primary-ink); }
-.to-plan > .is-short { background: var(--expense-soft); color: var(--expense-ink); }
-.to-plan > :is(.is-free, .is-short) > dt { color: inherit; }
+/* The month on the Budgets page, as a sum on paper: money - what is still to pay = what is left over */
+.plan-box { container: plan / inline-size; }
+.plan { display: grid; gap: 1.25rem; }
+.plan__box { position: relative; display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem 1.375rem; }
+.plan__box > .stat__label { font-weight: 700; }
+.plan__box > .stat__value { --fs: 1.5rem; }
+.plan__box > .stat__value--lg { --fs: 2.375rem; }
+.plan__box > dl { margin: .125rem 0 0; display: grid; gap: .3125rem; font-size: .875rem; }
+.plan__box dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.plan__box dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.plan__box dt > small { margin-left: .5rem; font-size: .75rem; color: var(--text-3); }
+.plan__box dd { margin: 0; font-weight: 700; white-space: nowrap; }
+.plan__used { margin-top: auto; padding-top: .5rem; display: grid; gap: .375rem; font-size: .8125rem; color: var(--text-2); }
+.plan__day { font-size: 1.125rem; }
+.plan__box > p:last-child { margin: auto 0 0; }
+.plan__day > small { margin-left: .5rem; font-size: .8125rem; font-weight: 600; opacity: .85; }
+.plan__box:nth-child(2) { z-index: 1; overflow: visible; }   /* it carries both signs: the last box cuts off what sticks out of it */
+.plan__box:nth-child(2)::before, .plan__box:nth-child(2)::after { content: "\2212"; position: absolute; left: 50%; top: -.625rem; translate: -50% -50%; display: grid; place-items: center; width: 1.875rem; height: 1.875rem; padding-bottom: .3125rem; border-radius: 50%; background: var(--tile, #fff); color: var(--text); box-shadow: 0 .25rem .75rem -.25rem rgba(20, 40, 90, .35), 0 0 0 1px var(--border); font-size: 1.125rem; font-weight: 800; line-height: 1; }
+.plan__box:nth-child(2)::after { content: "="; top: calc(100% + .625rem); }
+@container plan (min-width: 36rem) {   /* the money beside what is still to pay, and below them what is left */
+    .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .plan__box:last-child { grid-column: 1 / -1; }
+    .plan__box:nth-child(2)::before { left: -.625rem; top: 50%; }
+    .plan__box:nth-child(2)::after { left: -.625rem; }
+}
+@container plan (min-width: 56rem) {   /* all three in a row */
+    .plan { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .plan__box:last-child { grid-column: auto; }
+    .plan__box:nth-child(2)::after { left: calc(100% + .625rem); top: 50%; }
+}
 .tab, .seg span { border-radius: 999px; }
 .tab.is-active { background: var(--g-brand); color: #fff; }
 .tab.is-active .count { background: rgba(9, 20, 84, .3); color: #fff; }
@@ -413,6 +436,11 @@ article .callout { background: rgba(255, 255, 255, .7); }
 .detail__list small { font-size: .75rem; color: var(--text-3); }
 .detail__list > a > :last-child { flex: none; text-align: right; font-size: .875rem; }
 .detail__list .amount-note { font-size: .75rem; }
+
+/* Who pays the fee of a transfer, and what that makes of both accounts */
+.fee { display: grid; gap: .375rem; margin-top: .375rem; }
+.fee .seg span { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 2.375rem; text-align: center; }
+.fee__sum { margin: 0; display: flex; flex-wrap: wrap; gap: .125rem 1rem; font-size: .8125rem; font-weight: 700; color: var(--text-2); }
 
 /* The white pill of a choice slides to the one that is picked. */
 .seg { --n: 2; --at: 0; position: relative; isolation: isolate; }
@@ -778,6 +806,12 @@ a.dash-health { display: flex; }
 .health-steps__week i.is-over { background: var(--coin); box-shadow: 0 .0625rem .1875rem rgba(120, 84, 0, .5); }
 .progress--none .progress__bar { display: none; }
 .budget-card .row-between { flex-wrap: wrap; gap: .125rem .75rem; }
+.budget-card .debt__who { width: 2.5rem; height: 2.5rem; font-size: .9375rem; }
+.budget-card--bare > .btn { margin-top: auto; }
+/* The parts of the budgets: at their limit and over it each begin on a new line, under their name */
+.budget-part { display: grid; gap: .875rem; }
+.budget-part__name { display: flex; align-items: center; gap: .5rem; margin: .375rem 0 0 .25rem; font-size: 1.1875rem; font-weight: 800; letter-spacing: var(--tight); }
+.budget-part__name > .count { font-size: .8125rem; font-weight: 700; color: var(--text-2); }
 @media (max-width: 22.5em) { .health-steps li { gap: .5rem; padding: .5rem; } .health-steps .btn .ti { display: none; } }
 
 .health-top { background: var(--health); border-color: rgba(255, 255, 255, .95); }
@@ -1211,7 +1245,7 @@ button.acc-card__open { display: block; max-width: 100%; padding: 0; border: 0; 
 [data-theme="dark"] .pick__row[aria-selected="true"] { background: rgba(120, 154, 255, .16); }
 [data-theme="dark"] .pick__row[aria-selected="true"].is-on { background: rgba(120, 154, 255, .25); }
 [data-theme="dark"] .pick__cell[aria-pressed="true"] { color: #fff; box-shadow: none; }
-[data-theme="dark"] :is(.tabs, .month-switch, .to-plan) { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .07); }
+[data-theme="dark"] :is(.tabs, .month-switch) { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .07); }
 [data-theme="dark"] .seg::before { background: #33406B; }
 [data-theme="dark"] .progress { background: rgba(255, 255, 255, .08); }
 [data-theme="dark"] .blocks i { background: rgba(255, 255, 255, .07); }
@@ -1392,6 +1426,7 @@ button.acc-card__open { display: block; max-width: 100%; padding: 0; border: 0; 
     .modal__foot .modal__delete { flex: none; width: 2.875rem; margin: 0; padding: 0; background: var(--expense-soft); }
     .modal__delete > span { display: none; }
     .seg span { height: 2.625rem; }
+    .fee .seg span { line-height: 2.625rem; }
     .chips--amounts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .chips--amounts .chip { height: 2.25rem; padding: 0; }
 
@@ -1475,10 +1510,6 @@ button.acc-card__open { display: block; max-width: 100%; padding: 0; border: 0; 
     .debt { gap: .625rem .75rem; padding: .8125rem 1rem .8125rem .8125rem; }
     .debt__who { width: 2.75rem; height: 2.75rem; font-size: 1rem; }
     .debt__sum { font-size: 1.125rem; }
-    .to-plan { width: 100%; flex-direction: column; border-radius: 1.25rem; }
-    .to-plan > div { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; padding: .375rem .875rem; border-radius: 1rem; }
-    .to-plan dt { font-size: .8125rem; }
-    .to-plan dd { font-size: .9375rem; }
     .acc-card .icon-tile--lg { width: 2.75rem; height: 2.75rem; font-size: 1.375rem; border-radius: .875rem; }
     .acc-card__main ~ .row-between { justify-content: flex-start; gap: .125rem .875rem; }
     .acc-card__balance { --fs: 1.4375rem; }
@@ -1486,7 +1517,8 @@ button.acc-card__open { display: block; max-width: 100%; padding: 0; border: 0; 
     .acc-card:has(> .row > .ring) > .progress { display: none; }   /* the ring says the same */
     .budget-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem .5rem; }
     .budget-card > :nth-child(-n+2) { grid-column: 1 / -1; }
-    .budget-card > :nth-child(3) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+    .budget-card > :nth-child(3):not(.btn) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+    .budget-card--bare > .btn { grid-column: 1 / -1; }
     .budget-card > :nth-child(4) { margin-right: -.5rem; }
     .budget-card > :nth-child(4) .btn { width: 2.5rem; height: 2.5rem; padding: 0; gap: 0; font-size: 0; }
     .budget-card > :nth-child(4) .ti { font-size: 1.1875rem; }

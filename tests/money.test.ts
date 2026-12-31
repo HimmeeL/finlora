@@ -69,6 +69,43 @@ test('a transfer moves money, and its fee is spent', async () => {
     assert.deepEqual([await balance(me, 'BCA'), await balance(me, 'Cash')], ['Rp 1.000.000', 'Rp 80.000']);
 });
 
+test('the fee of a transfer comes out of the account it goes to, when that one is charged', async () => {
+    assert.ok((await me.save('/accounts', { action: 'save', name: 'GoPay', type: 'ewallet', currency: 'IDR', initial_balance: '0', color: 'blue' })).done);
+    const bca = await idOf('accounts', 'BCA'), gopay = await idOf('accounts', 'GoPay'), left = async (): Promise<string[]> => [await balance(me, 'BCA'), await balance(me, 'GoPay')];
+    const topUp = (amount: string, fee: string, more: Record<string, string | number> = {}) => me.save('/transactions', entry('transfer', amount, { account_id: bca, to_account_id: gopay, fee, fee_from: 'to_account_id', ...more }));
+    assert.deepEqual(await topUp('1.000', '1.000'), { wrong: 'The fee must be smaller than the amount transferred.' });
+    assert.deepEqual(await topUp('15.000', '1.000'), { done: 'Transfer of Rp 15.000 saved.' });
+    assert.deepEqual(await left(), ['Rp 985.000', 'Rp 14.000']);
+    // it says so, and the form starts like that when it is changed
+    const { id } = (await row('SELECT MAX(id) AS id FROM transfers'))!, page = (await me.open('/transactions')).text;
+    assert.match(page, /&quot;fee&quot;:&quot;Rp\u00A01.000 · GoPay&quot;/);
+    assert.match(page, /&quot;fee_from&quot;:&quot;to_account_id&quot;,&quot;amount&quot;:15000,&quot;received&quot;:&quot;&quot;,&quot;fee&quot;:1000/);
+    // the other way round again, and a form that doesn't say who pays (an older one): the account the money comes from
+    assert.ok((await topUp('15.000', '2.500', { transfer_id: id, fee_from: 'account_id' })).done);
+    assert.deepEqual(await left(), ['Rp 982.500', 'Rp 15.000']);
+    assert.ok((await me.save('/transactions', entry('transfer', '15.000', { transfer_id: id, account_id: bca, to_account_id: gopay, fee: '6.500' }))).done);
+    assert.deepEqual(await left(), ['Rp 978.500', 'Rp 15.000']);
+    assert.ok((await me.save('/transactions', { action: 'delete', transfer_id: id })).done);
+    assert.deepEqual(await left(), ['Rp 1.000.000', 'Rp 0']);
+});
+
+test('an AI app can say which account pays the fee, and is told', async () => {
+    const { TOOLS } = await import('../src/server/mcp-tools.ts'), uid: number = await scalar("SELECT id FROM users WHERE email LIKE 'rina%'");
+    const bca = await idOf('accounts', 'BCA'), gopay = await idOf('accounts', 'GoPay'), left = async (): Promise<string[]> => [await balance(me, 'BCA'), await balance(me, 'GoPay')];
+    const run = async (name: string, sent: object): Promise<any> => TOOLS[name].run(uid, sent as Record<string, unknown>);
+    const { entries: [entry] } = await run('add_transactions', { items: [{ type: 'transfer', amount: 20000, account_id: bca, to_account_id: gopay, fee: 1000, fee_from: 'to_account_id', date: TODAY }] });
+    assert.deepEqual([entry.amount, entry.fee, entry.fee_from, ...await left()], [20000, 1000, 'to_account_id', 'Rp 980.000', 'Rp 19.000']);
+    // what isn't sent stays as it is
+    const changed = async (more: object): Promise<any> => (await run('update_transaction', { ref: entry.ref, ...more })).updated;
+    const later = await changed({ amount: 30000 });
+    assert.deepEqual([later.fee, later.fee_from, ...await left()], [1000, 'to_account_id', 'Rp 970.000', 'Rp 29.000']);
+    const other = await changed({ fee_from: 'account_id' });
+    assert.deepEqual([other.fee, other.fee_from, ...await left()], [1000, undefined, 'Rp 969.000', 'Rp 30.000']);
+    await assert.rejects(changed({ fee_from: 'GoPay' }), /fee_from must be account_id or to_account_id/);
+    await run('delete_transaction', { ref: entry.ref });
+    assert.deepEqual(await left(), ['Rp 1.000.000', 'Rp 0']);
+});
+
 test('a savings goal holds what was put into it, and no more comes out', async () => {
     const bca = await idOf('accounts', 'BCA');
     assert.ok((await me.save('/savings', { action: 'save', name: 'Laptop', target_amount: '500.000', target_date: '', kept_in: '', icon: 'device-laptop', color: 'violet', note: '' })).done);
@@ -163,54 +200,111 @@ test('savings and debts go through rupiah accounts only', async () => {
     assert.equal(await balance(me, 'Euros'), '37,50 EUR');
 });
 
-test('Budgets: what is used up comes last, and what is not promised yet is left to plan with', async () => {
-    const wati = await signUp(site, 'wati'), purse = await idOf('accounts', 'Cash');
+test('Budgets: what there is, less what is still to pay, is what is left', async () => {
+    const wati = await signUp(site, 'wati'), purse = await idOf('accounts', 'Cash'), uid: number = await scalar("SELECT id FROM users WHERE email LIKE 'wati%'");
     const write = async (kind: string, amount: string, category = '', date = TODAY) => assert.ok((await wati.save('/transactions',
-        entry(kind, amount, { account_id: purse, date, category_id: category && await idOf('categories', category) }))).done);
-    const limit = async (category: string, amount: string) => assert.ok((await wati.save('/budgets?month=2026-12', { action: 'save', id: '', category_id: await idOf('categories', category), amount })).done);
-    /** The figures beside the month, by name; "order": the budgets as they stand on the page. */
-    const page = async (month = '2026-12'): Promise<Record<string, string>> => {
-        const { text } = await wati.open('/budgets?month=' + month), all = [...text.matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)].map(([, name, n]) => [name, n.replaceAll('\u00a0', ' ')]);
-        return { ...Object.fromEntries(all), order: [...text.matchAll(/data-open="budget-\d+"><span[^>]*>([^<]*)</g)].map(([, name]) => name).join(', ') };
+        entry(kind, amount, { account_id: purse, date, category_id: category && await idOf('categories', category), description: kind === 'income' ? 'Salary' : 'Written down' }))).done);
+    const limit = async (what: string, amount: string, { id = '' as string | number, month = '2026-12' } = {}) => wati.save('/budgets?month=' + month,
+        { action: 'save', id, category_id: ['Tini', 'Tono'].includes(what) ? 'd' + await idOf('debts', what) : await idOf('categories', what), amount });
+    /** The page as it is read: the sum at its top, and the cards in each of its parts with what their badge says. */
+    const page = async (month = '2026-12') => {
+        const { text } = await wati.open('/budgets?month=' + month), sums = /<section class="plan[\s\S]*?<\/section>/.exec(text)?.[0].match(/<div class="card[\s\S]*?(?=<div class="card|<\/section>)/g) ?? [];
+        const parts = [...text.matchAll(/data-key="part-(\w+)"([\s\S]*?)<\/section>/g)].map(([, part, its]) => [part,
+            [...its.matchAll(/class="two-lines">([^<]*)<[\s\S]*?<span class="badge[^>]*>(?:<i[^>]*><\/i> )?([^<]*)</g)].map(([, name, state]) => `${name}: ${state}`)]);
+        return { sums: sums.map((box) => wordsOf(`<main>${box}</main>`).split('\n').filter(Boolean).join(' | ')), ...Object.fromEntries(parts) };
     };
-    assert.deepEqual(await page(), { order: '' });   // nothing is known yet
+    const left = (amount: string, day: string, what = 'everything that has no budget', days = 4) => `Left over | ${amount} | ≈ ${day}/day ${days} days left | For ${what}.`;
+    assert.deepEqual(await page(), { sums: [] });   // nothing is known yet
     await write('income', '1.000.000');
-    assert.deepEqual(await page(), { 'Your money now': 'Rp 1.000.000', order: '' });
+    assert.deepEqual(await page(), { sums: ['Your money | Rp 1.000.000 | Cash | Rp 1.000.000', 'Still to pay | Rp 0 | Nothing yet. Budgets and debts you plan are taken off here.', left('Rp 1.000.000', 'Rp 250 rb')] });
 
-    await limit('Food & drinks', '300.000'); await limit('Shopping', '200.000'); await limit('Transport', '100.000');
+    // Three parts, one below the other: something left, at the limit, over it
+    for (const [what, amount] of [['Food & drinks', '300.000'], ['Shopping', '200.000'], ['Transport', '100.000']]) assert.ok((await limit(what, amount)).done);
     await write('expense', '300.000,01', 'Food & drinks'); await write('expense', '200.000', 'Shopping'); await write('expense', '40.000,50', 'Transport');
-    const now = { 'Your money now': 'Rp 459.999,49', order: 'Transport, Shopping, Food &amp; drinks' };
-    assert.deepEqual(await page(), { ...now, 'Still budgeted': '-Rp 59.999,50', 'Not planned yet': 'Rp 399.999,99' });
-    // Written down for later: still in the account, but it is promised
-    await write('expense', '50.000', 'Transport', '2026-12-29');
-    assert.deepEqual(await page(), { ...now, 'Still budgeted': '-Rp 9.999,50', Scheduled: '-Rp 50.000', 'Not planned yet': 'Rp 399.999,99' });
-    // So is a debt that is due this month; one for January counts from then on. An investment isn't there to be spent.
+    const parts = { left: ['Transport: On track'], limit: ['Shopping: Limit reached'], over: ['Food &amp; drinks: Over'] }, used = (spent: string, of = 'Rp 600.000') => `Budgets: ${spent} of ${of} used`;
+    assert.deepEqual(await page(), { ...parts, sums: ['Your money | Rp 459.999,49 | Cash | Rp 459.999,49', 'Still to pay | Rp 59.999,50 | Transport | Rp 59.999,50 | ' + used('Rp 540.000,51'), left('Rp 399.999,99', 'Rp 100 rb')] });
+    // Written down for later: that money is still in the account but it is promised, and a salary to come is money as well
+    await write('expense', '50.000', 'Transport', '2026-12-29'); await write('income', '500.000', '', '2026-12-30');
+    parts.left = ['Transport: Careful'];
+    const money = 'Your money | Rp 959.999,49 | Cash | Rp 459.999,49 | Salary 30 Dec | Rp 500.000';
+    assert.deepEqual(await page(), { ...parts, sums: [money, 'Still to pay | Rp 59.999,50 | Transport | Rp 9.999,50 | Written down 29 Dec | Rp 50.000 | ' + used('Rp 590.000,51'), left('Rp 899.999,99', 'Rp 225 rb')] });
+    // What was spent without a budget is there too, and an investment isn't there to be spent
+    await write('expense', '9.000', 'Health'); await write('expense', '999,49', 'Health');
+    assert.ok((await wati.save('/accounts', { action: 'save', name: 'Gold', type: 'investment', currency: 'IDR', initial_balance: '5.000.000', color: 'pink' })).done);
+    parts.left.push('Health: No budget yet');
+    const have = 'Your money | Rp 950.000 | Cash | Rp 450.000 | Salary 30 Dec | Rp 500.000', health = 'Health and everything else without a budget';
+    assert.deepEqual(await page(), { ...parts, sums: [have, 'Still to pay | Rp 59.999,50 | Transport | Rp 9.999,50 | Written down 29 Dec | Rp 50.000 | ' + used('Rp 590.000,51'), left('Rp 890.000,50', 'Rp 222,5 rb', health)] });
+
+    // A debt that is due this month is still to pay, all of it. With a plan it is as much as is planned; one that isn't due needs a plan.
     for (const [person, amount, due] of [['Tini', '100.000', '2026-12-31'], ['Tono', '25.000', '2027-01-10']]) {
         assert.ok((await wati.save('/debts', { action: 'save', type: 'debt', person_name: person, amount, description: '', date: TODAY, due_date: due, account_id: '' })).done);
     }
-    assert.ok((await wati.save('/accounts', { action: 'save', name: 'Gold', type: 'investment', currency: 'IDR', initial_balance: '5.000.000', color: 'pink' })).done);
-    const then = { ...now, 'Still budgeted': '-Rp 9.999,50', Scheduled: '-Rp 50.000', 'Debts due': '-Rp 100.000' };
-    assert.deepEqual(await page(), { ...then, 'Not planned yet': 'Rp 299.999,99' });
-    assert.deepEqual(await page('2027-01'), { 'Your money now': 'Rp 459.999,49', Scheduled: '-Rp 50.000', 'Debts due': '-Rp 125.000', 'Not planned yet': 'Rp 284.999,49', order: '' });
-    assert.deepEqual(await page('2026-11'), { order: '' });   // that month is over
-    // Paying back a part on a day to come: that part is promised, and the rest is still due
-    assert.ok((await wati.save('/debt?id=' + await idOf('debts', 'Tini'), { action: 'entry', kind: 'payment', amount: '40.000', account_id: purse, date: '2026-12-30', note: '' })).done);
-    Object.assign(then, { Scheduled: '-Rp 90.000', 'Debts due': '-Rp 60.000' });
-    assert.deepEqual(await page(), { ...then, 'Not planned yet': 'Rp 299.999,99' });
+    const pays = (total: string, debts: string) => `Still to pay | ${total} | Transport | Rp 9.999,50 | ${debts} | Written down 29 Dec | Rp 50.000 | ` + used('Rp 590.000,51');
+    assert.equal((await page()).sums[1], pays('Rp 159.999,50', 'Tini 31 Dec | Rp 100.000'));
+    assert.deepEqual(await limit('Tini', '100.001'), { wrong: 'Only Rp 100.000 is left. Enter that amount or less.' });
+    assert.deepEqual(await limit('Tini', '60.000'), { done: 'Plan for Tini set to Rp 60.000.' });
+    assert.ok((await limit('Tono', '5.000')).done); assert.ok((await limit('Tono', '10.000')).done);   // the second one changes the first
+    parts.left.splice(1, 0, 'Tini: Debt', 'Tono: Debt');
+    assert.deepEqual(await page(), { ...parts, sums: [have, pays('Rp 129.999,50', 'Tini 31 Dec | Rp 60.000 | Tono | Rp 10.000'), left('Rp 820.000,50', 'Rp 205 rb', health)] });
+    // Paid as planned: it stands with what is used up, and the rest of the debt is for another month
+    const pay = async (person: string, amount: string) => assert.ok((await wati.save('/debt?id=' + await idOf('debts', person), { action: 'entry', kind: 'payment', amount, account_id: purse, date: TODAY, note: '' })).done);
+    await pay('Tini', '60.000');
+    parts.left.splice(1, 1); parts.limit.push('Tini: Paid');
+    const paid = have.replace('950.000', '890.000').replace('450.000', '390.000');
+    assert.deepEqual(await page(), { ...parts, sums: [paid, pays('Rp 69.999,50', 'Tono | Rp 10.000'), left('Rp 820.000,50', 'Rp 205 rb', health)] });
+
+    // A month to come: first what the months before it still need, and no debt counts twice. A month that is over isn't planned any more.
+    const january = ['December | Rp 19.999,50', 'Tini 31 Dec | Rp 40.000 | Tono 10 Jan | Rp 15.000', 'Written down 29 Dec | Rp 50.000'];
+    assert.deepEqual(await page('2027-01'), { sums: [paid, `Still to pay | Rp 124.999,50 | ${january.join(' | ')}`, left('Rp 765.000,50', 'Rp 21,9 rb', undefined, 35)] });
+    assert.deepEqual(await page('2026-11'), { sums: [] });
+    assert.deepEqual(await wati.save('/budgets?month=2027-01', { action: 'copy' }), { done: 'Copied 5 budgets from December.' });
+    assert.deepEqual(await wati.save('/budgets?month=2027-01', { action: 'copy' }), { done: 'Nothing new to copy from December.' });
+    january[1] = 'Food &amp; drinks | Rp 300.000 | Shopping | Rp 200.000 | Transport | Rp 100.000 | Tini 31 Dec | Rp 40.000 | Tono 10 Jan | Rp 10.000';
+    assert.deepEqual(await page('2027-01'), {
+        left: ['Food &amp; drinks: On track', 'Shopping: On track', 'Transport: On track', 'Tini: Debt', 'Tono: Debt'],
+        sums: [paid, `Still to pay | Rp 719.999,50 | ${january.join(' | ').replace('&amp;', '&')} | ` + used('Rp 0'), left('Rp 170.000,50', 'Rp 4,9 rb', undefined, 35)],
+    });
+
+    // Moving money between two accounts changes nothing, and what goes into an investment is not there any more
+    assert.ok((await wati.save('/accounts', { action: 'save', name: 'Purse', type: 'cash', currency: 'IDR', initial_balance: '0', color: 'pink' })).done);
+    const move = async (to: string, more = {}) => wati.save('/transactions', entry('transfer', '100.000', { account_id: purse, to_account_id: await idOf('accounts', to), date: '2026-12-31', description: '', ...more })), was = await page();
+    assert.ok((await move('Purse')).done);
+    assert.deepEqual(await page(), was);
+    assert.ok((await move('Gold')).done);
+    assert.match((await page()).sums[1], /^Still to pay \| Rp 169.999,50 \| .* \| Written down 29 Dec \| Rp 50.000 \| Transfer 31 Dec \| Rp 100.000 \| Budgets/);
+    for (const account of ['Purse', 'Gold']) assert.ok((await wati.save('/transactions', { action: 'delete', transfer_id: await scalar('SELECT id FROM transfers WHERE to_account_id = ?', [await idOf('accounts', account)]) })).done);
+
+    // A plan can become a budget and the other way round, and goes without its debt
+    const plan = async (): Promise<string> => 'd' + await scalar("SELECT MAX(b.id) FROM debt_budgets b JOIN debts d ON d.id = b.debt_id WHERE d.person_name = 'Tono' AND b.month = 12");
+    assert.deepEqual(await limit('Tini', '30.000', { id: await plan() }), { wrong: 'Tini already has a budget this month.' });
+    assert.deepEqual(await limit('Education', '30.000', { id: await plan() }), { done: 'Education budget set to Rp 30.000.' });
+    assert.deepEqual((await page()).left, ['Education: On track', 'Transport: Careful', 'Health: No budget yet']);
+    assert.deepEqual(await limit('Tono', '10.000', { id: await scalar("SELECT b.id FROM budgets b JOIN categories c ON c.id = b.category_id WHERE c.name = 'Education' AND b.user_id = ?", [uid]) }), { done: 'Plan for Tono set to Rp 10.000.' });
+    assert.deepEqual(await page(), { ...parts, sums: [paid, pays('Rp 69.999,50', 'Tono | Rp 10.000'), left('Rp 820.000,50', 'Rp 205 rb', health)] });
+    assert.deepEqual(await wati.save('/budgets?month=2026-12', { action: 'delete', id: await plan() }), { done: 'Plan removed. The debt itself stays.' });
+    assert.equal(await scalar("SELECT COUNT(*) FROM debts WHERE person_name = 'Tono' AND user_id = ?", [uid]), 1);
+
     // More is promised than there is
-    await limit('Bills & utilities', '300.000');
-    assert.deepEqual(await page(), { ...then, 'Still budgeted': '-Rp 309.999,50', 'Short by': 'Rp 0,01', order: 'Bills &amp; utilities, ' + now.order });
+    assert.ok((await limit('Bills & utilities', '900.000')).done);
+    assert.match((await page()).sums[2], /^Short by \| Rp 69.999,50 \| You still have to pay more than you have.$/);
+    // Starting anew takes the plans along
+    await (await import('../src/server/entries.ts')).clearUserData(uid);
+    assert.equal(await scalar('SELECT COUNT(*) FROM debt_budgets WHERE user_id = ?', [uid]), 0);
 });
 
 test("nobody gets at somebody else's notes", async () => {
     const other = await signUp(site, 'budi'), mine = (await row("SELECT id, amount FROM transactions WHERE description = 'Sent twice'"))!;
-    const goal = await idOf('savings_goals', 'Laptop'), debt = await idOf('debts', 'Budi'), bca = await idOf('accounts', 'BCA'), things = ['accounts', 'transactions', 'transfers', 'savings_entries', 'debt_entries'];
+    const goal = await idOf('savings_goals', 'Laptop'), debt = await idOf('debts', 'Budi'), bca = await idOf('accounts', 'BCA'), things = ['accounts', 'transactions', 'transfers', 'savings_entries', 'debt_entries', 'debt_budgets'];
+    assert.ok((await me.save('/debts', { action: 'save', type: 'debt', person_name: 'Sari', amount: '50.000', description: '', date: TODAY, due_date: '', account_id: '' })).done);
+    const open = await idOf('debts', 'Sari');
+    assert.ok((await me.save('/budgets', { action: 'save', id: '', category_id: 'd' + open, amount: '20.000' })).done);
+    const plan: number = await scalar('SELECT MAX(id) FROM debt_budgets');
     const before = await Promise.all(things.map(count));
     for (const [path, form] of [
         ['/transactions', { ...entry('income', '1'), id: mine.id }], ['/transactions', { action: 'delete', id: mine.id }], ['/transactions', entry('income', '1', { account_id: bca })],
         ['/accounts', { action: 'delete', id: bca }], ['/accounts', { action: 'adjust', id: bca, actual: '0', date: TODAY }],
         ['/savings', { action: 'delete', id: goal }], ['/savings', { action: 'entry', id: goal, type: 'withdraw', amount: '1', account_id: '', date: TODAY }],
-        ['/debt?id=' + debt, { action: 'delete' }],
+        ['/debt?id=' + debt, { action: 'delete' }], ['/budgets', { action: 'save', id: '', category_id: 'd' + open, amount: '1' }], ['/budgets', { action: 'delete', id: 'd' + plan }],
     ] as [string, Record<string, string | number>][]) {
         const { wrong } = await other.save(path, form);
         assert.ok(wrong, `${path} ${JSON.stringify(form)} was refused`);
