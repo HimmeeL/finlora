@@ -65,13 +65,13 @@ export async function signup(): Promise<Html> {
                 <input class="input${wrong[name] && ' is-invalid'}" id="${name}" name="${name}" value="${typed[name]}" ${more} required>${wrong[name]
         ? html`<span class="error-text">${wrong[name]}</span>` : hint && html`<span class="hint">${hint}</span>`}
             </div>`;
-    return authPage({ title: t('Create account'), googleFont: googleReady, agree: true }, html`${authTitle(t('Create your account'), t('Start tracking your money in a minute.'))}
+    return authPage({ title: t('Create account'), googleFont: googleReady, agree: true, long: true }, html`${authTitle(t('Create your account'), t('Start tracking your money in a minute.'))}
 
         <form method="post" class="form" novalidate>
             ${csrfField()}
             ${field('fullname', t('Full name'), html`placeholder="${t('Your name')}" autocomplete="name" autofocus`)}
             ${field('username', t('Username'), html`maxlength="20" placeholder="${t('e.g. budi23')}" autocomplete="username" autocapitalize="none" spellcheck="false"`,
-        t('Short and easy to type. Sign in with it instead of your email.'))}
+        t('Short and easy to type. You can sign in with it too.'))}
             ${field('email', t('Email'), html`type="email" placeholder="${t('you@email.com')}" autocomplete="email"`)}
             ${newPasswordField('password', t('Password'), { error: wrong.password ?? '' })}
             <button type="submit" class="btn btn-primary btn-lg btn-block">${t('Create account')}</button>${googleReady && html`

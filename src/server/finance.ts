@@ -21,10 +21,14 @@ import { accountCurrencies, accountCurrency, fxRate, toRupiah } from './currency
 import { likeParam, q, row, rows, sqlOrder, type Row } from './db.ts';
 import { hyperliquidAtMonthEnd, hyperliquidBalance } from './hyperliquid.ts';
 import { dataNamesMatching, monthName, sortByShownName, t } from './i18n.ts';
-import { round } from './money.ts';
+import { clean, minus, round } from './money.ts';
 import { addDays, dayOf, daysIn, daysUntil, monthBounds, nowText, shiftMonth, today, ym, yearMonth } from './time.ts';
 
-export const sum = (all: Iterable<number>): number => { let s = 0; for (const n of all) s += n; return s; };
+export function sum(all: Iterable<number>): number {
+    let s = 0, size = 0;
+    for (const n of all) { s += n; size = Math.max(size, Math.abs(s), Math.abs(n)); }
+    return clean(s, size);
+}
 
 // ---------------------------------------------------------------------------
 // The ledger
@@ -293,7 +297,7 @@ export async function periodTotals(uid: number, from: string, to: string): Promi
     const { income, expense, count, incomes } = await row(`SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN amount END), 0) AS income,
                    COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0) AS expense, COUNT(*) AS count, COUNT(CASE WHEN type = 'income' THEN 1 END) AS incomes
               FROM transactions WHERE user_id = ? AND type IN ('income', 'expense') AND date BETWEEN ? AND ?`, [uid, from, to]) as Row;
-    return { income, expense, net: income - expense, count, incomes, savings_rate: income > 0 ? (income - expense) / income * 100 : null };
+    return { income, expense, net: minus(income, expense), count, incomes, savings_rate: income > 0 ? (income - expense) / income * 100 : null };
 }
 export const monthTotals = (uid: number, year: number, month: number): Promise<Totals> => periodTotals(uid, ...monthBounds(year, month));
 
@@ -307,7 +311,7 @@ export async function monthlySeries(uid: number, months: number, year: number, m
                     GROUP BY TO_CHAR(date, 'YYYY-MM')`, [uid, monthBounds(...start)[0], end < today() ? end : today()])).map((r) => [r.ym, r]));
     return Array.from({ length: months }, (_, i) => {
         const [y, m] = shiftMonth(...start, i), { income = 0, expense = 0 } = found.get(ym(y, m)) ?? {};
-        return { ym: ym(y, m), year: y, month: m, label: monthLabel(y, m, i === 0), income, expense, net: income - expense };
+        return { ym: ym(y, m), year: y, month: m, label: monthLabel(y, m, i === 0), income, expense, net: minus(income, expense) };
     });
 }
 /** Nov, Dec, Jan 27, Feb: the year only where it begins (and with the first one). */
@@ -351,7 +355,7 @@ export interface Budget {
     per_day: number;
 }
 
-/** The budgets of a month, by name. */
+/** The budgets of a month: first those with something left, then those at their limit, and at the end those over it (each by name). */
 export async function budgetStatus(uid: number, year: number, month: number): Promise<Budget[]> {
     const [from, to] = monthBounds(year, month), left = budgetDaysLeft(year, month);
     const list = await rows(`SELECT b.id, b.category_id, b.amount, c.name, c.color, c.icon, COALESCE(s.spent, 0) AS spent, COALESCE(s.count, 0) AS tx_count
@@ -362,9 +366,9 @@ export async function budgetStatus(uid: number, year: number, month: number): Pr
              WHERE b.user_id = ? AND b.year = ? AND b.month = ?
              ORDER BY c.name`, [uid, from, to, uid, year, month]);
     return sortByShownName(list.map((b): Budget => {
-        const remaining = b.amount - b.spent, pct = b.amount > 0 ? b.spent / b.amount * 100 : 0;
+        const remaining = minus(b.amount, b.spent), pct = b.amount > 0 ? b.spent / b.amount * 100 : 0;
         return { ...b as Budget, remaining, pct, state: pct > 100 ? 'over' : pct >= 75 ? 'warning' : 'ok', per_day: left > 0 && remaining > 0 ? Math.floor(remaining / left) : 0 };
-    }));
+    })).sort((a, b) => Math.sign(b.remaining) - Math.sign(a.remaining));
 }
 
 /** Days left in a month, today too: 0 for one that is over, all of them for one to come. */
@@ -377,9 +381,25 @@ export function budgetDaysLeft(year: number, month: number): number {
 export function budgetTotals(all: Budget[]): { amount: number; spent: number; remaining: number; pct: number; over: number; warning: number } {
     const amount = sum(all.map((b) => b.amount)), spent = sum(all.map((b) => b.spent));
     return {
-        amount, spent, remaining: amount - spent, pct: amount > 0 ? spent / amount * 100 : 0,
+        amount, spent, remaining: minus(amount, spent), pct: amount > 0 ? spent / amount * 100 : 0,
         over: all.filter((b) => b.state === 'over').length, warning: all.filter((b) => b.state === 'warning').length,
     };
+}
+
+/** What there is to plan a month with, until its last day. All in rupiah. */
+export interface MoneyPlan {
+    /** What can be spent today: the accounts in use, without investments. */
+    ready: number;
+    /** What is promised already: what the budgets of the month still need, what is written down for later, and debts that are due. */
+    budgeted: number; scheduled: number; due: number;
+    /** What is left for anything else. Below zero: more is promised than there is. */
+    free: number;
+}
+export async function moneyToPlan(uid: number, budgets: Budget[], until: string): Promise<MoneyPlan> {
+    const ready = sum((await accountsWithBalance(uid)).filter((a) => a.type !== 'investment').map((a) => a.balance_rp ?? 0));
+    const budgeted = sum(budgets.map((b) => Math.max(0, b.remaining)));   // (one that is over gives nothing back)
+    const scheduled = sum([...(await scheduledUntil(uid, until)).values()].map((n) => Math.max(0, -n))), due = (await dueUntil(uid, until)).debts;
+    return { ready, budgeted, scheduled, due, free: sum([ready, -budgeted, -scheduled, -due]) };
 }
 
 /** What was spent per category in each of the last months up to this one, by category and month ('2026-07'); every month is there. */
@@ -449,7 +469,7 @@ export async function goalsWithProgress(uid: number, status?: Goal['status']): P
 }
 
 function goalProgress(g: Row, saved: number): Goal {
-    const target: number | null = g.target_amount, remaining = target === null ? null : Math.max(0, target - saved);
+    const target: number | null = g.target_amount, remaining = target === null ? null : Math.max(0, minus(target, saved));
     const days = g.target_date ? daysUntil(g.target_date) : null;
     const months = remaining && g.target_date ? monthsBetween(today(), g.target_date) : null;
     return {
@@ -503,7 +523,7 @@ export async function debtsWithBalance(uid: number, only: { type?: string; statu
     return list.map((d) => {
         const days = d.due_date ? daysUntil(d.due_date) : null;
         return {
-            ...d as Debt, remaining: Math.max(0, d.total - d.paid), pct_paid: d.total > 0 ? Math.min(100, d.paid / d.total * 100) : 0,
+            ...d as Debt, remaining: Math.max(0, minus(d.total, d.paid)), pct_paid: d.total > 0 ? Math.min(100, d.paid / d.total * 100) : 0,
             days_to_due: days, overdue: d.status === 'active' && days !== null && days < 0,
         };
     });
@@ -517,6 +537,13 @@ export async function debtTotals(uid: number): Promise<{ debt: number; receivabl
         debt: sum(of('debt').map((d) => d.remaining)), receivable: sum(of('receivable').map((d) => d.remaining)),
         debt_count: of('debt').length, receivable_count: of('receivable').length, overdue: all.filter((d) => d.overdue).length,
     };
+}
+
+/** What is due until a day, and what already was: debts to pay back, and what others should have paid by then. */
+export async function dueUntil(uid: number, until: string): Promise<{ debts: number; owed: number }> {
+    const due = (await debtsWithBalance(uid, { status: 'active' })).filter((d) => d.due_date && d.due_date <= until);
+    const of = (type: string): number => sum(due.filter((d) => d.type === type).map((d) => d.remaining));
+    return { debts: of('debt'), owed: of('receivable') };
 }
 
 /** A debt that is paid is settled, and open again when it isn't any more (one that was cancelled stays so). */
@@ -542,7 +569,7 @@ export async function netWorth(uid: number): Promise<NetWorth> {
     const accounts = await totalBalance(uid), money = accounts + ((await hyperliquidBalance(uid))?.idr ?? 0);
     const savings = await savingsTotal(uid), { debt, receivable } = await debtTotals(uid);
     const assets = money + savings + receivable;
-    return { accounts, money, savings, receivables: receivable, debts: debt, assets, net: assets - debt };
+    return { accounts, money, savings, receivables: receivable, debts: debt, assets, net: minus(assets, debt) };
 }
 
 /**
@@ -593,6 +620,13 @@ export async function netWorthSeries(uid: number, months = 12): Promise<{ label:
 // What is still to come
 // ---------------------------------------------------------------------------
 export interface Upcoming { kind: string; date: string; title: string; amount: number; meta: string; link: string }
+
+/** What is written down for the days after today, until one day: the total of each kind of movement (minus: money that leaves). Transfers only move it. */
+export async function scheduledUntil(uid: number, until: string): Promise<Map<string, number>> {
+    const [ledger, params] = await ledgerSql(uid);
+    return new Map((await rows(`SELECT l.kind, SUM(${(await accountCurrencies(uid)).size ? 'l.rp' : 'l.delta'}) AS total FROM (${ledger}) l
+              WHERE l.date > ? AND l.date <= ? AND l.src <> 'transfer' GROUP BY l.kind`, [...params, today(), until])).map((r) => [r.kind, r.total]));
+}
 
 /** Income and expenses dated in the next days, and debts that are due until then (or were already). */
 export async function upcomingItems(uid: number, days = 30): Promise<Upcoming[]> {

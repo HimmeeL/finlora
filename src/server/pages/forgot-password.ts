@@ -77,7 +77,7 @@ export async function forgotPassword(): Promise<Html> {
 
     const sixDigit = html`<span class="nowrap">${t('6-digit')}</span>`, mistake = error && callout('expense', 'alert-circle', error, 'alert');
     const waits = canMail && loginLooksRight(login) && (does !== 'send' || !!session().resetEmail);   // for a code
-    return authPage({ title: t('Forgot password') }, html`${waits ? html`${authTitle(t('Check your email'),
+    return authPage({ title: t('Forgot password'), long: waits }, html`${waits ? html`${authTitle(t('Check your email'),
         th('If {login} has a Finlora account, a {code} code is on its way to its email. It works for {n} minutes.', { login: html`<strong>${login}</strong>`, code: sixDigit, n: CODE_MINUTES }))}
         ${mistake}
         <form method="post" class="form" novalidate>

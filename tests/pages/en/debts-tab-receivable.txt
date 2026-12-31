@@ -4,14 +4,12 @@ Owed to me Rp 500.000 1 active receivable
 Overdue 1 Net position -Rp 1.000.000
 I owe 1 Owed to me 1
 Active Settled Cancelled
-B
+Bu
 Budi
 Concert ticket
-Dec 25
+3 days overdue
 Rp 500.000
 33% paid of Rp 750 rb
-3 days overdue
-New record Record a loan to track partial payments, due dates and what is left.
 New debt or receivable
 I borrowed
 I lent

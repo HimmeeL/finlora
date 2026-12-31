@@ -239,7 +239,15 @@ article.card.c-amber .icon-tile { color: #5A3C00; }
 .btn-primary:focus-visible, .fab:focus-visible { box-shadow: var(--ring), 0 .875rem 1.625rem -1rem rgba(27, 90, 201, .85); }
 .input, .select, .textarea { border-radius: 1rem; border-color: #D3DCEF; background-color: rgba(255, 255, 255, .92); }
 .tabs, .seg, .month-switch { border-radius: 999px; }
-.tabs, .month-switch { background: rgba(255, 255, 255, .7); border: 1px solid #fff; }
+.tabs, .month-switch, .to-plan { background: rgba(255, 255, 255, .7); border: 1px solid #fff; }
+/* Budgets, beside the month: the money that is there, less what is promised, and what is left to plan with */
+.to-plan { display: flex; flex-wrap: wrap; margin: 0; padding: .25rem; border-radius: 1.375rem; }
+.to-plan > div { padding: .4375rem 1rem; border-radius: 1.125rem; }
+.to-plan dt { font-size: .75rem; color: var(--text-2); }
+.to-plan dd { margin: 0; font-size: 1.0625rem; font-weight: 800; letter-spacing: var(--tight); white-space: nowrap; }
+.to-plan > .is-free { background: var(--primary-soft); color: var(--primary-ink); }
+.to-plan > .is-short { background: var(--expense-soft); color: var(--expense-ink); }
+.to-plan > :is(.is-free, .is-short) > dt { color: inherit; }
 .tab, .seg span { border-radius: 999px; }
 .tab.is-active { background: var(--g-brand); color: #fff; }
 .tab.is-active .count { background: rgba(9, 20, 84, .3); color: #fff; }
@@ -561,21 +569,12 @@ article .callout { background: rgba(255, 255, 255, .7); }
     .auth:not(.auth--wide) .auth__main::before { content: ""; flex: 1 0 0; min-height: 3rem; }   /* (the part of the coin that is above the card) */
     .auth:not(.auth--wide) .auth__top { position: absolute; inset: 0 0 auto; padding: 1.25rem 1.75rem; }
 }
-/* A wide but low window (a laptop): the fields of the longer forms stand in two columns, so there is nothing to scroll. */
-@media (min-width: 45em) and (max-height: 62em) {
-    .auth__panel:has(:is(#fullname, #code)) { max-width: 39rem; }
-    .auth__panel:has(:is(#fullname, #code)) .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.125rem 1.25rem; align-items: start; }
-    .auth__panel:has(:is(#fullname, #code)) .form > :is(:not(.field), :has(#code)) { grid-column: 1 / -1; }
-}
 @media (max-width: 45em) {
     .auth__main { padding: .875rem .75rem calc(.625rem + env(safe-area-inset-bottom, 0px)); }
     .auth__top { margin-bottom: .75rem; padding: 0 .375rem; }
     .auth__panel { --gap: 1.125rem; padding: 2.75rem 1.25rem 1.25rem; border-radius: 1.75rem; }
     .auth__coin { width: 4.5rem; margin: -2.625rem 0 0 -2.25rem; }
     .auth__title { font-size: 1.75rem; }
-    .auth__panel:has(:is(#fullname, #code)) { --gap: .875rem; }
-    .auth__panel:has(:is(#fullname, #code)) .form { gap: .75rem; }
-    .auth__panel:has(:is(#fullname, #code)) .input { height: 2.75rem; }
 }
 /* The lower the window, the closer together and the smaller the coin; in the end it gives way, first where the form is long. */
 @media (max-height: 50em) {
@@ -589,11 +588,37 @@ article .callout { background: rgba(255, 255, 255, .7); }
     .auth__coin { width: 4.5rem; margin: -2.5rem 0 0 -2.25rem; }
     .auth:not(.auth--wide) .auth__main::before { min-height: 2.5rem; }
 }
-@media (max-height: 44em) {
-    .auth__panel:has(:is(#fullname, #code, .callout[role]:not([role="note"], [hidden]))) { padding-top: 1.375rem; }
-    .auth__panel:has(:is(#fullname, #code, .callout[role]:not([role="note"], [hidden]))) .auth__coin { display: none; }
-    .auth:not(.auth--wide) .auth__main:has(:is(#fullname, #code, .callout[role]:not([role="note"], [hidden])))::before { min-height: 0; }
+/* The longer forms (a new account; a code with a new password) go straight down as well. --air is what the window has to spare, from
+   nothing where it is as low as --low to 1rem, and everything in the form has a share in it: on a laptop there is nothing to scroll. */
+@media (min-width: 45em) and (min-height: 36em) {
+    .auth__panel--long {
+        --low: 44rem; --air: clamp(0rem, (100vh - var(--low)) / 14, 1rem); --gap: calc(.625rem + .75 * var(--air));
+        padding-block: calc(2.5rem + .875 * var(--air)) calc(.75rem + var(--air));
+    }
+    .auth__panel--long .auth__title { font-size: calc(1.5rem + .5 * var(--air)); }
+    .auth__panel--long .auth__sub { margin-top: calc(.125rem + .25 * var(--air)); }
+    .auth__panel--long .form { gap: calc(.5rem + .5 * var(--air)); }
+    .auth__panel--long .field { gap: calc(.25rem + .125 * var(--air)); }
+    .auth__panel--long .input { height: calc(2.5rem + .5 * var(--air)); }
+    .auth__panel--long :is(.btn-lg, .btn-google) { height: calc(2.625rem + .5 * var(--air)); }
+    .auth__panel--long .btn-lg { margin-top: calc(.25 * var(--air)); }
 }
+@media (max-width: 45em) {
+    .auth__panel--long { --gap: .875rem; }
+    .auth__panel--long .form { gap: .75rem; }
+    .auth__panel--long .input { height: 2.75rem; }
+}
+@media (max-height: 44em) {
+    .auth__panel:is(.auth__panel--long, :has(.callout[role]:not([role="note"], [hidden]))) { --low: 39.5rem; padding-top: 1.25rem; }
+    .auth__panel:is(.auth__panel--long, :has(.callout[role]:not([role="note"], [hidden]))) .auth__coin { display: none; }
+    .auth:not(.auth--wide) .auth__main:has(:is(.auth__panel--long, .callout[role]:not([role="note"], [hidden])))::before { min-height: 0; }
+}
+@media (min-width: 45em) and (max-height: 58em) {   /* what is wrong stands under its field: that takes the room of the coin */
+    .auth__panel--long:has(.error-text) { --low: 48rem; padding-top: 1.25rem; }
+    .auth__panel--long:has(.error-text) .auth__coin { display: none; }
+    .auth:not(.auth--wide) .auth__main:has(.error-text)::before { min-height: 0; }
+}
+@media (min-width: 45em) and (max-height: 39.5em) { .auth__panel--long .field > .hint, .auth__panel--long:has(#fullname) .auth__sub { display: none; } }
 @media (max-height: 38.5em) {
     .auth__panel:has(.auth__or) { --gap: .5625rem; padding-top: 1rem; padding-bottom: .75rem; }
     .auth__panel:has(.auth__or) .auth__coin { display: none; }
@@ -748,28 +773,30 @@ a.dash-health { display: flex; }
     .health-top ~ .grid-2 > .card > .card__body { padding-block: 1.125rem; }
 }
 
-/* Cards side by side (accounts, budgets, goals). "One more" comes last and takes what is left of the row; alone in a row it is a low bar. */
+/* Cards side by side (accounts, budgets, goals, debts). */
 .cards-box { container-type: inline-size; }
 .cards { --cols: 1; --gap: 1.25rem; display: flex; flex-wrap: wrap; gap: var(--gap); }
 .cards > * { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - .01rem); min-width: 0; }
 .cards > .acc-card--wide { flex-basis: 100%; }
-.cards > .add-card { flex: 1 1 min(14rem, 100%); }
 @container (min-width: 37.5rem) { .cards { --cols: 2; } }
 @container (min-width: 56.875rem) { .cards { --cols: 3; } }
 @container (min-width: 95.75rem) { .cards { --cols: 4; } }
 @container (min-width: 120rem) { .cards { --cols: 5; } }
-.add-card { container-type: inline-size; display: grid; place-items: center; padding: 1rem 1.25rem; border: .125rem dashed rgba(47, 91, 222, .28); border-radius: var(--radius); background: rgba(255, 255, 255, .4); color: var(--text); font: inherit; cursor: pointer; transition: background .2s, border-color .2s; }
-.add-card__in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; text-align: center; }
-.add-card strong, .add-card small { display: block; }
-.add-card strong { font-weight: 800; }
-.add-card small { margin-top: .125rem; font-size: .8125rem; color: var(--text-2); }
-.add-card__plus { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: linear-gradient(135deg, #D8F6EA, #DCE9FF 55%, #E9E1FF); color: var(--primary); font-size: 1.375rem; transition: transform .35s var(--ease), background .2s, color .2s; }
-@container (min-width: 30rem) { .add-card__in { flex-direction: row; text-align: left; } }
-.add-card:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--primary); }
-@media (hover: hover) {
-    .add-card:hover { background: rgba(255, 255, 255, .85); border-color: rgba(47, 91, 222, .5); }
-    .add-card:hover .add-card__plus { transform: rotate(90deg); background: var(--g-brand); color: #fff; }
-}
+/* Debts: everybody has a colour of their own, and one record is a line rather than a page: who, what for, how much */
+.cards--two { --gap: .875rem; }
+@container (min-width: 37.5rem) { .cards--two { --cols: 1; } }
+@container (min-width: 44rem) { .cards--two { --cols: 2; } }
+@container (min-width: 95.75rem) { .cards--two { --cols: 3; } }
+.debt { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: .75rem .875rem; padding: .9375rem 1.375rem .9375rem .9375rem; }
+article.debt[class*=" c-"] { background: linear-gradient(100deg, color-mix(in srgb, var(--c) 24%, transparent), color-mix(in srgb, var(--c) 5%, transparent) 60%), var(--tile, #fff); }
+.debt__who { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 70%, #17204D)); color: #fff; font-size: 1.0625rem; font-weight: 800; letter-spacing: -.01em; box-shadow: 0 .5rem .875rem -.5rem var(--c); }
+.debt:is(.c-amber, .c-lime) > .debt__who { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 72%, #fff), var(--c)); color: #2F2A05; }
+.debt__name { flex: 1 1 7.5rem; min-width: 0; display: flex; flex-direction: column; gap: .125rem; font-size: .8125rem; line-height: 1.35; }
+.debt__name > * { text-wrap: balance; }
+.debt__name > a { font-size: 1.0625rem; }
+.debt__sum { margin-left: auto; font-size: 1.3125rem; font-weight: 800; letter-spacing: var(--tight); white-space: nowrap; }
+.debt__paid { flex: 1 0 100%; display: flex; align-items: center; gap: .875rem; font-size: .8125rem; color: var(--text-2); }
+.debt__paid > .progress { flex: 1; }
 /* An account's last 30 days along the bottom of its card */
 .acc-card__days { height: 3.75rem; margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)); border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; color: var(--c); }
 .acc-card__days .spark-line { height: calc(100% - .25rem); margin-top: .25rem; }
@@ -1167,7 +1194,7 @@ button.acc-card__open { display: block; max-width: 100%; padding: 0; border: 0; 
 [data-theme="dark"] .pick__row[aria-selected="true"] { background: rgba(120, 154, 255, .16); }
 [data-theme="dark"] .pick__row[aria-selected="true"].is-on { background: rgba(120, 154, 255, .25); }
 [data-theme="dark"] .pick__cell[aria-pressed="true"] { color: #fff; box-shadow: none; }
-[data-theme="dark"] .tabs, [data-theme="dark"] .month-switch { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .07); }
+[data-theme="dark"] :is(.tabs, .month-switch, .to-plan) { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .07); }
 [data-theme="dark"] .seg::before { background: #33406B; }
 [data-theme="dark"] .progress { background: rgba(255, 255, 255, .08); }
 [data-theme="dark"] .blocks i { background: rgba(255, 255, 255, .07); }
@@ -1182,8 +1209,6 @@ button.acc-card__open { display: block; max-width: 100%; padding: 0; border: 0; 
 [data-theme="dark"] .day-strip--expense [data-l="2"] { background: #96335F; }
 [data-theme="dark"] .day-strip--expense [data-l="3"] { background: #D04B7E; }
 [data-theme="dark"] .day-strip--expense [data-l="4"] { background: #FF8FB4; }
-[data-theme="dark"] .add-card { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .16); }
-[data-theme="dark"] .add-card__plus { background: linear-gradient(135deg, rgba(23, 191, 134, .3), rgba(45, 140, 240, .32) 55%, rgba(138, 92, 240, .38)); color: #fff; }
 [data-theme="dark"] .ring { background: conic-gradient(color-mix(in srgb, var(--c, var(--primary)) 55%, #0B1020), var(--c, var(--primary)) calc(var(--p) * 1%), rgba(255, 255, 255, .08) 0); }
 [data-theme="dark"] .empty__icon { --halo: rgba(120, 154, 255, .1); background: linear-gradient(135deg, rgba(23, 191, 134, .3), rgba(45, 140, 240, .3) 55%, rgba(138, 92, 240, .34)); }
 [data-theme="dark"] .heatmap__day[data-l="1"], [data-theme="dark"] .heatmap-legend i:nth-of-type(2) { background: #35213F; }
@@ -1429,8 +1454,14 @@ button.acc-card__open { display: block; max-width: 100%; padding: 0; border: 0; 
     .acc-card { --pad: 1.125rem; gap: .75rem; }
     .acc-card__days { height: 3.125rem; }
     .cards { --gap: .875rem; }
-    .add-card__in { flex-direction: row; text-align: left; }
-    .add-card__plus { width: 2.5rem; height: 2.5rem; }
+    .cards--two { --gap: .625rem; }
+    .debt { gap: .625rem .75rem; padding: .8125rem 1rem .8125rem .8125rem; }
+    .debt__who { width: 2.75rem; height: 2.75rem; font-size: 1rem; }
+    .debt__sum { font-size: 1.125rem; }
+    .to-plan { width: 100%; flex-direction: column; border-radius: 1.25rem; }
+    .to-plan > div { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; padding: .375rem .875rem; border-radius: 1rem; }
+    .to-plan dt { font-size: .8125rem; }
+    .to-plan dd { font-size: .9375rem; }
     .acc-card .icon-tile--lg { width: 2.75rem; height: 2.75rem; font-size: 1.375rem; border-radius: .875rem; }
     .acc-card__main ~ .row-between { justify-content: flex-start; gap: .125rem .875rem; }
     .acc-card__balance { --fs: 1.4375rem; }

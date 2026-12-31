@@ -34,7 +34,7 @@ export default {
     'An account with this email already exists. Sign in instead.': 'Sudah ada akun dengan email ini. Silakan masuk.',
     'Username': 'Username',
     'e.g. budi23': 'mis. budi23',
-    'Short and easy to type. Sign in with it instead of your email.': 'Pendek dan gampang diketik. Pakai ini untuk masuk, tidak perlu email.',
+    'Short and easy to type. You can sign in with it too.': 'Pendek dan gampang diketik. Bisa dipakai untuk masuk.',
     'Use 3 to 20 letters, numbers, dots, or underscores.': 'Pakai 3 sampai 20 huruf, angka, titik, atau garis bawah.',
     'That username is taken. Try another one.': 'Username itu sudah dipakai. Coba yang lain.',
     'That was taken just now. Try another one.': 'Baru saja dipakai orang lain. Coba yang lain.',

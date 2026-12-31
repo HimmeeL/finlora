@@ -7,7 +7,7 @@ import { html, type Html, type Put } from '../html.ts';
 import { dn, fmtDate, monthName, t, tn } from '../i18n.ts';
 import { firstNote, heatmap, monthHeatmap } from '../insights.ts';
 import { appPage } from '../layout.ts';
-import { money, moneyShort, pct } from '../money.ts';
+import { money, moneyAbout, moneyShort, pct } from '../money.ts';
 import { daysBetween, daysIn, monthBounds, parseYm, shiftMonth, today, yearMonth } from '../time.ts';
 import { amount, cardHead, emptyState, figure, icon, iconTile, monthSwitcher, paletteHex, paletteKey, progressBar, statMeta, tabs } from '../ui.ts';
 import { chart, sparkBars } from '../visuals.ts';
@@ -97,7 +97,7 @@ function figures(shown: Period, before: Period, now: Totals, old: Totals, months
     ${card(t('Income'), bars('income'), figure(money(now.income), 'text-income'), statMeta(versus(trend(now.income, old.income, true), old.income)))}
     ${card(t('Spending'), bars('expense'), figure(money(now.expense), 'text-expense'), statMeta(versus(trend(now.expense, old.expense, false), old.expense)))}
     ${card(t('Kept (net)'), figure(amount(now.net)), statMeta(now.savings_rate === null ? t('No income') : t('{pct} of income', { pct: pct(now.savings_rate) })))}
-    ${card(t('Average per day'), figure(money(shown.from <= today() ? now.expense / days : 0)), statMeta(tn(now.count, '{n} transaction', '{n} transactions')))}
+    ${card(t('Average per day'), figure(moneyAbout(shown.from <= today() ? now.expense / days : 0)), statMeta(tn(now.count, '{n} transaction', '{n} transactions')))}
 </div>`;
 }
 

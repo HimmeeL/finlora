@@ -111,10 +111,6 @@ export const callout = (tone: string, sign: string, what: Put, role = ''): Html 
 export const emptyState = (sign: string, title: string, body = '', action: Put = ''): Html =>
     html`<div class="empty"><span class="empty__icon">${icon(sign)}</span><h3 class="empty__title">${title}</h3>${body && html`<p class="empty__text">${body}</p>`}${action && html`<div class="empty__action">${action}</div>`}</div>`;
 
-/** The last one in a row of cards (.cards): opens the form for one more. fill: what the form starts with. */
-export const addCard = (title: string, hint: string, modal: string, fill?: object): Html =>
-    html`<button type="button" class="add-card" data-open="${modal}" data-title="${title}"${fill && html` data-fill="${JSON.stringify(fill)}"`}><span class="add-card__in"><span class="add-card__plus">${icon('plus')}</span><span><strong>${title}</strong><small>${hint}</small></span></span></button>`;
-
 /** A card with one figure: an icon (tone: its colour) and a name, then whatever belongs to it. */
 export const statCard = (tone: string, sign: string, name: string, ...rest: Put[]): Html =>
     html`<div class="card stat"><span class="stat__label"><span class="icon-tile icon-tile--sm is-${tone}">${icon(sign)}</span>${name}</span>${rest}</div>`;
@@ -156,16 +152,16 @@ export const field = (id: string, name: Put, input: Put, hint?: Put): Html =>
 export const optional = (name: string): Html => html`${name} <small>${t('(optional)')}</small>`;
 /** The amount a form is about: larger than other fields. */
 export const bigMoney = (id: string, name = 'amount'): Html =>
-    html`<div class="input-money input-money--lg"><span>Rp</span><input class="input" id="${id}" type="text" inputmode="numeric" autocomplete="off" name="${name}" data-money required></div>`;
+    html`<div class="input-money input-money--lg"><span>Rp</span><input class="input" id="${id}" type="text" inputmode="decimal" autocomplete="off" name="${name}" placeholder="0" data-money required></div>`;
 
 /** The eye in a password's field, which shows what is typed (app.ts). */
 export const eyed = (input: Html): Html =>
     html`<div class="password-field">${input}<button type="button" class="btn btn-ghost btn-icon btn-sm" data-toggle-password aria-label="${t('Show password')}">${icon('eye')}</button></div>`;
-/** A new password. The bars under it say how strong it is (app.ts). */
+/** A new password. The bars under it and the word beside its name say how strong it is (app.ts). */
 export const newPasswordField = (id: string, label: string, { name = id, error = '', focus = false } = {}): Html => html`<div class="field">
-        <label class="label" for="${id}">${label}</label>
+        <div class="row-between"><label class="label" for="${id}">${label}</label><span class="hint" data-strength-label></span></div>
         ${eyed(html`<input class="input${error && ' is-invalid'}" type="password" id="${id}" name="${name}" placeholder="${t('8+ characters')}" autocomplete="new-password" minlength="8" data-strength="${id}-meter" required${focus && html` autofocus`}>`)}
-        <div class="strength" id="${id}-meter"><i></i><i></i><i></i><i></i></div><span class="hint" data-strength-label></span>${error && html`<span class="error-text">${error}</span>`}
+        <div class="strength" id="${id}-meter"><i></i><i></i><i></i><i></i></div>${error && html`<span class="error-text">${error}</span>`}
     </div>`;
 /** The same password once more. */
 export const passwordAgain = (id: string, name = id): Html =>
@@ -199,7 +195,7 @@ export const iconPicker = (name: string, icons: string[], selected = icons[0]): 
 
 /** A field for an amount in rupiah. more: other attributes. */
 export const moneyInput = (name: string, value: number | null = null, more?: Html): Html =>
-    html`<div class="input-money"><span>Rp</span><input type="text" inputmode="numeric" autocomplete="off" class="input" name="${name}" value="${value !== null && moneyPlain(value)}" placeholder="0" data-money ${more}></div>`;
+    html`<div class="input-money"><span>Rp</span><input type="text" inputmode="decimal" autocomplete="off" class="input" name="${name}" value="${value !== null && moneyPlain(value)}" placeholder="0" data-money ${more}></div>`;
 
 // ---------------------------------------------------------------------------
 // Going through months and pages: the same address with another ?month= or ?page=

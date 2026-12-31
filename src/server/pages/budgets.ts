@@ -5,17 +5,17 @@ import { accountCurrency } from '../currency.ts';
 import { q, scalar, type Row } from '../db.ts';
 import { buttonForm, formDialog } from '../dialogs.ts';
 import {
-    budgetDaysLeft, budgetStatus, budgetTotals, categoriesFor, categoryEntries, categoryMonths, entryUrl, monthTotals, owned, sum, type Budget, type Movement,
+    budgetDaysLeft, budgetStatus, budgetTotals, categoriesFor, categoryEntries, categoryMonths, entryUrl, moneyToPlan, monthTotals, owned, sum, type Budget, type MoneyPlan, type Movement,
 } from '../finance.ts';
 import { csrfField, flash, handleForm, saveOnce } from '../forms.ts';
 import { each, eachAsync, html, type Html } from '../html.ts';
 import { dn, fmtDayMonth, monthName, t, tn } from '../i18n.ts';
 import { appPage } from '../layout.ts';
 import { money, moneyShort, NBSP, pct, round } from '../money.ts';
-import { dayOf, daysIn, parseYm, shiftMonth, today, ym, yearMonth } from '../time.ts';
+import { dayOf, daysIn, monthBounds, parseYm, shiftMonth, today, ym, yearMonth } from '../time.ts';
 import { amountTyped } from '../typed.ts';
 import {
-    addCard, amount, amountNote, badge, bigMoney, callout, cardHead, emptyState, field, figure, heroCard, icon, iconTile, monthSwitcher, optionLook, options, paletteKey, progressBar,
+    amount, amountNote, badge, bigMoney, callout, cardHead, emptyState, field, figure, heroCard, icon, iconTile, monthSwitcher, optionLook, options, paletteKey, progressBar,
 } from '../ui.ts';
 
 // ---------------------------------------------------------------------------
@@ -73,6 +73,7 @@ export async function budgets(): Promise<Html> {
     const all = await budgetStatus(uid, year, month), its = budgetTotals(all), now = ym(year, month) === ym(...yearMonth());
     const shown: Shown = { year, month, name: `${monthName(month)} ${year}`, now, daysLeft: budgetDaysLeft(year, month), over: now ? dayOf() / daysIn() * 100 : null, to };
     const without = (await monthTotals(uid, year, month)).expense - its.spent;
+    const plan = ym(year, month) < ym(...yearMonth()) ? null : await moneyToPlan(uid, all, monthBounds(year, month)[1]);   // (a month that is over isn't planned any more)
     // Six months of spending per category: the three before this one say what is usual, and rounded up that is a suggestion.
     const spending = await categoryMonths(uid, 6, year, month), usual = new Map([...spending].map(([id, months]) => [id, sum([...months.values()].slice(2, 5)) / 3]));
     const about = (id: number): number => Math.ceil((usual.get(id) ?? 0) / 10_000) * 10_000;
@@ -84,7 +85,7 @@ export async function budgets(): Promise<Html> {
         title: t('Budgets'), active: 'budgets', subtitle: t('Spending limits per category, every month'),
         actions: html`${buttonForm({ action: 'copy' }, html`<button class="btn btn-secondary" type="submit">${icon('copy')} ${t('Copy last month')}</button>`, { inline: true, to })}${add}`,
     }, html`
-<div class="row-between wrap">${monthSwitcher(year, month)}</div>
+<div class="row-between wrap">${monthSwitcher(year, month)}${plan && plan.ready > 0 && toPlan(plan)}</div>
 
 ${all.length > 0 && heroCard(html`${badge(shown.name, 'glass', 'chart-donut')}
             ${figure(money(Math.max(0, its.remaining)), 'stat__value--lg num', 'div')}
@@ -102,7 +103,6 @@ ${!all.length && html`<div class="card">${emptyState('chart-donut', t('No budget
 
 <div class="cards-box"><div class="cards">
     ${all.map((b) => budgetCard(b, shown))}
-    ${all.length > 0 && addCard(t('New budget'), t('A limit for one more category'), 'budget-modal')}
 </div></div>
 
 ${ideas.length > 0 && html`<div class="card card--warm">
@@ -118,15 +118,26 @@ ${ideas.length > 0 && html`<div class="card card--warm">
     </div>
 </div>`}
 
-<form method="post" id="budget-delete" action="${to}">${csrfField()}<input type="hidden" name="action" value="delete"></form>
+<form method="post" id="budget-delete" action="${to}" hidden>${csrfField()}<input type="hidden" name="action" value="delete"></form>
 ${await eachAsync(all, (b) => details(uid, b, shown, spending.get(b.category_id), usual.get(b.category_id) ?? 0, entries.get(b.category_id)!))}
-${budgetDialog(shown, categories, about)}`);
+${budgetDialog(shown, categories, about, plan && plan.ready > 0 ? plan.free : null)}`);
+}
+
+/** The money that is there, less what is promised already: the rest is what the next budget can come from. */
+function toPlan({ ready, budgeted, scheduled, due, free }: MoneyPlan): Html {
+    const promised = ([[t('Still budgeted'), budgeted], [t('Scheduled'), scheduled], [t('Debts due'), due]] as [string, number][]).filter(([, n]) => n > 0);
+    return html`<dl class="to-plan num">
+    <div data-tip="${t('Bank, e-wallet and cash. Investments are not counted.')}"><dt>${t('Your money now')}</dt><dd>${money(ready)}</dd></div>${promised.map(([name, n]) => html`
+    <div><dt>${name}</dt><dd>${money(-n)}</dd></div>`)}${promised.length > 0 && html`
+    <div class="${free < 0 ? 'is-short' : 'is-free'}"><dt>${t(free < 0 ? 'Short by' : 'Not planned yet')}</dt><dd>${money(Math.abs(free))}</dd></div>`}
+</dl>`;
 }
 
 /** The buttons of a budget, on its card and in its details: change it, remove it. */
 const editButton = (b: Budget, look: string): Html => html`<button type="button" class="btn ${look}" data-open="budget-modal" data-title="${t('Edit budget')}" data-fill="${JSON.stringify({ id: b.id, category_id: b.category_id, amount: b.amount })}">${icon('pencil')} ${t('Edit')}</button>`;
 const removeButton = (b: Budget, look = '', text = ''): Html => html`<button type="submit" class="btn btn-danger-ghost${look}" form="budget-delete" name="id" value="${b.id}" data-confirm="${t('Remove the {name} budget? Your transactions stay.', { name: dn(b.name) })}"${!text && html` aria-label="${t('Remove')}"`}>${icon('trash')}${text && ` ${text}`}</button>`;
-const stateBadge = ({ state }: Budget): Html => state === 'over' ? badge(t('Over'), 'expense', 'alert-circle') : state === 'warning' ? badge(t('Careful'), 'warning', 'alert-triangle') : badge(t('On track'), 'income', 'check');
+const stateBadge = ({ state, remaining }: Budget): Html => state === 'over' ? badge(t('Over'), 'expense', 'alert-circle')
+    : state === 'warning' ? badge(t(remaining ? 'Careful' : 'Limit reached'), 'warning', 'alert-triangle') : badge(t('On track'), 'income', 'check');
 
 const budgetCard = (b: Budget, { now, over }: Shown): Html => html`<article class="card card__body stack budget-card acc-card--link c-${paletteKey(b.color)}" data-key="b${b.id}">
         <div class="row">
@@ -208,9 +219,10 @@ function monthBars(months: Map<string, number>, b: Budget, now: string): Html {
                 </div>`;
 }
 
-const budgetDialog = ({ name, to }: Shown, categories: Row[], about: (id: number) => number): Html => formDialog({
+/** free: the money that no plan needs yet. */
+const budgetDialog = ({ name, to }: Shown, categories: Row[], about: (id: number) => number, free: number | null): Html => formDialog({
     id: 'budget-modal', title: t('New budget'), about: html`${t('For {month}', { month: name })}`, does: 'save', ids: ['id'], small: true, to,
 }, html`${field('b-cat', t('Category'), html`<select class="select" id="b-cat" name="category_id" required>${options(categories.map((c) => ({
     value: c.id, label: dn(c.name) + (about(c.id) > 0 ? ' · ' + t('avg {amount}', { amount: moneyShort(about(c.id)) }) : ''), look: optionLook(c.icon, c.color),
 })), '', t('Choose a category'))}</select>`)}
-                ${field('b-amount', t('Monthly limit'), bigMoney('b-amount'))}`);
+                ${field('b-amount', t('Monthly limit'), bigMoney('b-amount'), free !== null && t(free < 0 ? 'Your plans already need {amount} more than you have.' : '{amount} of your money is not planned yet.', { amount: money(Math.abs(free)) }))}`);

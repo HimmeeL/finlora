@@ -7,11 +7,9 @@ Active Settled Cancelled
 KR
 Kak Rina
 Borrowed for semester fee
-Jan 17
+Due 17 Jan
 Rp 1.500.000
 25% paid of Rp 2 jt
-Due in 20 days
-New record Record a loan to track partial payments, due dates and what is left.
 New debt or receivable
 I borrowed
 I lent

@@ -19,7 +19,6 @@ export default {
     // The page
     'Money put aside for the things that matter': 'Uang yang disisihkan untuk hal-hal penting',
     'New goal': 'Target baru',
-    'What will you save for next?': 'Mau menabung untuk apa lagi?',
     'Total saved': 'Total tabungan',
     'across {n} goal': 'di {n} target',
     'across {n} goals': 'di {n} target',

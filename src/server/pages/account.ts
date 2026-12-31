@@ -41,7 +41,7 @@ export async function account(): Promise<Html> {
     ${cardHead(t('Balance, last 90 days'), { sign: 'chart-line' })}
     <div class="card__body"><div class="chart-box chart-box--sm">${chart('chart-balance', t('Balance over the last 90 days'), {
         type: 'line', cur, labels: [...days.keys()].map(fmtDayMonth),
-        datasets: [{ label: t('Balance'), data: [...days.values()].map((n) => round(n, cur === 'IDR' ? 0 : 8)), color: 'balance', fill: true }],
+        datasets: [{ label: t('Balance'), data: [...days.values()].map((n) => round(n, cur === 'IDR' ? 2 : 8)), color: 'balance', fill: true }],
     })}</div></div>
 </div>
 

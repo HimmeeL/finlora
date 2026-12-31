@@ -7,7 +7,7 @@ Full name
 (field)
 Username
 (field)
-Short and easy to type. Sign in with it instead of your email.
+Short and easy to type. You can sign in with it too.
 Email
 (field)
 Password

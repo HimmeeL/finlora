@@ -95,7 +95,7 @@ ${heroCard(html`<div class="row wrap">${badge(t(owe ? 'You owe' : 'Owes you'), '
     ])}
 
 <div class="row wrap detail-actions">
-    ${status === 'active' && html`<button type="button" class="btn btn-primary" data-open="entry-modal" data-fill="${JSON.stringify({ kind: 'payment', amount: d.remaining })}">${icon('cash')} ${t(owe ? 'Record a repayment' : 'Record money received')}</button>
+    ${status === 'active' && html`<button type="button" class="btn btn-primary" data-open="entry-modal" data-fill="${JSON.stringify({ kind: 'payment' })}">${icon('cash')} ${t(owe ? 'Record a repayment' : 'Record money received')}</button>
     <button type="button" class="btn btn-secondary" data-open="entry-modal" data-fill="${JSON.stringify({ kind: 'addition' })}">${icon('plus')} ${t(owe ? 'Borrowed more' : 'Lent more')}</button>`}
     <button type="button" class="btn btn-ghost" data-open="edit-modal" data-fill="${JSON.stringify({ person_name: name, description: d.description ?? '', due_date: d.due_date ?? '' })}">${icon('pencil')} ${t('Edit details')}</button>
     ${status !== 'settled' && buttonForm({ action: 'cancel' }, html`<button class="btn btn-ghost" type="submit">${icon(status === 'cancelled' ? 'restore' : 'ban')} ${t(status === 'cancelled' ? 'Reactivate' : 'Cancel / forgive')}</button>`,

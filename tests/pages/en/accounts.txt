@@ -50,7 +50,6 @@ Rp 579.000
 Rp 600 rb
 Rp 577 rb
 this month
-New account Bank, e-wallet, cash or investment
 New account
 Name
 Type

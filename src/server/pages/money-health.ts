@@ -5,7 +5,7 @@ import { t, th } from '../i18n.ts';
 import { netWorth } from '../finance.ts';
 import { financialHealth, WEEK, type Health, type HealthPart } from '../insights.ts';
 import { appPage } from '../layout.ts';
-import { digits, money, round } from '../money.ts';
+import { digits, money, moneyAbout, round } from '../money.ts';
 import { badge, cardHead, emptyState, field, figure, icon, moneyInput, progressBar } from '../ui.ts';
 import { gauge, monthBlocks } from '../visuals.ts';
 
@@ -86,10 +86,10 @@ const cushionCard = ({ average, cushion }: Health, atHand: number): Html => html
         <div class="card__body stack">${cushion === null ? emptyState('shield-check', t('Not known yet'), t('After a week of notes you see here how long your money would last.')) : html`
             <div>
                 <span class="text-xs text-3 fw-600">${t('Recommended (6 months of spending)')}</span>
-                ${figure(money(average.expense * 6), '', 'div')}
+                ${figure(moneyAbout(average.expense * 6), '', 'div')}
             </div>
             ${monthBlocks(cushion)}
             <div class="row-between text-sm"><span class="text-2">${t('You have {amount}', { amount: money(atHand) })}</span><span class="fw-700">${t('{n} months', { n: digits(cushion, 1) })}</span></div>
-            <p class="text-sm text-2">${th('Average spending is about {expense} a month and income about {income}.', { expense: html`<strong>${money(average.expense)}</strong>`, income: html`<strong>${money(average.income)}</strong>` })}</p>`}
+            <p class="text-sm text-2">${th('Average spending is about {expense} a month and income about {income}.', { expense: html`<strong>${moneyAbout(average.expense)}</strong>`, income: html`<strong>${moneyAbout(average.income)}</strong>` })}</p>`}
         </div>
     </div>`;

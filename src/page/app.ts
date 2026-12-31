@@ -77,9 +77,12 @@ import { $, $$, target } from './lib/dom';
     // ---- Money formatting ---------------------------------------------------
     const nf = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
     const NBSP = '\u00A0';   // "Rp" never stays behind on the line before its number (as in src/server/money.ts)
+    const dec = (n: number, min: number, max: number) => new Intl.NumberFormat('id-ID', { minimumFractionDigits: min, maximumFractionDigits: max }).format(Math.abs(n));
+    /** Rupiah has its two decimals (sen) only where there are any, like on the server: "1.250.000", "1.250,50". */
+    const rupiah = (n: number) => { const v = Number(Math.abs(n).toFixed(2)); return dec(v, Number.isInteger(v) ? 0 : 2, 2); };
     function rp(n: number | string) {
-        const v = Math.round(Number(n) || 0);
-        return (v < 0 ? '-Rp' : 'Rp') + NBSP + nf.format(Math.abs(v));
+        const v = Number(n) || 0, text = rupiah(v);
+        return (v < 0 && text !== '0' ? '-Rp' : 'Rp') + NBSP + text;
     }
     function rpShort(n: number | string) {
         const v = Number(n) || 0, a = Math.abs(v), s = (v < 0 ? '-Rp' : 'Rp') + NBSP;
@@ -104,24 +107,18 @@ import { $, $$, target } from './lib/dom';
         }
         el.style.setProperty('--ems', (digits * .575 + marks * .39 + spaces * .21 + rp * .85 + (text.length - digits - marks - spaces - 2 * rp) * .74).toFixed(2));
     }
-    function parseRp(str: string | null | undefined) {
-        const d = String(str ?? '').replace(/\D+/g, '');
-        return d === '' ? 0 : parseInt(d.slice(0, 12), 10);
-    }
+    const parseRp = (text: string | null | undefined) => parseAmount(text ?? '', 'IDR') ?? 0;
 
-    // Other currencies: [fewest decimals shown, most shown, most typed] per code, from CURRENCIES in
+    // The currencies: [fewest decimals shown, most shown, most typed] per code, from CURRENCIES in
     // src/server/currency.ts. Numbers are written the Indonesian way everywhere: 1.234,56.
-    let CUR: Record<string, [number, number, number]> = {};
+    const CUR: Record<string, [number, number, number]> = { IDR: [0, 2, 2] };
     try {
-        CUR = JSON.parse($('meta[name="currencies"]')?.content || '{}') || {};
-    } catch (e) {
-        CUR = {};
-    }
+        Object.assign(CUR, JSON.parse($('meta[name="currencies"]')?.content || '{}'));
+    } catch (e) { /* only rupiah, then */ }
     const curOf = (input: HTMLInputElement): string => (CUR[input.dataset.cur!] ? input.dataset.cur! : 'IDR');
-    const wholeOnly = (cur: string) => !CUR[cur]?.[2];   // rupiah, yen, ...: no decimals
-    const dec = (n: number, min: number, max: number) => new Intl.NumberFormat('id-ID', { minimumFractionDigits: min, maximumFractionDigits: max }).format(Math.abs(n));
+    const wholeOnly = (cur: string) => !CUR[cur]?.[2];   // yen, won, ...: no decimals
     /** The bare number as it stands in a field, with every decimal that counts. */
-    const plain = (n: number, cur: string) => (cur === 'IDR' ? nf.format(Math.round(Math.abs(n))) : dec(n, 0, CUR[cur][2]));
+    const plain = (n: number, cur: string) => (cur === 'IDR' ? rupiah(n) : dec(n, 0, CUR[cur][2]));
     /** For reading: "Rp 25.000", "US$ 12,50", "0,0125 BTC" (like curMoney() on the server). */
     function money(n: number, cur: string) {
         if (!CUR[cur] || cur === 'IDR') return rp(n);
@@ -131,15 +128,15 @@ import { $, $$, target } from './lib/dom';
     }
     /** A whole typed or pasted amount as a number, read like parseAmount() on the server; null when it can't be. */
     function parseAmount(text: string, cur: string) {
-        if (wholeOnly(cur)) return /\d/.test(text) ? parseRp(text) : null;
-        const s = String(text ?? '').replace(/[^\d.,]+/g, '');
+        if (wholeOnly(cur)) return /\d/.test(text) ? parseInt(text.replace(/\D+/g, '').slice(0, 12), 10) : null;
+        const s = text.replace(/[^\d.,]+/g, '').replace(/[.,]+$/, '');
         if (!/\d/.test(s)) return null;
         const dots = s.split('.').length - 1, commas = s.split(',').length - 1;
         let sep = '';
         if (dots && commas) {
             sep = s.lastIndexOf('.') > s.lastIndexOf(',') ? '.' : ',';
             if (s.split(sep).length > 2) return null;
-        } else if (dots && /^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
+        } else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s) || (CUR[cur][2] < 3 && /^[1-9]\d{0,2}(,\d{3})+$/.test(s))) {
             sep = '';
         } else if (dots + commas > 1) {
             return null;
@@ -163,8 +160,14 @@ import { $, $$, target } from './lib/dom';
         input.value = n === null ? '' : plain(n, now);
     }
 
-    /** An amount with decimals (dollars, crypto) while typing. ev: the input event (which key it was). */
-    function formatForeignInput(input: HTMLInputElement, cur: string, ev: InputEvent) {
+    let byPoint = false;   // the decimal sign in this field was typed as a point
+    document.addEventListener('focusin', () => { byPoint = false; });
+    /**
+     * An amount with decimals while typing. ev: the input event (which key it was). In rupiah a point can mean two things: somebody
+     * groups thousands by hand ("12.500"), or it is the decimal sign of this keyboard ("12500.75"). It is a decimal sign until a
+     * third digit follows it: three can't be sen, so then it did group thousands.
+     */
+    function formatDecimals(input: HTMLInputElement, cur: string, ev: InputEvent) {
         let text = input.value;
         let caret = input.selectionStart ?? text.length;
         const data = ev?.data || '';
@@ -173,13 +176,20 @@ import { $, $$, target } from './lib/dom';
         if (key === '.' || key === ',') {
             // The key just pressed is the decimal sign, whichever one this keyboard has. Only one counts.
             const rest = text.slice(0, caret - 1) + text.slice(caret);
-            if (rest.includes(',')) { text = rest; caret -= 1; } else { text = text.slice(0, caret - 1) + ',' + text.slice(caret); }
+            if (rest.includes(',')) { text = rest; caret -= 1; } else { text = text.slice(0, caret - 1) + ',' + text.slice(caret); byPoint = key === '.' && cur === 'IDR'; }
         } else if (!key && !/^delete/.test(ev?.inputType || '')) {
             const n = parseAmount(text, cur);   // pasted, or filled in by the browser
             text = n === null ? '' : plain(n, cur);
             caret = text.length;
+            byPoint = false;
         }
-        const comma = text.indexOf(',');
+        let comma = text.indexOf(',');
+        if (byPoint && comma >= 0 && text.slice(comma).replace(/\D+/g, '').length > 2) {
+            text = text.slice(0, comma) + text.slice(comma + 1);
+            if (caret > comma) caret -= 1;
+            comma = -1;
+            byPoint = false;
+        }
         const typed = (comma < 0 ? text : text.slice(0, comma)).replace(/\D+/g, '');
         const whole = typed.replace(/^0+(?=\d)/, '');
         const rest = comma < 0 ? '' : ',' + text.slice(comma).replace(/\D+/g, '').slice(0, CUR[cur][2]);
@@ -195,7 +205,7 @@ import { $, $$, target } from './lib/dom';
     }
 
     function formatMoneyInput(input: HTMLInputElement, ev: InputEvent) {
-        if (!wholeOnly(curOf(input))) return formatForeignInput(input, curOf(input), ev);
+        if (!wholeOnly(curOf(input))) return formatDecimals(input, curOf(input), ev);
         const before = input.value;
         const caretFromEnd = before.length - (input.selectionStart ?? before.length);
         const digits = before.replace(/\D+/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
@@ -679,7 +689,7 @@ import { $, $$, target } from './lib/dom';
         if (!page || !('ResizeObserver' in window)) return;
         const root = document.documentElement;
         // The cards and lines themselves, not the rows and columns that only hold them
-        const blocks = (el: Element): HTMLElement[] => Array.from(el.children as Iterable<HTMLElement>).flatMap((k) => (k.matches('.grid, .stack, .row-between') ? blocks(k) : [k]));
+        const blocks = (el: Element): HTMLElement[] => Array.from(el.children as Iterable<HTMLElement>).flatMap((k) => (k.matches(':is(.grid, .stack, .row-between, .cards-box, .cards):not(.card)') ? blocks(k) : [k]));
         // From the layout, not from what is on the screen now: cards may still be sliding in.
         const place = (el: HTMLElement) => {
             let x = 0;
@@ -845,7 +855,7 @@ import { $, $$, target } from './lib/dom';
         const hint = $('[data-rp-hint]', form);
         if (hint) {
             hint.hidden = across || from.cur === 'IDR' || !(n > 0) || !from.rate;
-            hint.textContent = hint.hidden ? '' : '≈ ' + rp(n * from.rate);
+            hint.textContent = hint.hidden ? '' : '≈ ' + rp(Math.round(n * from.rate));
         }
     }
     document.addEventListener('change', (e) => {
@@ -879,7 +889,7 @@ import { $, $$, target } from './lib/dom';
         const chip = target(e).closest('[data-quick-amount]');
         if (!chip) return;
         const input = chip.closest('.field')!.querySelector('input[data-money]')!;
-        input.value = nf.format(parseRp(input.value) + parseInt(chip.dataset.quickAmount!, 10));
+        input.value = plain(parseRp(input.value) + Number(chip.dataset.quickAmount), 'IDR');
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.focus();
     });
@@ -1147,7 +1157,7 @@ import { $, $$, target } from './lib/dom';
             face.lastChild!.textContent = NBSP + nf.format(Math.round(from + (to - from) * (1 - (1 - x) ** 4)));
             if (x < 1) requestAnimationFrame(step); else still();
         };
-        requestAnimationFrame(step);
+        step(0);   // the old amount at once; the time runs from the first frame on
     }
     rollOn();
     document.addEventListener('page:renewed', rollOn);

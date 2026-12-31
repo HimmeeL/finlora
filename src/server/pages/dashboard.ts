@@ -12,7 +12,7 @@ import { hyperliquidBalance } from '../hyperliquid.ts';
 import { dn, fmtDate, fmtDay, fmtDayMonth, lang, monthName, t, th, tn } from '../i18n.ts';
 import { financialHealth, monthOutlook, spendingInsights, type Insight, type Outlook } from '../insights.ts';
 import { appPage } from '../layout.ts';
-import { money, moneyShort, pct, round } from '../money.ts';
+import { money, moneyAbout, moneyShort, pct, round } from '../money.ts';
 import { session } from '../session.ts';
 import { addMonths, daysUntil, hourNow, monthBounds, today, yearMonth } from '../time.ts';
 import { allLink, amount, badge, cardHead, emptyState, figure, figureEms, icon, iconTile, paletteHex, paletteKey, progressBar, smallRp, statCard, statMeta } from '../ui.ts';
@@ -42,7 +42,7 @@ export async function dashboard(): Promise<Html> {
 
     // The balance rolls on from what it was when this page last showed it (app.ts).
     const s = session(), rollFrom = s.shownBalance?.[uid] ?? 0;
-    s.shownBalance = { [uid]: round(worth.money) };
+    s.shownBalance = { [uid]: round(worth.money, 2) };
 
     const days = budgetDaysLeft(year, month), perDay = budgets.length && days > 0 ? Math.max(0, budgetTotals(budgets).remaining) / days : null;
     const change = before.expense > 0 ? (so.expense - before.expense) / before.expense * 100 : null;
@@ -95,7 +95,7 @@ ${onPhone() && html`<div class="card card--warm hint-card hint-card--short only-
     ${statCard('income', 'arrow-down-left', t('Income this month'), bars('income'), figure(money(so.income), 'text-income'), statMeta(tn(so.incomes, '{n} transaction so far', '{n} transactions so far')))}
     ${statCard('expense', 'arrow-up-right', t('Spending this month'), bars('expense'), figure(money(so.expense), 'text-expense'), statMeta(change === null ? t('Nothing to compare yet')
         : html`<span class="trend ${change > 0 ? 'trend--bad' : 'trend--good'}">${icon(change > 0 ? 'trending-up' : 'trending-down')}${pct(Math.abs(change))}</span> ${t('vs same day last month')}`))}
-    ${statCard('warning', 'coin', t('Safe to spend per day'), sparkDays(), figure(perDay === null ? '-' : money(perDay)), statMeta(perDay !== null ? tn(days, 'from budgets · {n} day left', 'from budgets · {n} days left')
+    ${statCard('warning', 'coin', t('Safe to spend per day'), sparkDays(), figure(perDay === null ? '-' : moneyAbout(perDay)), statMeta(perDay !== null ? tn(days, 'from budgets · {n} day left', 'from budgets · {n} days left')
         : th('{link} to see this', { link: html`<a href="/budgets">${t('Set budgets')}</a>` })))}
 </div>
 
@@ -154,7 +154,7 @@ function worthCard(line: { label: string; date: string; net: number }[], lastMon
             ${some ? html`<div class="chart-box">${chart('chart-worth', title, {
                 type: 'line', fit: true, labels: line.map((p) => p.label), titles: line.map((p) => fmtDate(p.date)),
                 notes: steps.map((n, i) => i ? t(n >= 0 ? '{amount} more than a month earlier' : '{amount} less than a month earlier', { amount: size(n) }) : ''),   // in the tooltip of each month
-                datasets: [{ label: t('Net worth'), data: line.map((p) => round(p.net)), color: 'balance', fill: true }],
+                datasets: [{ label: t('Net worth'), data: line.map((p) => round(p.net, 2)), color: 'balance', fill: true }],
             })}</div>
                 <table class="sr-only"><tbody>${line.map((p) => html`<tr><th scope="row">${fmtDate(p.date)}</th><td>${money(p.net)}</td></tr>`)}</tbody></table>`
                 : emptyState('chart-line', t('Your line starts this month'), t('Every month adds a point: what you have, minus what you owe.'))}

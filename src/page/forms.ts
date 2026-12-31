@@ -778,10 +778,10 @@ interface Answer {
         const from = $<HTMLSelectElement>('#tx-account');
         if (!key || !from || !meta('remembered')) { indexedDB.deleteDatabase('finote'); return; }
         const decimals = JSON.parse(meta('currencies') || '{}');
-        const options = (sel: string) => $$<HTMLOptionElement>(sel + ' option').filter((o) => o.value);
+        const options = (sel: string) => $$<HTMLOptionElement>(sel + ' option').filter((o) => o.value), curOf = (o: HTMLOptionElement) => o.dataset.cur || 'IDR';
         const mine = {
             who, key, url: addressOf(from.form!),
-            accounts: options('#tx-account').map((o) => [o.value, o.textContent.split(' · ').slice(0, -1).join(' · '), o.dataset.cur || 'IDR', decimals[o.dataset.cur!]?.[2] || 0]),
+            accounts: options('#tx-account').map((o) => [o.value, o.textContent.split(' · ').slice(0, -1).join(' · '), curOf(o), decimals[curOf(o)]?.[2] || 0]),
             categories: options('#tx-category').map((o) => [o.value, o.dataset.type, o.textContent]),
         };
         const ask = indexedDB.open('finote', 1);

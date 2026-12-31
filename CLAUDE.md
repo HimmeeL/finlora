@@ -24,13 +24,16 @@ situsnya di Render. Susunan foldernya ada di `README.md`, bagian *Try it, change
 6. Setiap rilis: naikkan `VERSION` dan `RELEASED` di `src/server/config.ts` dan versi di `package.json`, tambah satu baris di
    tabel *Versions* di `README.md`, dan pastikan aplikasi HP dan Windows tetap sama dengan situs. Folder kerja, `git push`,
    dan pemeriksaan sesudahnya selalu di repo Finlora, bukan di repo Finote.
-7. Setelah push, lihat hasil pemeriksaan otomatis di GitHub (`.github/workflows/check.yml`). Kalau merah, perbaiki dulu. Kalau
-   hijau: Render → finlora → *Manual Deploy* → *Deploy latest commit*, selama Render belum merilis sendiri.
+7. Push dulu sebagai cabang dan tunggu pemeriksaan otomatis di GitHub (`.github/workflows/check.yml`). Kalau merah, perbaiki.
+   Kalau hijau, commit yang sama dikirim ke `main`: Render merilisnya sendiri dalam kira-kira satu menit. Kalau tidak:
+   Render → finlora → *Manual Deploy* → *Deploy latest commit*. Sesudahnya buka situsnya dan pastikan versinya benar.
 
 ## Kode
 
 - **Hitungan uang hanya di `src/server/finance.ts`**, dan aturan mencatatnya di `entries.ts`. Saldo tidak pernah disimpan, selalu
   dihitung dari riwayat. Halaman tidak pernah menghitung sendiri.
+- **Rupiah punya dua desimal (sen)**, dan tampil hanya kalau ada: `money()`. Hasil hitungan seperti rata-rata selalu bulat
+  (`moneyAbout()`), dan selisih dihitung dengan `minus()`: 0,3 - 0,1 harus tepat 0,2.
 - Setiap query memakai prepared statement (`db.ts`) dan menyebut pemiliknya (`user_id = ?`).
 - Halaman ditulis dengan `` html`...` `` (`html.ts`): apa pun yang dimasukkan ke dalamnya otomatis aman. Jangan menyusun HTML
   dari teks biasa, dan pakai `raw()` hanya untuk teks buatan sendiri.
@@ -60,6 +63,8 @@ situsnya di Render. Susunan foldernya ada di `README.md`, bagian *Try it, change
   Finlora. Daftar baru cukup diberi `class="select"`, ikon pilihannya lewat `optionLook()` (`src/page/pick.ts`).
   Formulir di layar "tidak ada koneksi" punya versi kecilnya sendiri di `src/sw/sw.ts`.
 - Halaman yang sudah muat tidak boleh punya scrollbar, dan tidak boleh bisa digeser ke samping.
+- Tidak ada kotak putus-putus "tambah satu lagi" di antara kartu: tombolnya sudah ada di atas halaman. Form pembayaran tidak
+  mengisi jumlahnya sendiri, mulainya selalu 0.
 - Ukuran memakai `rem`, dari HP kecil sampai monitor 4K.
 - Animasi boleh berjalan terus kalau ringan: hanya digeser atau dipudarkan, dikerjakan kartu grafis (`move()` di `app.ts`), dan
   mengikuti setiap gambar layar (60, 120, atau lebih per detik). Cahaya yang lembut dan pelan cukup 30 langkah per detik

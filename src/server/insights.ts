@@ -3,9 +3,8 @@
  * spending. Nothing here writes anything, and every figure comes from finance.ts.
  */
 import { perRequest } from './ctx.ts';
-import { accountCurrencies } from './currency.ts';
 import { row, rows, scalar, type Row } from './db.ts';
-import { budgetStatus, categoryBreakdown, dailyExpense, debtsWithBalance, debtTotals, ledgerSql, monthlySeries, netWorth, periodTotals, sum } from './finance.ts';
+import { budgetStatus, categoryBreakdown, dailyExpense, debtTotals, dueUntil, monthlySeries, netWorth, periodTotals, scheduledUntil, sum } from './finance.ts';
 import { each, html, type Html } from './html.ts';
 import { dayNameShort, dn, fmtDate, t, th, tn } from './i18n.ts';
 import { digits, money, moneyShort, NBSP, pct, round } from './money.ts';
@@ -125,12 +124,9 @@ export async function monthOutlook(uid: number): Promise<Outlook> {
     const now = today(), day = dayOf(), [year, month] = yearMonth(), [from, to] = monthBounds(year, month), days = daysIn() - day;
     const so = await periodTotals(uid, from, now);
 
-    // Written down already for the coming days (a transfer is on both sides, so it adds up to nothing)
-    const [ledger, params] = await ledgerSql(uid), plan = { income: 0, expense: 0, savings: 0, other: 0 };
-    for (const r of await rows(`SELECT l.kind, SUM(${(await accountCurrencies(uid)).size ? 'l.rp' : 'l.delta'}) AS total FROM (${ledger}) l
-              WHERE l.date > ? AND l.date <= ? AND l.src <> 'transfer' GROUP BY l.kind`, [...params, now, to])) {
-        plan[r.kind === 'income' || r.kind === 'expense' ? r.kind as 'income' | 'expense' : r.kind.startsWith('savings') ? 'savings' : 'other'] += r.total;
-    }
+    // Written down already for the coming days
+    const plan = { income: 0, expense: 0, savings: 0, other: 0 };
+    for (const [kind, total] of await scheduledUntil(uid, to)) plan[kind === 'income' || kind === 'expense' ? kind : kind.startsWith('savings') ? 'savings' : 'other'] += total;
 
     // What usually still happens in these days: the same days of the last three months in which Finlora was used
     const first = await firstNote(uid);
@@ -163,8 +159,7 @@ export async function monthOutlook(uid: number): Promise<Outlook> {
     const guess = (n: number): number => Math.max(0, round(n, n >= 1_000_000 ? -4 : -3));
     const income = { planned: plan.income, usual: guess(usualIn - plan.income) }, spending = { planned: -plan.expense, usual: guess(usualOut + plan.expense) };
 
-    const due = (await debtsWithBalance(uid, { status: 'active' })).filter((d) => d.due_date && d.due_date <= to);
-    const debts = sum(due.filter((d) => d.type === 'debt').map((d) => d.remaining)), owed = sum(due.filter((d) => d.type === 'receivable').map((d) => d.remaining));
+    const { debts, owed } = await dueUntil(uid, to);
     const { money: balance } = await netWorth(uid);
     return {
         now: balance, to, days, income, spending, savings: -plan.savings, other: plan.other, debts, owed, basis, months: like.length,

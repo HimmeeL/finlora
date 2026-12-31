@@ -83,7 +83,7 @@ export async function entryDialog(uid: number, changes: boolean): Promise<Html> 
 
     const amount = html`<div class="field">
                     <label class="label" for="tx-amount">${t('Amount')}</label>
-                    <div class="input-money input-money--lg"><span>Rp</span><input class="input" id="tx-amount" type="text" inputmode="numeric" autocomplete="off" name="amount" placeholder="0" data-money required></div>
+                    <div class="input-money input-money--lg"><span>Rp</span><input class="input" id="tx-amount" type="text" inputmode="decimal" autocomplete="off" name="amount" placeholder="0" data-money required></div>
                     <div class="chips chips--amounts">${[10_000, 25_000, 50_000, 100_000, 500_000].map((n) =>
         html`<button type="button" class="chip" data-quick-amount="${n}">+${moneyShort(n).replace('Rp' + NBSP, '')}</button>`)}</div>
                     ${foreign && html`<span class="hint num" data-rp-hint hidden></span>`}

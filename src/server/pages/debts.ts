@@ -4,16 +4,15 @@ import { input, isPost, Refused, url } from '../ctx.ts';
 import { rupiahAccounts } from '../currency.ts';
 import { insertId, q } from '../db.ts';
 import { formDialog } from '../dialogs.ts';
-import { accountsWithBalance, debtsWithBalance, debtTotals, type Debt } from '../finance.ts';
+import { accountsWithBalance, debtsWithBalance, debtTotals, sum, type Debt } from '../finance.ts';
 import { flash, handleForm, saveMoney } from '../forms.ts';
 import { html, type Html } from '../html.ts';
-import { t, tn } from '../i18n.ts';
+import { fmtDate, fmtDayMonth, t, tn } from '../i18n.ts';
 import { appPage } from '../layout.ts';
-import { money, moneyShort, pct, round } from '../money.ts';
+import { money, moneyShort, pct } from '../money.ts';
 import { today } from '../time.ts';
 import { amountTyped, dayOrNone, dayTyped, noteTyped, rupiahAccountTyped } from '../typed.ts';
-import { accountOptions, addCard, amount, emptyState, field, figure, figureEms, icon, initials, moneyInput, optional, smallRp, statCard, statMeta, tabs } from '../ui.ts';
-import { dateTile } from '../visuals.ts';
+import { accountOptions, amount, emptyState, field, figure, icon, initials, moneyInput, optional, progressBar, smallRp, statCard, statMeta, tabs } from '../ui.ts';
 
 /** A new debt or receivable, with the amount it began with. */
 async function save(uid: number): Promise<string> {
@@ -34,7 +33,8 @@ export async function debts(): Promise<Html> {
     if (isPost()) return handleForm({ save }, uid, '/debts');
 
     const type = input('tab') === 'receivable' ? 'receivable' : 'debt', status = ['settled', 'cancelled'].includes(input('status')) ? input('status') : 'active';
-    const list = await debtsWithBalance(uid, { type, status }), all = await debtTotals(uid);
+    const records = await debtsWithBalance(uid), found = records.filter((d) => d.type === type && d.status === status), list = status === 'active' ? inOrder(found) : found;
+    const all = await debtTotals(uid), color = colors(records);
     const add = html`<button type="button" class="btn btn-primary" data-open="debt-modal" data-fill="${JSON.stringify({ type })}">${icon('plus')} ${t('New record')}</button>`;
 
     return appPage({ title: t('Debts & receivables'), active: 'debts', subtitle: t('What you owe and what others owe you'), actions: add }, html`
@@ -54,32 +54,47 @@ export async function debts(): Promise<Html> {
 
 ${!list.length ? html`<div class="card">${status === 'active'
         ? emptyState(type === 'debt' ? 'mood-smile' : 'users', t(type === 'debt' ? "You don't owe anyone" : 'Nobody owes you money'), t('Record a loan to track partial payments, due dates and what is left.'), add)
-        : emptyState(type === 'debt' ? 'mood-smile' : 'users', t('Nothing here'))}</div>` : html`<div class="cards-box"><div class="cards">
-    ${list.map(debtCard)}
-    ${status === 'active' && addCard(t('New record'), t('Record a loan to track partial payments, due dates and what is left.'), 'debt-modal', { type })}
+        : emptyState(type === 'debt' ? 'mood-smile' : 'users', t('Nothing here'))}</div>` : html`<div class="cards-box"><div class="cards cards--two">
+    ${list.map((d) => debtCard(d, color(d)))}
 </div></div>`}
 
 ${await debtDialog(uid)}`);
 }
 
-function debtCard(d: Debt): Html {
-    const { id, status, person_name: name, days_to_due: days } = d, due = status === 'active' && days !== null;
-    return html`<article class="card acc-card acc-card--link c-${d.overdue ? 'rose' : d.type === 'debt' ? 'pink' : 'green'}${status === 'cancelled' && ' is-archived'}" data-key="d${id}">
-        <div class="row">
-            <div class="ring ring--sm" style="--p:${round(d.pct_paid, 1)}" aria-hidden="true"><strong>${initials(name)}</strong></div>
-            <div class="grow">
-                <a class="acc-card__open fw-800 text-lg two-lines" href="${url('/debt', { id })}">${name}</a>
-                <span class="text-xs text-3 two-lines">${d.description || t(d.type === 'debt' ? 'Debt' : 'Receivable')}</span>
-            </div>
-            ${due && dateTile(d.due_date!, days < 0 ? 'expense' : days <= 7 ? 'warning' : 'income')}
+const person = (d: Debt): string => d.person_name.trim().toLowerCase();
+
+/** What is due first, then whom one owes most; what somebody has with the same person stays together. */
+function inOrder(list: Debt[]): Debt[] {
+    const due = (its: Debt[]): string => its.map((d) => d.due_date ?? '9999').sort()[0], left = (its: Debt[]): number => sum(its.map((d) => d.remaining));
+    const order = (a: Debt[], b: Debt[]): number => due(a).localeCompare(due(b)) || left(b) - left(a);
+    return [...Map.groupBy(list, person).values()].map((its) => its.sort((a, b) => order([a], [b]))).sort(order).flat();
+}
+
+/** A colour for everybody, to tell them apart: the next one of this list for each new person (colours beside each other are far apart). */
+const PEOPLE = ['blue', 'pink', 'green', 'amber', 'violet', 'teal', 'rose', 'lime', 'orange', 'brown'];
+function colors(records: Debt[]): (d: Debt) => string {
+    const people = [...new Set([...records].sort((a, b) => a.id - b.id).map(person))];
+    return (d) => PEOPLE[people.indexOf(person(d)) % PEOPLE.length];
+}
+
+/** Two letters of a name: "SW" for Sari Wulandari, "Bu" for Budi. */
+const letters = (name: string): string => /\S\s+\S/.test(name) ? initials(name) : [...name.trim()].slice(0, 2).join('');
+
+/** One record. Only what tells it from the others is on it: who, what for, how much, and a date or a payment if there is one. */
+function debtCard(d: Debt, color: string): Html {
+    const { id, status, person_name: name, days_to_due: days } = d, settled = status === 'settled';
+    const [when, tone] = settled ? [fmtDate(d.settled_at), 'text-3'] : status !== 'active' || days === null ? []
+        : days < 0 ? [tn(-days, '{n} day overdue', '{n} days overdue'), 'text-expense fw-700'] : days === 0 ? [t('Due today'), 'text-warning fw-700']
+            : days <= 7 ? [tn(days, 'Due in {n} day', 'Due in {n} days'), 'text-warning fw-700'] : [t('Due {date}', { date: (days < 300 ? fmtDayMonth : fmtDate)(d.due_date!) }), 'text-3'];
+    return html`<article class="card debt acc-card--link c-${color}${status === 'cancelled' && ' is-archived'}" data-key="d${id}">
+        <span class="debt__who" aria-hidden="true">${letters(name)}</span>
+        <div class="debt__name">
+            <a class="acc-card__open fw-800 two-lines" href="${url('/debt', { id })}">${name}</a>
+            ${d.description && html`<span class="text-2 two-lines">${d.description}</span>`}
+            ${when && html`<span class="${tone}">${when}</span>`}
         </div>
-        <div class="acc-card__main">
-            <div class="acc-card__balance num"${figureEms(money(d.remaining))}>${smallRp(money(d.remaining))}</div>
-            <span class="text-sm text-3">${t('{pct} paid of {total}', { pct: pct(d.pct_paid), total: moneyShort(d.total) })}</span>
-        </div>
-        ${due ? html`<div class="text-sm">${days < 0 ? html`<span class="text-expense fw-700">${tn(-days, '{n} day overdue', '{n} days overdue')}</span>`
-            : days === 0 ? html`<span class="text-warning fw-700">${t('Due today')}</span>` : tn(days, 'Due in {n} day', 'Due in {n} days')}</div>`
-            : status === 'active' && html`<div class="text-sm text-3">${t('No deadline')}</div>`}
+        <strong class="debt__sum num">${smallRp(money(settled ? d.total : d.remaining))}</strong>
+        ${d.paid > 0 && !settled && html`<div class="debt__paid">${progressBar(d.pct_paid, 'ok')}<span>${t('{pct} paid of {total}', { pct: pct(d.pct_paid), total: moneyShort(d.total) })}</span></div>`}
     </article>`;
 }
 

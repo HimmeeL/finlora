@@ -196,15 +196,15 @@ function tabBar(active: string): Html {
 // ---------------------------------------------------------------------------
 /** What the page is for, and a line about it. */
 export const authTitle = (title: Put, about: Put): Html => html`<div><h1 class="auth__title">${title}</h1><p class="auth__sub">${about}</p></div>`;
-/** agree: here people sign in or make an account, so they read what they agree to. */
-export interface AuthPage { title: string; googleFont?: boolean; wide?: boolean; agree?: boolean }
+/** agree: here people sign in or make an account, so they read what they agree to. long: many fields, which stand closer together on a laptop. */
+export interface AuthPage { title: string; googleFont?: boolean; wide?: boolean; agree?: boolean; long?: boolean }
 
 /**
  * One card in the middle of the window. Behind it flows the silk and on its upper edge lies the coin, both drawn by door.ts, for which
  * the first picture of the page waits: from one of these pages to the next the silk doesn't stop. Nothing of that is needed to
  * sign in, so screen readers pass it by. wide: a long text to read, on a page that keeps still.
  */
-export function authPage({ title, googleFont, wide = false, agree = false }: AuthPage, content: Put): Html {
+export function authPage({ title, googleFont, wide = false, agree = false, long = false }: AuthPage, content: Put): Html {
     const link = (address: string, name: string): Html => html`<a href="${address}">${t(name)}</a>`;
     return html`${head({ title, googleFont, door: !wide, more: !wide && html`
     <script src="${asset('js/door.js')}" defer blocking="render"></script>` })}
@@ -213,7 +213,7 @@ export function authPage({ title, googleFont, wide = false, agree = false }: Aut
     ${!wide && html`<div class="auth__scene" aria-hidden="true"></div>`}
     <div class="auth__main">
         <div class="auth__top">${brand('/')}${langSwitch()}</div>
-        <section class="auth__panel">
+        <section class="auth__panel${long && ' auth__panel--long'}">
             ${!wide && html`<span class="auth__coin" aria-hidden="true"><img src="${asset('images/landing/coin.webp')}" width="320" height="320" alt=""></span>`}
             <div class="auth__inner">
 ${content}

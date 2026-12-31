@@ -22,11 +22,24 @@ export function digits(n: number, decimals = 0): string {
     return (r < 0 ? '-' : '') + whole.replace(/\B(?=(\d{3})+$)/g, '.') + (rest ? ',' + rest : '');
 }
 
-/** "Rp 1.234.567"  /  money(-5000): "-Rp 5.000"  /  money(5000, true): "+Rp 5.000" */
+/**
+ * What came out of adding and subtracting, without the trace that a computer leaves there: 0.3 - 0.1 = 0.19999999999999998. Now
+ * it can be compared with 0.2. size: the largest amount that took part (beside a large one there is room for fewer decimals).
+ */
+export const clean = (n: number, size = n): number => round(n, Math.min(8, 15 - String(Math.trunc(Math.abs(size))).length));
+export const minus = (a: number, b: number): number => clean(a - b, Math.max(Math.abs(a), Math.abs(b)));
+
+/** Rupiah has its two decimals (sen) only where there are any: "1.250.000", "1.250,50". */
+const rupiah = (n: number): string => digits(n, Number.isInteger(round(n, 2)) ? 0 : 2);
+
+/** "Rp 1.234.567", "Rp 1.234,50"  /  money(-5000): "-Rp 5.000"  /  money(5000, true): "+Rp 5.000" */
 export function money(amount: number, withSign = false): string {
-    const n = round(amount);
-    return (n < 0 ? '-' : withSign && n > 0 ? '+' : '') + 'Rp' + NBSP + digits(Math.abs(n));
+    const n = round(amount, 2);
+    return (n < 0 ? '-' : withSign && n > 0 ? '+' : '') + 'Rp' + NBSP + rupiah(Math.abs(n));
 }
+
+/** An amount that was worked out, such as an average: in whole rupiah. */
+export const moneyAbout = (amount: number): string => money(round(amount));
 
 /** For charts and small tiles: Rp 1,5 jt / Rp 250 rb / Rp 2,1 M */
 export function moneyShort(amount: number): string {
@@ -36,13 +49,13 @@ export function moneyShort(amount: number): string {
 }
 
 /** Only the number, for an input field: "1.250.000" */
-export const moneyPlain = (amount: number): string => digits(Math.abs(amount));
+export const moneyPlain = (amount: number): string => rupiah(Math.abs(amount));
 
 /** The most that is kept of anything: Rp 999.999.999.999 */
 export const MONEY_MAX = 999_999_999_999;
 
-/** What somebody typed ("Rp 1.250.000", "1250000") in whole rupiah. null: nothing, no number, or more than MONEY_MAX. */
-export function parseMoney(typed: string): number | null {
+/** What somebody typed in money without decimals, like yen ("1.250", "1250"). null: nothing, no number, or more than MONEY_MAX. */
+export function parseWhole(typed: string): number | null {
     const all = typed.replace(/\D+/g, ''), number = all.replace(/^0+/, '');
     return all === '' || number.length > 12 ? null : Number(number);
 }

@@ -226,7 +226,7 @@ button:active { transform: scale(.98); }
 <form id="note" autocomplete="off" novalidate hidden>
 <h1></h1><p></p>
 <div class="kinds" role="radiogroup"><label><input type="radio" name="kind" value="expense" checked><span></span></label><label><input type="radio" name="kind" value="income"><span></span></label></div>
-<label><span></span><span class="money"><b>Rp</b><input name="amount" inputmode="numeric" placeholder="0" maxlength="24"></span></label>
+<label><span></span><span class="money"><b>Rp</b><input name="amount" inputmode="decimal" placeholder="0" maxlength="24"></span></label>
 <label><span></span><select name="account_id"></select></label>
 <label><span></span><select name="category_id"></select></label>
 <label><span></span><input type="date" name="date"></label>
@@ -349,7 +349,7 @@ button:active { transform: scale(.98); }
     var form = el('note'), f = form.elements, book = null, id = '', turn = 0;
     var letters = function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); };
     var bytes = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
-    var chosen = function () { return book.accounts.find(function (a) { return a[0] === f.account_id.value; }) || ['', '', 'IDR', 0]; };
+    var chosen = function () { return book.accounts.find(function (a) { return a[0] === f.account_id.value; }) || ['', '', 'IDR', 2]; };
     var item = function (n) { return 'finote-note:' + book.who + ':' + n; };
 
     // Two copies of what is kept, as in forms.ts (which says why): localStorage, and IndexedDB, on the disk at once.
@@ -445,11 +445,17 @@ button:active { transform: scale(.98); }
         }));
     }
     function why(text) { var p = form.querySelector('.why'); p.textContent = text; p.hidden = !text; }
-    /** Thousands get their dots; amounts in dollars or crypto may have decimals, with whichever key this keyboard has. */
+    /** Thousands get their dots, and decimals a comma, with whichever key this keyboard has. (A point in rupiah: see formatDecimals() in app.ts.) */
+    var byPoint = false;
     function tidy(e) {
-        var a = f.amount, at = a.selectionStart, end = a.value.length - at, s = a.value, dec = chosen()[3];
-        if (dec && e && e.data === '.') s = s.slice(0, at - 1) + ',' + s.slice(at);
-        var parts = s.replace(/[^\\d,]/g, '').split(','), whole = parts[0].replace(/^0+(?=\\d)/, '').slice(0, 12).replace(/\\B(?=(\\d{3})+$)/g, '.');
+        var a = f.amount, at = a.selectionStart, end = a.value.length - at, s = a.value, dec = chosen()[3], key = e && e.data;
+        if (dec && (key === '.' || key === ',') && (s.slice(0, at - 1) + s.slice(at)).indexOf(',') < 0) {
+            s = s.slice(0, at - 1) + ',' + s.slice(at);
+            byPoint = key === '.' && chosen()[2] === 'IDR';
+        }
+        var parts = s.replace(/[^\\d,]/g, '').split(',');
+        if (byPoint && parts.length === 2 && parts[1].length > 2) { parts = [parts.join('')]; byPoint = false; }
+        var whole = parts[0].replace(/^0+(?=\\d)/, '').slice(0, 12).replace(/\\B(?=(\\d{3})+$)/g, '.');
         a.value = dec && parts.length > 1 ? (whole || '0') + ',' + parts.slice(1).join('').slice(0, dec) : whole;
         a.setSelectionRange(Math.max(0, a.value.length - end), Math.max(0, a.value.length - end));
     }

@@ -34,7 +34,7 @@ const ENTRY = {
         type: 'string', enum: ['expense', 'income', 'transfer'],
         description: 'expense: money leaves account_id. income: money arrives in account_id. transfer: money moves from account_id to to_account_id.',
     },
-    amount: sum('Whole rupiah, e.g. 25000 for 25rb. If account_id has a currency: the amount in that currency, e.g. 12.5.'),
+    amount: sum('Rupiah, e.g. 25000 for 25rb, or 25000.5 with sen. If account_id has a currency: the amount in that currency, e.g. 12.5.'),
     account_id: id('The account the money leaves (expense, transfer) or arrives in (income). IDs come from get_overview.'),
     to_account_id: id('Transfer only: the account the money goes to.'),
     received: sum('Transfer between accounts in different currencies only (then required): what arrives in to_account_id, in its currency.'),
@@ -101,12 +101,14 @@ function wholeOf(value: unknown, field: string, min = 1, max = DB_INT_MAX): numb
 const dayOf = (value: unknown, field: string): string => validDate(value) ? value : no(`${field} must be a date written YYYY-MM-DD, e.g. ${today()}.`);
 const textOf = (value: unknown, field: string, most: number): string => typeof value === 'string' ? cut(value.replaceAll('\0', '').trim(), most) : no(`${field} must be text.`);
 
-/** An amount in the money of an account: whole rupiah, or a number with the decimals that currency has. */
+/** An amount in the money of an account, with the decimals that currency has. */
 function amountOf(value: unknown, field: string, cur: string, orNothing = false): TypedAmount {
-    const rupiah = cur === 'IDR', n = typeof value === 'string' && (rupiah ? /^\d{1,12}$/ : /^\d{1,12}(\.\d{1,18})?$/).test(value) ? Number(value) : value;
-    if (typeof n !== 'number' || !Number.isFinite(n) || rupiah && !Number.isInteger(n)) {
-        return no(`${field} must be ${rupiah ? 'a whole number of rupiah, e.g. 25000 (no decimals, dots or currency sign)'
-            : `a number of ${cur}, e.g. 12.5 (a point for decimals, no thousands separators or currency sign)`}.`);
+    const rupiah = cur === 'IDR', n = typeof value === 'string' && /^\d{1,12}(\.\d{1,18})?$/.test(value) ? Number(value) : value;
+    if (typeof n !== 'number' || !Number.isFinite(n)) {
+        return no(`${field} must be a number of ${rupiah ? 'rupiah, e.g. 25000' : `${cur}, e.g. 12.5`} (a point for decimals, no thousands separators or currency sign).`);
+    }
+    if (rupiah && n < 1000 && !Number.isInteger(n)) {   // "12.500" on a receipt becomes 12.5 when it is read as a number
+        return no(`${field} is ${n}. If ${round(n * 1000)} rupiah was meant, send that: 12.500 with a thousands point arrives as 12.5. Below 1000 rupiah only whole amounts are taken here.`);
     }
     const is = round(n, CURRENCIES[cur].input);
     if (is < 0 || is === 0 && !orNothing) return no(`${field} must be ${orNothing ? '0 or more' : 'more than 0'}.`);
@@ -168,8 +170,8 @@ async function entryOf(uid: number, sent: Sent, now: Wish): Promise<Entry> {
 // ---------------------------------------------------------------------------
 // Reading
 // ---------------------------------------------------------------------------
-/** An amount as the AI gets it: whole rupiah, or a number with decimals. */
-const plain = (amount: number, cur = 'IDR'): number => round(amount, cur === 'IDR' ? 0 : 8);
+/** An amount as the AI gets it: a number, with decimals where there are any. */
+const plain = (amount: number, cur = 'IDR'): number => round(amount, cur === 'IDR' ? 2 : 8);
 
 async function overview(uid: number, { month }: Sent): Promise<object> {
     if (month != null && !/^(19[7-9]\d|20\d\d|2100)-(0[1-9]|1[0-2])$/.test(String(month))) no(`month must be written YYYY-MM, e.g. ${today().slice(0, 7)}.`);
@@ -180,7 +182,7 @@ async function overview(uid: number, { month }: Sent): Promise<object> {
     const of = (type: string): object[] => categories.filter((c) => c.type === type).map(({ id, name }) => ({ id, name }));
     return {
         today: today(),
-        currency: 'IDR, whole rupiah' + ((await accountCurrencies(uid)).size ? ' (an account with its own currency: balance and entries are in that currency)' : ''),
+        currency: 'IDR, with sen as decimals where there are any' + ((await accountCurrencies(uid)).size ? ' (an account with its own currency: balance and entries are in that currency)' : ''),
         user: String(await scalar('SELECT fullname FROM users WHERE id = ?', [uid])).trim().split(' ')[0],
         accounts,
         total_balance: plain(await totalBalance(uid)),   // in rupiah, other currencies at the newest rate

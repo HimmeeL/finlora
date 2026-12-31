@@ -120,7 +120,7 @@ ${filterCard(filter, ym(year, month), await accountsWithBalance(uid, true), awai
 </div>
 
 ${await planDialog(uid)}
-<form method="post" id="entry-delete">${csrfField()}<input type="hidden" name="action" value="delete"></form>
+<form method="post" id="entry-delete" hidden>${csrfField()}<input type="hidden" name="action" value="delete"></form>
 ${DETAILS()}`);
 }
 

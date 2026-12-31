@@ -4,14 +4,12 @@ Piutangku Rp 500.000 1 piutang aktif
 Terlambat 1 Posisi bersih -Rp 1.000.000
 Utangku 1 Piutangku 1
 Aktif Lunas Dibatalkan
-B
+Bu
 Budi
 Concert ticket
-Des 25
+Terlambat 3 hari
 Rp 500.000
 33% terbayar dari Rp 750 rb
-Terlambat 3 hari
-Catatan baru Catat pinjaman untuk memantau cicilan, jatuh tempo, dan sisanya.
 Utang atau piutang baru
 Aku meminjam
 Aku meminjamkan

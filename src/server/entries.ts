@@ -8,7 +8,7 @@ import { insertId, q, row, rows, scalar, transaction } from './db.ts';
 import { DEFAULT_CATEGORIES } from './defaults.ts';
 import { accountBalance, budgetStatus, debtWithBalance, goalLowPoint, ledgerSql, owned, refreshDebtStatus, refreshGoalStatus } from './finance.ts';
 import { dn, fmtDate, t } from './i18n.ts';
-import { money, MONEY_MAX, pct, round } from './money.ts';
+import { minus, money, MONEY_MAX, pct, round } from './money.ts';
 import { today, validDate, yearMonth } from './time.ts';
 
 // ---------------------------------------------------------------------------
@@ -253,7 +253,7 @@ export async function deletePlanEntry(uid: number, plan: Plan, id: number): Prom
     if (entry.kind === 'principal' && await scalar("SELECT COUNT(*) FROM debt_entries WHERE debt_id = ? AND user_id = ? AND kind = 'principal'", [debt.id, uid]) <= 1) {
         throw new Refused(t('The original amount cannot be deleted. Delete the whole record instead.'));
     }
-    if (entry.kind !== 'payment' && debt.total - entry.amount < debt.paid) throw new Refused(t('More than that has already been paid. Delete the payment first.'));
+    if (entry.kind !== 'payment' && minus(debt.total, entry.amount) < debt.paid) throw new Refused(t('More than that has already been paid. Delete the payment first.'));
     await q('DELETE FROM debt_entries WHERE id = ? AND user_id = ?', [id, uid]);
     await refreshDebtStatus(uid, debt.id);
 }

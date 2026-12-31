@@ -136,6 +136,11 @@ test('an AI app gets in only after "Allow", and only until it is disconnected', 
     assert.ok((await call('add_transactions', { items: [{ type: 'expense', amount: 5000, account_id }] })).wrong);   // there is nothing in it
     assert.ok(!(await call('add_transactions', { items: [{ type: 'income', amount: 9000, account_id, description: 'Written by the AI' }] })).wrong);
     assert.match(await says(budi, '/transactions'), /Written by the AI/);
+    // Sen are fine. 12.5 is what "12.500" on a receipt becomes when it is read as a number: that is asked about, not saved
+    assert.ok(!(await call('add_transactions', { items: [{ type: 'expense', amount: 2500.75, account_id }] })).wrong);
+    const meant = await call('add_transactions', { items: [{ type: 'expense', amount: 12.5, account_id }] });
+    assert.ok(meant.wrong && /12500 rupiah/.test(meant.says), meant.says);
+    assert.equal((await call('get_overview', {})).says.accounts[0].balance, 6499.25);
     assert.equal((await call('get_overview', {}, 'nonsense')).status, 401);
     await budi.send('/settings?tab=ai', 'ai_disconnect', {});
     assert.equal((await call('get_overview', {})).status, 401);

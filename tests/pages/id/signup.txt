@@ -7,7 +7,7 @@ Nama lengkap
 (field)
 Username
 (field)
-Pendek dan gampang diketik. Pakai ini untuk masuk, tidak perlu email.
+Pendek dan gampang diketik. Bisa dipakai untuk masuk.
 Email
 (field)
 Kata sandi

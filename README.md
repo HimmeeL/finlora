@@ -96,6 +96,7 @@ ever as well: Windows apps and bookmarks have them (`oldAddress()` in `routes.ts
   (`/transactions?month=2026-12#entry-tx-15`, see `entryUrl()`).
 - **Quick add**: the *Add* button (or the `N` key) opens the transaction form on every page,
   with one-tap amount chips; a budget warning appears right after an expense that pushes a budget over 75%.
+  Amounts can have sen: type a comma and the decimals follow (`12.500,75`).
 - **Money health**: a 0-100 score from saving rate, budget discipline, emergency
   cushion and debt load, each with a tip; an emergency-fund target; a savings simulator.
 - **Dashboard**: net worth month by month, where the money is (by account type), the balance expected
@@ -111,7 +112,12 @@ ever as well: Windows apps and bookmarks have them (`oldAddress()` in `routes.ts
 - **Reports**: monthly/yearly view, spending-pace chart vs last month, spending calendar heatmap with
   no-spend days, category comparison, biggest expenses, print button (on paper always the light look).
 - **Budgets**: press a budget and its details open (what is left, six months against the limit, what the money went
-  to), with *Edit* and *Remove* below; copy last month; suggested budgets from your 3-month average.
+  to), with *Edit* and *Remove* below; copy last month; suggested budgets from your 3-month average. Beside the month stands
+  what there is to plan with (`moneyToPlan()`): the money in bank, e-wallet and cash, less what the budgets still need, what is
+  scheduled and which debts are due until its end. Budgets at their limit come after those with something left, and those over
+  it at the very end.
+- **Debts and receivables**: everybody has a colour of their own; what is due first is on top, then whom you owe most. Paid back
+  in parts, on a day to come as well: that is *Scheduled*, and Budgets keep it apart.
 - **Accounts**: 90-day balance chart and running-balance history per account.
 - **AI apps** such as Claude read and write your notes, if you allow it (see *AI apps*).
 - **Clear all data** (*Settings -> Security*): start over like a new account. Everything the user
@@ -127,6 +133,8 @@ ever as well: Windows apps and bookmarks have them (`oldAddress()` in `routes.ts
 - **Only real income and spending count as income and spending.** Transfers between your
   accounts, money moved into savings, and borrowing or lending are tracked, but they never
   inflate your income or expense totals, budgets or charts.
+- **Rupiah has two decimals (sen)**, which show only where there are any. A comma is the decimal sign; a point groups thousands,
+  except where one or two digits follow it (`12500.75`). What is worked out, like an average or another currency's value, is whole.
 - **Scheduled items:** a transaction dated in the future is shown as *Scheduled* and only
   affects balances and reports once its date arrives.
 - **Nothing goes below zero.** An entry that would leave an account with less than nothing, at the end of any day up to
@@ -256,8 +264,9 @@ gold coin on its upper edge, and behind it silk in the logo's colours. `src/page
   soft anyway. Where even that is too much, it takes fewer by itself. Without a chip the colours lie still (`theme.css`), and the
   coin is a picture.
 - From one of these pages to the next the silk and the coin go on, and only the card changes.
-- Nothing has to be scrolled on a laptop, also when there is a mistake to tell. On a low window the spaces get smaller first,
-  then the coin; it gives way before anything else does.
+- The fields stand in one column, one under the other. Nothing has to be scrolled on a laptop, also when there is a mistake to
+  tell: on a low window the long forms (`long`) get smaller spaces first (`--air`), then the coin gives way. Only several mistakes
+  at once on a very low window make the page scroll a little.
 - *Terms* and *Privacy* have the plain page (`wide`): they are there to be read.
 
 ### The landing page
@@ -382,8 +391,8 @@ The public site runs on **Render** (free web service, Docker, region Singapore) 
    to the log (Render → *Logs*): run it in Supabase's *SQL Editor*. It holds only what a database keeps to check a password. Half a
    minute later Finlora is in and makes its tables (`src/server/start.ts`, `database/tables.sql`).
 
-The user `finlora` owns those tables and has no other rights. A new version comes with *Manual Deploy* → *Deploy latest commit*,
-or by itself after every push to `main` once Render's GitHub app may see the repository. Render builds the container
+The user `finlora` owns those tables and has no other rights. Every push to `main` becomes a new version by itself, in about a
+minute (if it ever doesn't: *Manual Deploy* → *Deploy latest commit*). Render builds the container
 (`Dockerfile`), which holds one file for Node and the files it hands out, and sends people there once it answers. A new table goes
 into `tables.sql` and makes itself at the next start; a table that has data already is only ever added to.
 
@@ -599,6 +608,7 @@ phone and Windows app, or *On this computer* for a local copy) and the commit. W
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
+| 2.4.0   | 31 Dec 2026 | **Rupiah with sen**: type a comma and the decimals follow (12.500,75); they show only where there are any. **Budgets** say how much money there is, how much of it is promised already and what is left to plan with; a budget at its limit moves below the others, and one over it to the very end. **Debts** are easy to tell apart: everybody has a colour of their own, and one line says who, what for and how much. The form for a repayment starts at 0. Signing up is one straight column again, and the dashed "New ..." boxes are gone: the button at the top does the same |
 | 2.3.0   | 30 Dec 2026 | Signing in, signing up and a new password have **a card in the middle** now, on silk that flows in the logo's colours, with the gold coin on its edge. From one of these pages to the next only the card changes. **Everything that moves is smooth**, also on a screen that shows 120 pictures a second, and rests when nobody has touched the page for three minutes. The Windows app is new as well: its waiting screen and its installer wear the logo's colours, and its engine is the newest (Electron 45.8.3). Whoever has it gets that by itself |
 | 2.2.0   | 29 Dec 2026 | **A new look**: Finlora wears its logo now, outside and inside. The gradient runs from green over blue to violet, and a gold coin marks where you are, today, and how far something has come. Signing in and signing up have new pages, the charts have the same colours, and the dark mode is a deep navy. *Money health* gives no score before there are income, spending and a week of notes, and says what is still missing; averages, no-spend days and comparisons count only from the first note. A tap on a day of the spending calendar tells what was spent, and an old or mistyped address has a page with a way back |
 | 2.1.0   | 29 Dec 2026 | The inside of Finlora is TypeScript now as well, so everything is one language. Accounts, notes and the look are the same, and nobody has to sign in again. Pages come faster, what is saved elsewhere appears at once, and addresses are shorter (`/dashboard`; the old ones keep working). `npm run demo` shows Finlora on any computer, and tests that stay in the project check it after every change |

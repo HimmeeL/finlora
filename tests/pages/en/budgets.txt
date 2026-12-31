@@ -1,5 +1,11 @@
 Budgets · Finlora
 December 2026
+Your money now
+Rp 18.723.500
+Still budgeted
+-Rp 1.335.000
+Not planned yet
+Rp 17.388.500
 December 2026
 Rp 1.215.000
 left to spend · Rp 1.585.000 of Rp 2.800.000 used
@@ -33,14 +39,6 @@ Rp 962.000 left
 ≈ Rp 240,5 rb/day
 Details
 Edit
-Shopping
-1 transaction
-Over
-Rp 520.000 of Rp 400.000
-Rp 120.000 over
-130%
-Details
-Edit
 Transport
 5 transactions
 On track
@@ -49,7 +47,14 @@ Rp 213.000 left
 ≈ Rp 53,3 rb/day
 Details
 Edit
-New budget A limit for one more category
+Shopping
+1 transaction
+Over
+Rp 520.000 of Rp 400.000
+Rp 120.000 over
+130%
+Details
+Edit
 Suggested budgets
 Based on your average spending over the previous 3 months
 Education avg Rp 250.000/month
@@ -129,25 +134,6 @@ Kopi susu 20 Dec · GoPay
 See all 15 transactions
 Edit
 Remove
-Shopping
-Rp 120.000
-over budget · December 2026
-Over
-130% used · 90% of the month is over
-Monthly limit
-Rp 400.000
-Spent
-Rp 520.000
-Usually, per month
-Rp 410.000
-Spending per month Limit
-Jul 250 rb Aug 330 rb Sep 380 rb Oct 340 rb Nov 510 rb Dec 520 rb
-What it went to
-Tokopedia order 20 Dec · BCA
--Rp 520.000
-Open in Transactions
-Edit
-Remove
 Transport
 Rp 213.000
 left to spend · December 2026
@@ -177,6 +163,25 @@ Gojek 7 Dec · GoPay
 Open in Transactions
 Edit
 Remove
+Shopping
+Rp 120.000
+over budget · December 2026
+Over
+130% used · 90% of the month is over
+Monthly limit
+Rp 400.000
+Spent
+Rp 520.000
+Usually, per month
+Rp 410.000
+Spending per month Limit
+Jul 250 rb Aug 330 rb Sep 380 rb Oct 340 rb Nov 510 rb Dec 520 rb
+What it went to
+Tokopedia order 20 Dec · BCA
+-Rp 520.000
+Open in Transactions
+Edit
+Remove
 New budget
 For December 2026
 Category
@@ -194,11 +199,12 @@ Shopping · avg Rp 410 rb
 Transport · avg Rp 90 rb
 Monthly limit
 Rp
+Rp 17.388.500 of your money is not planned yet.
 Cancel
 Save
 [budget-5]
 [budget-4]
 [budget-1]
-[budget-3]
 [budget-2]
+[budget-3]
 [budget-modal]

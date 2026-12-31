@@ -50,7 +50,6 @@ Rp 1.422.000
 Rp 300 rb
 Rp 98 rb
 bulan ini
-Akun baru Bank, dompet digital, tunai, atau investasi
 Akun baru
 Nama
 Jenis

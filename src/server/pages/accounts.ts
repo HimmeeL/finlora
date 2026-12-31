@@ -16,7 +16,7 @@ import { money, MONEY_MAX, moneyShort, pct, round } from '../money.ts';
 import { nowText, today } from '../time.ts';
 import { dayTyped, noteTyped } from '../typed.ts';
 import {
-    addCard, badge, bigMoney, callout, colorPicker, emptyState, field, figure, figureEms, heroCard, icon, iconTile, moneyInput, moreMenu, optional, optionLook, options, paletteKey, smallRp,
+    badge, bigMoney, callout, colorPicker, emptyState, field, figure, figureEms, heroCard, icon, iconTile, moneyInput, moreMenu, optional, optionLook, options, paletteKey, smallRp,
 } from '../ui.ts';
 import { sparkLine } from '../visuals.ts';
 
@@ -65,7 +65,7 @@ async function adjust(uid: number): Promise<void> {
     const change = round(actual - await accountBalance(uid, id, date), 8), changeRp = await toRupiah(change, cur, date);
     if (changeRp === null) throw new Refused(fxMissingError(cur));
     if (Math.abs(changeRp) > 9_999_999_999_999) throw new Refused(t('That change is too large to record in one adjustment.'));
-    if (Math.abs(change) < (cur === 'IDR' ? 1 : 0.00000001)) return flash('info', t('The balance already matches. Nothing to change.'));
+    if (Math.abs(change) < (cur === 'IDR' ? 0.01 : 0.00000001)) return flash('info', t('The balance already matches. Nothing to change.'));
     await saveMoney(async () => {
         const entry = await insertId("INSERT INTO transactions (user_id, account_id, type, amount, description, date) VALUES (?, ?, 'adjustment', ?, ?, ?)",
             [uid, id, cur === 'IDR' ? change : round(changeRp), noteTyped() ?? 'Balance adjustment', date]);
@@ -103,6 +103,7 @@ export async function accounts(): Promise<Html> {
         const rate = cur === 'IDR' ? null : await fxRateText(cur);
         if (rate) rates.push(rate);
     }
+    const lines = new Map(active.map((a) => [a.id, sparkLine(lately.get(a.id)!.days.values(), '', Math.abs(a.balance) >= 1)])), drawn = [...lines.values()].some((line) => line);
     const share = (rp: number | null | undefined): number => total > 0 ? Math.max(0, rp ?? 0) / total * 100 : 0;
     const add = (text: string): Html => html`<button type="button" class="btn btn-primary" data-open="account-modal" data-title="${t('New account')}" data-fill="${JSON.stringify(NEW)}">${icon('plus')} ${text}</button>`;
 
@@ -117,8 +118,7 @@ ${noRate.length > 0 && callout('warning', 'info-circle', t("Finlora can't get th
 ${!all.length && html`<div class="card">${emptyState('wallet', t('No accounts yet'), t('Add your bank, e-wallet and cash with their current balance.'), add(t('Add account')))}</div>`}
 
 <div class="cards-box"><div class="cards">
-    ${active.map((a) => accountCard(a, lately.get(a.id)!, share(a.balance_rp), used.has(a.id)))}
-    ${active.length > 0 && addCard(t('New account'), t('Bank, e-wallet, cash or investment'), 'account-modal', NEW)}
+    ${active.map((a) => accountCard(a, lately.get(a.id)!, share(a.balance_rp), used.has(a.id), drawn && lines.get(a.id)!))}
     ${wallet && walletCard(wallet, share(wallet.idr))}
 </div></div>
 
@@ -144,7 +144,7 @@ ${adjustDialog()}`);
 /** What the form of a new account starts with. */
 const NEW = { color: 'blue', type: 'bank' };
 
-function accountCard(a: Account, { days, money_in, money_out }: Lately, share: number, used: boolean): Html {
+function accountCard(a: Account, { money_in, money_out }: Lately, share: number, used: boolean, line: Html | '' | false): Html {
     const { id, currency: cur } = a, name = dn(a.name), color = paletteKey(a.color), balance = curMoney(a.balance, cur), short = (n: number): string => cur === 'IDR' ? moneyShort(n) : curMoney(n, cur);
     const its = { id, name, type: a.type, currency: cur, color, note: a.note ?? '', initial_balance: Math.abs(a.opening), initial_negative: a.opening < 0 ? '1' : '' };
     return html`<article class="card acc-card acc-card--link c-${color}" data-key="a${id}">
@@ -172,7 +172,7 @@ function accountCard(a: Account, { days, money_in, money_out }: Lately, share: n
             <span class="text-expense fw-700">${icon('arrow-up-right')} ${short(money_out)}</span>
             <span class="text-3 text-xs">${t('this month')}</span>
         </div>
-        <div class="acc-card__days">${sparkLine(days.values(), '', Math.abs(a.balance) >= 1)}</div>
+        ${line !== false && html`<div class="acc-card__days">${line}</div>`}
     </article>`;
 }
 /** What an account in another currency is worth. */

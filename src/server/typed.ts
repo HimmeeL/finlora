@@ -3,16 +3,15 @@
  * only.
  */
 import { input, inputId, Refused } from './ctx.ts';
-import { accountCurrency, moneyError } from './currency.ts';
+import { accountCurrency, moneyError, parseAmount } from './currency.ts';
 import type { Row } from './db.ts';
 import { owned } from './finance.ts';
 import { t } from './i18n.ts';
-import { parseMoney } from './money.ts';
 import { today, validDate } from './time.ts';
 
 /** An amount in rupiah, above zero. what: 'an amount', 'a budget amount', ... */
 export function amountTyped(name = 'amount', what = 'an amount'): number {
-    const typed = input(name), amount = parseMoney(typed);
+    const typed = input(name), amount = parseAmount(typed);
     if (!amount) throw new Refused(moneyError(typed, what));
     return amount;
 }

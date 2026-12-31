@@ -1,7 +1,7 @@
 /** Savings goals: money put aside, what it is for, and how far it has come. */
 import { requireLogin } from '../auth.ts';
 import { input, inputId, isPost, Refused, url } from '../ctx.ts';
-import { moneyError, rupiahAccounts } from '../currency.ts';
+import { moneyError, parseAmount, rupiahAccounts } from '../currency.ts';
 import { q, rows, type Row } from '../db.ts';
 import { binForm, buttonForm, formDialog, planDialog, planEditButton, type PlanEntry } from '../dialogs.ts';
 import { deletePlanEntry } from '../entries.ts';
@@ -10,11 +10,11 @@ import { flash, handleForm, saveMoney, saveOnce } from '../forms.ts';
 import { html, type Html } from '../html.ts';
 import { dn, fmtDate, t, th, tn } from '../i18n.ts';
 import { appPage } from '../layout.ts';
-import { money, parseMoney, round } from '../money.ts';
+import { money, round } from '../money.ts';
 import { today } from '../time.ts';
 import { amountTyped, dayOrNone, dayTyped, noteTyped, rupiahAccountTyped } from '../typed.ts';
 import {
-    accountOptions, addCard, amount, badge, bigMoney, callout, colorPicker, emptyState, field, figure, figureEms, GOAL_ICONS, icon, iconPicker, iconTile, moneyInput, moreMenu, optional,
+    accountOptions, amount, badge, bigMoney, callout, colorPicker, emptyState, field, figure, figureEms, GOAL_ICONS, icon, iconPicker, iconTile, moneyInput, moreMenu, optional,
     paletteKey, progressBar, smallRp, statCard, statMeta, tabs,
 } from '../ui.ts';
 
@@ -30,7 +30,7 @@ async function its(uid: number): Promise<Row> {
 
 /** A new goal, or one that is changed. */
 async function save(uid: number): Promise<void> {
-    const id = inputId('id'), name = input('name', 80), typed = input('target_amount'), target = parseMoney(typed);
+    const id = inputId('id'), name = input('name', 80), typed = input('target_amount'), target = parseAmount(typed);
     if (!name) throw new Refused(t('Give the goal a name.'));
     if (target === null && typed) throw new Refused(moneyError(typed, 'a target'));
     const fields = [name, target || null, dayOrNone('target_date'), noteTyped('kept_in', 80), GOAL_ICONS.includes(input('icon')) ? input('icon') : 'pig-money', paletteKey(input('color'), 'teal'), noteTyped()];
@@ -122,7 +122,6 @@ ${!shown.length && html`<div class="card">${tab === 'active' ? emptyState('targe
 
 <div class="cards-box"><div class="cards">
     ${shown.map(goalCard)}
-    ${shown.length > 0 && tab === 'active' && addCard(t('New goal'), t('What will you save for next?'), 'goal-modal')}
 </div></div>
 
 ${goalDialog()}

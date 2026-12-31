@@ -40,7 +40,6 @@ Rp 3.000.000
 of Rp 10.000.000 · Rp 7.000.000 to go
 Deposit
 Withdraw
-New goal What will you save for next?
 New goal
 Name
 Target (optional)

@@ -18,7 +18,7 @@ import { inTransaction, q, rows, type Row } from './db.ts';
 import { each, html, type Html } from './html.ts';
 import { http } from './http.ts';
 import { fmtClock, t } from './i18n.ts';
-import { digits, money, MONEY_MAX, moneyPlain, NBSP, parseMoney, round } from './money.ts';
+import { digits, money, MONEY_MAX, moneyAbout, moneyPlain, NBSP, parseWhole, round } from './money.ts';
 import { nowText, secondsOf, today, unixTime } from './time.ts';
 
 /**
@@ -30,7 +30,7 @@ interface Currency { label: string; min: number; max: number; input: number; coi
 const country = (label: string, decimals = 2): Currency => ({ label, min: decimals, max: decimals, input: decimals });
 const crypto = (label: string, min: number, max: number, coin: string): Currency => ({ label, min, max, input: 8, coin });
 export const CURRENCIES: Record<string, Currency> = {
-    IDR: country('Rupiah', 0),
+    IDR: { ...country('Rupiah'), min: 0 },
     // Countries, the ones Indonesians meet most first
     USD: country('US dollar'),
     SGD: country('Singapore dollar'),
@@ -96,21 +96,21 @@ function decimals(n: number, min: number, max: number): string {
 }
 
 /**
- * What somebody typed, as an amount in a currency: whole rupiah or yen (parseMoney), otherwise a number with decimals.
- * "1.234,56" and "1,234.56" are the same; a single point is a decimal sign ("0.5") unless it groups thousands ("1.234", as the
- * form writes them). null: nothing, no number, or more than 12 digits.
+ * What somebody typed, as an amount in a currency: a number with at most its decimals, or whole yen (parseWhole). "1.234,56" and
+ * "1,234.56" are the same; a single comma or point is the decimal sign ("0,5", "0.5") unless it groups thousands: "1.234", as the
+ * form writes them, and in money with two decimals "1,234" too. null: nothing, no number, or more than 12 digits.
  */
 export function parseAmount(typed: string, cur = 'IDR'): number | null {
     const kept = known(CURRENCIES, cur) ? CURRENCIES[cur].input : 0;
-    if (!kept) return parseMoney(typed);
-    const s = typed.replace(/[^\d.,]+/g, '');
+    if (!kept) return parseWhole(typed);
+    const s = typed.replace(/[^\d.,]+/g, '').replace(/[.,]+$/, '');
     if (!/\d/.test(s)) return null;
     const dots = s.split('.').length - 1, commas = s.split(',').length - 1;
     let at = s.length;   // where the decimals begin
     if (dots && commas) {
         at = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));   // the last one is the decimal sign
         if (s.split(s[at]).length > 2) return null;
-    } else if (!(dots && /^[1-9]\d{0,2}(\.\d{3})+$/.test(s))) {
+    } else if (!/^[1-9]\d{0,2}(\.\d{3})+$/.test(s) && !(kept < 3 && /^[1-9]\d{0,2}(,\d{3})+$/.test(s))) {
         if (dots + commas > 1) return null;
         if (dots || commas) at = s.search(/[.,]/);
     }
@@ -122,7 +122,8 @@ export function parseAmount(typed: string, cur = 'IDR'): number | null {
 export function moneyError(typed: string, what = 'an amount', cur = 'IDR'): string {
     const unreadable = /\d/.test(typed) && parseAmount(typed, cur) === null;
     if (!unreadable) return t(`Enter ${what} greater than zero.`);
-    return known(CURRENCIES, cur) && CURRENCIES[cur].input   // with decimals: more ways to write it than whole rupiah or yen
+    const long = cur === 'IDR' && typed.replace(/[.,]\d{0,2}$/, '').replace(/\D+/g, '').length > 12;
+    return known(CURRENCIES, cur) && CURRENCIES[cur].input && !long   // with decimals: more ways to write it than whole yen
         ? t("Finlora can't read that amount. Write it like {example}.", { example: curMoney(1234.5, cur) })
         : t('That number is too large. The most Finlora can store is {max}.', { max: money(MONEY_MAX) });
 }
@@ -236,10 +237,11 @@ export async function fxRate(cur: string, day?: string): Promise<number | null> 
     return (history.findLast((r) => r.day <= day) ?? history[0])?.idr ?? now;
 }
 
-/** What an amount is worth in rupiah (on that day; otherwise now), or null when no rate is known. */
+/** What an amount is worth in rupiah (on that day; otherwise now), whole when it was converted, or null when no rate is known. */
 export async function toRupiah(amount: number, cur: string, day?: string): Promise<number | null> {
+    if (cur === 'IDR') return amount;
     const rate = await fxRate(cur, day);
-    return rate === null ? null : amount * rate;
+    return rate === null ? null : round(amount * rate);
 }
 
 /** "1 USDC = Rp 18.387" (small ones with decimals: "1 JPY = Rp 113,88"), and where and when it is from: "Coinbase, 07:10". */
@@ -247,7 +249,7 @@ export async function fxRateText(cur: string): Promise<{ text: string; from: str
     const rate = (await fxRates()).get(cur);
     if (!rate) return null;
     const { idr, source, at } = rate;
-    return { text: `1 ${cur} = ${idr >= 1000 ? money(idr) : 'Rp' + NBSP + digits(idr, idr >= 1 ? 2 : 4)}`, from: `${source}, ${fmtClock(at)}` };
+    return { text: `1 ${cur} = ${idr >= 1000 ? moneyAbout(idr) : 'Rp' + NBSP + digits(idr, idr >= 1 ? 2 : 4)}`, from: `${source}, ${fmtClock(at)}` };
 }
 
 /** When an amount can't be valued because no rate was ever received. */
