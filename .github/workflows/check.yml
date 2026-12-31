@@ -66,7 +66,7 @@ jobs:
           for i in $(seq 90); do docker logs finlora 2>&1 | grep 'its tables are ready' && break; sleep 0.5; done
           psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -Atc "SELECT count(*), count(*) FILTER (WHERE pg_get_userbyid(relowner) = 'finlora'),
             count(*) FILTER (WHERE relrowsecurity), count(*) FILTER (WHERE has_table_privilege('anon', oid, 'SELECT,INSERT,UPDATE,DELETE'))
-            FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace" | tee /tmp/tables | grep '^22|22|22|0$'
+            FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace" | tee /tmp/tables | grep '^23|23|23|0$'
       - name: From outside, like a browser
         run: node --test tests/outside.test.ts
       - name: It stops when it is told to
