@@ -73,6 +73,8 @@ situsnya di Render. Susunan foldernya ada di `README.md`, bagian *Try it, change
 - Yang membuat halaman tersendat: angka berjalan yang tidak ditulis lewat `write()` (`src/page/lib/dom.ts`), dan gaya yang bertanya
   ke seluruh halaman (`body:has(...)`). Pakai kelas dari skrip sebagai gantinya.
 - Pilihan seperti bahasa letaknya di Pengaturan, bukan di menu samping.
+- Memasang Finlora tidak boleh memunculkan peringatan, di komputer maupun di HP: browsernya sendiri yang memasang
+  (`installHere()` di `src/server/apps.ts`), dan situs tidak menawarkan berkas program untuk diunduh.
 
 ## Keamanan
 

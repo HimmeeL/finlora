@@ -5,7 +5,7 @@
  * How it looks: assets/css/landing.css. What moves: src/page/landing.ts, and the coin src/page/coin.ts. Without scripts, or with
  * "reduce motion", everything stands there finished.
  */
-import { onPhone, scanForPhone, visitorDevice, windowsApp, windowsAppSteps } from '../apps.ts';
+import { installHere, onPhone, scanForPhone } from '../apps.ts';
 import { currentUser, type User } from '../auth.ts';
 import { cut } from '../ctx.ts';
 import { CURRENCIES } from '../currency.ts';
@@ -46,7 +46,7 @@ ${topBar(!!user)}
     ${features()}
     ${simulator()}
     ${threeSteps()}
-    ${await asAnApp()}
+    ${asAnApp()}
     ${lastCall(!!user)}
 </main>
 
@@ -371,16 +371,16 @@ function threeSteps(): Html {
     </section>`;
 }
 
-/** Finlora on Windows, for a visitor who has it, and on a phone. */
-async function asAnApp(): Promise<Html> {
-    const windows = visitorDevice() === 'windows' && windowsApp() !== null;
+/** Finlora among the apps of this computer, and on a phone. */
+function asAnApp(): Html {
+    const computer = !onPhone();
     return html`<section class="lp-section" id="app" aria-label="${t('Finlora as an app')}">
         <div class="lp-container">
-            ${windows && html`<div class="lp-app lp-app--windows only-browser" data-reveal>
+            ${computer && html`<div class="lp-app lp-app--computer only-browser" data-reveal>
                 <div class="lp-app__copy">
-                    <h2>${heading(t('Finlora for Windows'))}</h2>
-                    <p>${t('A program of its own: it opens from the Start menu, stays signed in, and always shows the newest Finlora.')}</p>
-                    ${await windowsAppSteps('lp-btn')}
+                    <h2>${heading(t('Finlora on your computer'))}</h2>
+                    <p>${t('Its own window and its own icon, and always the newest version. Nothing to download.')}</p>
+                    ${installHere('lp-btn')}
                 </div>
                 <div class="lp-app__window" data-lean aria-hidden="true">
                     <div><img src="${asset('images/favicon.svg')}" width="16" height="16" alt="" loading="lazy">Finlora</div>
@@ -391,8 +391,7 @@ async function asAnApp(): Promise<Html> {
                 <div class="lp-app__copy">
                     <h2>${heading(t('Finlora on your phone'))}</h2>
                     <p>${t('The same Finlora with its own icon, full screen, and always the newest version. No app store needed.')}</p>
-                    ${onPhone() ? html`<div class="only-browser"><a class="lp-btn" href="/app" data-install-link>${icon('download')} ${t('Install Finlora')}</a></div>` : html`${scanForPhone()}${!windows && html`
-                    <div class="only-browser" data-install hidden><button type="button" class="lp-btn lp-btn--sm lp-btn--glass">${icon('download')} ${t('Install on this computer')}</button></div>`}`}
+                    ${computer ? scanForPhone() : html`<div class="only-browser"><a class="lp-btn" href="/app" data-install-link>${icon('download')} ${t('Install Finlora')}</a></div>`}
                 </div>
                 <div class="lp-app__phone" data-lean aria-hidden="true"><img src="${asset(`images/app/phone-1-${lang()}.webp`)}" width="780" height="1560" alt="" loading="lazy"></div>
             </div>

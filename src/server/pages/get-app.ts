@@ -12,12 +12,12 @@ import { redirect } from '../web.ts';
 
 export async function getApp(): Promise<Html> {
     if (inWindowsApp()) return redirect('/dashboard');
-    if (visitorDevice() === 'windows') return redirect('/#app');   // there is the code, and the program for Windows (a tablet often says it is a Mac or runs Linux: it stays here)
+    if (visitorDevice() === 'windows') return redirect('/#app');   // there is the code, and the button for a computer (a tablet often says it is a Mac or runs Linux: it stays here)
     const user = await currentUser();
     return authPage({ title: t('Finlora on your phone') }, html`${authTitle(t('Finlora on your phone'), t('Its own icon, full screen, always the newest version.'))}
 
         <div class="only-app">${callout('income', 'circle-check', t('This is the app. It updates by itself.'), 'status')}</div>
-        <div class="only-browser">${installHere()}</div>
+        <div class="only-browser">${installHere('btn btn-primary btn-lg btn-block', true)}</div>
         <div class="auth__or only-browser">${t('or go on in the browser')}</div>
         <div class="auth__ways">${user ? html`
             <a class="btn btn-secondary btn-lg" href="/dashboard">${t('Open Finlora')}</a>` : html`

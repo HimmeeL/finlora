@@ -1,7 +1,6 @@
 /**
  * Indonesian: Finlora as an app (Settings -> App, the front page, the scripts in src/page/). The names of buttons are the ones
- * Indonesian phones show: Chrome's help "Menggunakan aplikasi web", Apple's "Mengubah situs web menjadi app". Windows' and
- * Edge's stay in English, with what they mean.
+ * Indonesian phones show: Chrome's help "Menggunakan aplikasi web", Apple's "Mengubah situs web menjadi app".
  */
 export default {
     'App': 'Aplikasi',
@@ -23,27 +22,25 @@ export default {
     'Tap ⋯ and then {icon} Share, or that button itself.': 'Ketuk ⋯ lalu {icon} Bagikan, atau langsung tombol itu.',
     'Choose {icon} "Add to Home Screen", leave "Open as Web App" on, and tap Add.': 'Pilih {icon} "Tambah ke Layar Utama", biarkan "Buka sebagai App Web" menyala, lalu ketuk Tambah.',
 
-    // Windows
-    'Finlora for Windows': 'Finlora untuk Windows',
-    'A program of its own: it opens from the Start menu, stays signed in, and always shows the newest Finlora.': 'Program tersendiri: dibuka dari menu Start, tetap masuk, dan selalu menampilkan Finlora terbaru.',
-    'Download for Windows': 'Unduh untuk Windows',
-    'Windows 10 or 11, {size}': 'Windows 10 atau 11, {size}',
-    'Windows 10 or 11, {size}. You sign in first.': 'Windows 10 atau 11, {size}. Masuk dulu ke akunmu.',
-    'If your browser calls the file suspicious, choose "Download suspicious file" (Chrome) or "Keep" (Edge). Then open Finlora-Setup.exe.': 'Kalau browser menyebut filenya mencurigakan, pilih "Download file yang mencurigakan" (Chrome) atau "Keep" (Edge). Lalu buka Finlora-Setup.exe.',
-    'If Windows says it protected your PC, choose "More info" and then "Run anyway".': 'Kalau Windows menampilkan "Windows protected your PC", pilih "More info" (info selengkapnya), lalu "Run anyway" (tetap jalankan).',
-    'Finlora opens by itself. Sign in once and you stay signed in.': 'Finlora terbuka sendiri. Masuk sekali, lalu kamu tetap masuk.',
-    'They ask because Finlora is a student project without a paid certificate.': 'Itu ditanyakan karena Finlora proyek mahasiswa, tanpa sertifikat berbayar.',
-    'Sign in first, then download the app.': 'Masuk dulu, lalu unduh aplikasinya.',
-    'The app is not here right now.': 'Aplikasinya sedang tidak tersedia.',
-    'You downloaded the app {n} times today. Look among your downloads, or try again tomorrow.': 'Kamu sudah mengunduh aplikasinya {n} kali hari ini. Cari di folder unduhanmu, atau coba lagi besok.',
-    "This month's downloads are used up. The app is back on the 1st; until then Finlora works the same in your browser.": 'Jatah unduhan bulan ini sudah habis. Aplikasinya tersedia lagi tanggal 1; sampai saat itu Finlora sama saja di browsermu.',
-    'Go on in your browser. Finlora comes back here by itself.': 'Lanjutkan di browsermu. Setelah itu Finlora kembali ke sini sendiri.',
+    'Ready now. Tap the button once more.': 'Sekarang sudah bisa. Ketuk tombolnya sekali lagi.',
+    'Install with Chrome': 'Pasang lewat Chrome',
+    'Finlora opens in Chrome and is installed from there.': 'Finlora terbuka di Chrome dan dipasang dari sana.',
+    "Chrome doesn't open?": 'Chrome tidak terbuka?',
+    'Is Chrome on this phone? Type {site} there.': 'Ada Chrome di HP ini? Ketik {site} di sana.',
+    'No Chrome? Open the menu of this browser and choose "Add to Home screen".': 'Tidak ada Chrome? Buka menu browser ini, lalu pilih "Tambahkan ke layar utama".',
+    'Open {site} in Safari.': 'Buka {site} di Safari.',
 
-    // Another computer
+    // On a computer
+    'Finlora on your computer': 'Finlora di komputermu',
     'Finlora on this computer': 'Finlora di komputer ini',
-    'Chrome and Edge can give Finlora its own window and icon too: use the install icon at the right end of the address bar.': 'Chrome dan Edge juga bisa memberi Finlora jendela dan ikon sendiri: pakai ikon pasang di ujung kanan bilah alamat.',
-    'Install on this computer': 'Pasang di komputer ini',
+    'Its own window and its own icon, and always the newest version. Nothing to download.': 'Jendela dan ikonnya sendiri, dan selalu versi terbaru. Tidak ada yang perlu diunduh.',
+    'Click the install icon at the right end of the address bar. No icon there? Open Finlora in Chrome or Edge.': 'Klik ikon pasang di ujung kanan kolom alamat. Tidak ada ikonnya? Buka Finlora di Chrome atau Edge.',
+    'Open {icon} Share in Safari.': 'Buka {icon} Bagikan di Safari.',
+    'Choose {icon} "Add to Home Screen" on an iPad or "Add to Dock" on a Mac, and then Add.': 'Pilih {icon} "Tambah ke Layar Utama" di iPad atau "Tambahkan ke Dock" di Mac, lalu Tambah.',
     'On this computer': 'Di komputer ini',
+
+    // The program for Windows (src/desktop/)
+    'Go on in your browser. Finlora comes back here by itself.': 'Lanjutkan di browsermu. Setelah itu Finlora kembali ke sini sendiri.',
 
     'Good to know': 'Perlu diketahui',
     'Sign in once. The app stays signed in until you sign out.': 'Masuk sekali saja. Aplikasinya tetap masuk sampai kamu keluar.',

@@ -7,7 +7,7 @@
  *
  * The front page has its own markup (pages/landing.ts).
  */
-import { inWindowsApp } from './apps.ts';
+import { besideChrome, inWindowsApp } from './apps.ts';
 import { currentUser } from './auth.ts';
 import { ctx, setCookie } from './ctx.ts';
 import { CURRENCIES } from './currency.ts';
@@ -66,7 +66,7 @@ export const head = ({ title, dark = false, door = false, styles = [], googleFon
     <title>${title} · Finlora</title>
     <link rel="icon" href="${asset('images/favicon.svg')}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="${asset('images/app/apple-touch-icon.png')}">
-    <link rel="manifest" href="${lang() === 'id' ? '/manifest.id.webmanifest' : '/manifest.webmanifest'}">
+    ${!besideChrome() && html`<link rel="manifest" href="${lang() === 'id' ? '/manifest.id.webmanifest' : '/manifest.webmanifest'}">`}
     <meta name="apple-mobile-web-app-title" content="Finlora">
     <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <link rel="preconnect" href="https://fonts.googleapis.com">

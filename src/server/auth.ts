@@ -101,7 +101,7 @@ export async function guestOnly(): Promise<void> {
 
 /**
  * Where a sign-in goes: the Dashboard, or back to the page that sent the visitor to sign in first (for 30 minutes): an AI app's
- * "Allow access" (pages/authorize.ts), or the Windows app (pages/download.ts).
+ * "Allow access" (pages/authorize.ts).
  */
 export async function redirectAfterLogin(): Promise<never> {
     const next = session().afterLogin;

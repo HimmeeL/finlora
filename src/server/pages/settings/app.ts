@@ -1,5 +1,5 @@
-/** Settings -> App: Finlora on Windows (desktop/, pages/download.ts) and on phones (manifest.webmanifest, src/sw/, "Finlora as an app" in src/page/app.ts). */
-import { installHere, inWindowsApp, onPhone, scanForPhone, visitorDevice, windowsApp, windowsAppSteps } from '../../apps.ts';
+/** Settings -> App: Finlora as an app, on this device and on a phone (../../apps.ts, and "Finlora as an app" in src/page/app.ts). */
+import { installHere, onPhone, scanForPhone } from '../../apps.ts';
 import { html, type Html } from '../../html.ts';
 import { t } from '../../i18n.ts';
 import { cardHead, icon } from '../../ui.ts';
@@ -11,11 +11,11 @@ async function show(): Promise<Html> {
     const phone = onPhone();
     return html`<div class="grid grid-main">
         <div class="grid app-side">
-        ${!phone && await onComputer()}
+        ${!phone && onComputer()}
         <div class="card">
             ${cardHead(t('Finlora on your phone'), { sign: 'device-mobile', about: t('The same Finlora with its own icon, full screen, and always the newest version. No app store needed.') })}
             <div class="card__body stack-lg">
-                ${phone ? html`${inApp()}<div class="only-browser">${installHere()}</div>` : scanForPhone()}
+                ${phone ? html`${inApp()}<div class="only-browser">${installHere('btn btn-primary btn-lg btn-block')}</div>` : scanForPhone()}
             </div>
         </div>
         </div>
@@ -33,18 +33,10 @@ async function show(): Promise<Html> {
     </div>`;
 }
 
-/** The Windows app where there is one; Chrome and Edge can also make a window of the website. */
-async function onComputer(): Promise<Html> {
-    const windows = visitorDevice() === 'windows' && windowsApp() !== null;
-    return html`<div class="card">
-            ${windows ? cardHead(t('Finlora for Windows'), { sign: 'brand-windows', about: t('A program of its own: it opens from the Start menu, stays signed in, and always shows the newest Finlora.') })
-        : cardHead(t('Finlora on this computer'), { sign: 'device-laptop' })}
-            <div class="card__body stack-lg">
-                ${windows && !inWindowsApp() ? await windowsAppSteps('btn btn-primary btn-lg') : html`${inApp()}
-                <p class="only-browser text-2">${t('Chrome and Edge can give Finlora its own window and icon too: use the install icon at the right end of the address bar.')}</p>
-                <div class="only-browser" data-install hidden><button type="button" class="btn btn-secondary">${icon('download')} ${t('Install on this computer')}</button></div>`}
-            </div>
+/** The browser makes an app of the website, with a window of its own. */
+const onComputer = (): Html => html`<div class="card">
+            ${cardHead(t('Finlora on this computer'), { sign: 'device-laptop', about: t('Its own window and its own icon, and always the newest version. Nothing to download.') })}
+            <div class="card__body stack-lg">${inApp()}<div class="only-browser">${installHere()}</div></div>
         </div>`;
-}
 
 export const app: Tab = { name: 'App', sign: 'device-mobile', show };

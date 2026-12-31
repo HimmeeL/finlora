@@ -731,11 +731,10 @@ body.modal-open { overflow: hidden; }
 @media (display-mode: standalone) { .only-browser { display: none !important; } }
 [data-app] .only-browser { display: none !important; }   /* the Windows app */
 /* Settings -> App and the landing page: the Windows app, and how to put Finlora on a phone */
-.get-app { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
-.get-app small { color: var(--text-2); font-size: .8125rem; }
-.how-to .hint { margin-top: .75rem; }
-.install { display: flex; flex-direction: column; gap: 1rem; }
-.install p { margin-bottom: .625rem; font-weight: 700; }
+.install { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.install > div { width: 100%; }
+.install p { color: var(--text-2); }
+.install p + ol { margin-top: .625rem; }
 .ai-steps li .ti { color: var(--primary-ink); font-size: 1.125em; vertical-align: -.125em; }   /* the sign the phone itself shows there */
 .scan { display: flex; align-items: center; gap: 1.125rem; }
 .scan img { flex: none; width: 8.25rem; height: 8.25rem; padding: .25rem; border-radius: 1.125rem; background: #fff; border: 1px solid var(--border); }

@@ -20,8 +20,7 @@
    - <button data-toggle-filters>       phones: opens and closes the menus in its .toolbar
    - <select data-autosubmit>           submits its form on change
    - <button data-copy="id">            copies what is in that field, or that element's text (toast "Copied.")
-   - <button data-install>              installs Finlora as an app; hidden while the browser doesn't offer that
-   - <button data-install-now>          the same on a phone, always there: [data-by-hand] says how it goes when the browser doesn't offer it
+   - <button data-install-now>          installs Finlora as an app; [data-by-hand] beside it says how it goes where the browser doesn't offer that
    - <div class="dropdown"><button data-dropdown>..</button><div class="dropdown__menu">..</div></div>
    - [data-tx-form]                     expense / income / transfer form (fields toggle by kind)
    - .tx-list .list-row                 a click shows everything about that entry (#entry-detail)
@@ -1089,7 +1088,7 @@ import { $, $$, target } from './lib/dom';
     document.addEventListener('click', (e) => {
         const a = target(e).closest('a[href]');
         if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-        if (a.target === '_blank' || a.matches('[download], [data-file]') || a.origin !== location.origin) return;
+        if (a.target === '_blank' || a.matches('[download]') || a.origin !== location.origin) return;
         if (a.hash && a.pathname === location.pathname && a.search === location.search) return;   // a place on this page
         loadingLine(true);
     });
@@ -1294,31 +1293,38 @@ import { $, $$, target } from './lib/dom';
     }
 
     // ---- Finlora as an app ------------------------------------------------------------------
-    // (manifest.webmanifest; Settings -> App has the button and the steps.)
-    let installer: InstallQuestion | null = null;   // the browser's own "Install?" question, kept for our button
-    const showInstall = () => $$('[data-install]').forEach((b) => { b.hidden = !installer; });
-    document.addEventListener('page:renewed', showInstall);
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installer = e; showInstall(); });
-    window.addEventListener('appinstalled', () => {
-        installer = null;
-        showInstall();
+    // (manifest.webmanifest; installHere() in src/server/apps.ts has the button.) The browser asks with a window of its own and makes
+    // the app itself. Chrome and Edge on a computer let our button start that at any time (navigator.install), other browsers only
+    // once they offer it (beforeinstallprompt), and where nothing comes, [data-by-hand] says how it goes.
+    let offer: InstallQuestion | null = null, waiting = false;   // waiting: the button was tapped before the browser offered it
+    const show = (which: string) => $$('[data-by-hand], [data-ready], [data-installed]').forEach((el) => { el.hidden = !el.matches(which); });
+    const ask = () => { offer!.prompt(); offer = null; waiting = false; };   // a browser lets it be asked once; the next page gets a new one
+    const installed = () => {
+        const button = $('[data-install-now]');
         $('#install-hint')?.remove();
-        const said = $('[data-installed]');
-        $$('[data-install-now], [data-by-hand]').forEach((el) => { el.hidden = true; });
-        if (said) said.hidden = false; else toast('success', t('Finlora is installed. Open it from its own icon.'));
+        if (!button) toast('success', t('Finlora is installed. Open it from its own icon.'));
+        else if (!button.hidden) { button.hidden = true; show('[data-installed]'); }
+    };
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        offer = e;
+        if (waiting && navigator.userActivation?.isActive) ask();   // the tap was a moment ago and still counts
+        else if (waiting) show('[data-ready]');
     });
+    window.addEventListener('appinstalled', installed);
     document.addEventListener('click', (e) => {
-        const b = target(e).closest('[data-install] button, [data-install-link], [data-install-now]');
+        const b = target(e).closest('[data-install-link], [data-install-now]');
         if (!b) return;
-        if (!installer) {   // (a link then opens the page that has the button)
-            if (b.matches('[data-install-now]')) $('[data-by-hand]')!.hidden = false;
+        const here = b.matches('[data-install-now]'), byHand = () => { if (here) show('[data-by-hand]'); else location.href = (b as HTMLAnchorElement).href; };
+        if (!navigator.install && !offer) {   // (a link then opens the page that has the button)
+            if (here) { waiting = true; byHand(); }
             return;
         }
         e.preventDefault();
         loadingLine(false);   // no page is on its way after all
-        installer.prompt();
-        installer = null;   // a browser lets it be asked once; the next page gets a new one
-        showInstall();
+        if (!navigator.install) return ask();
+        const asked = performance.now();   // "no" from a person takes a moment; at once it comes from a browser that can't do it here (a private window)
+        navigator.install().then(installed, (no: Error) => { if (no.name !== 'AbortError' || performance.now() - asked < 400) byHand(); });
     });
 
     // An app stays signed in, so in it the box is ticked to begin with.

@@ -153,11 +153,17 @@ Write down what happens
 Add your accounts, then record income, spending and transfers as they happen.
 See where it goes
 Budgets, goals and reports fill themselves in from what you recorded.
+Finlora on your computer
+Its own window and its own icon, and always the newest version. Nothing to download.
+Install Finlora
+Click the install icon at the right end of the address bar. No icon there? Open Finlora in Chrome or Edge.
+Ready now. Tap the button once more.
+Finlora is installed. Open it from its own icon.
+Finlora
 Finlora on your phone
 The same Finlora with its own icon, full screen, and always the newest version. No app store needed.
 Point your phone's camera at this code
 Your phone shows the rest. Or type finlora-app.web.app/app in its browser.
-Install on this computer
 Start with your first coin
 Setting up takes about a minute.
 Create your account

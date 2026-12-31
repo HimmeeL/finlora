@@ -1,7 +1,7 @@
 /**
  * How often something was tried lately (table login_attempts), so that nobody can guess passwords and codes here, or test which
  * emails have an account. What is counted stands in the column "email": what was typed at sign-in, or one of
- *   #signup   a new account        #reset   a code was asked for        #code   a wrong code        #app <user>   a download of the Windows app
+ *   #signup   a new account        #reset   a code was asked for        #code   a wrong code        #app <user>   an update of the Windows app
  */
 import { clientIp } from './ctx.ts';
 import { q, scalar } from './db.ts';

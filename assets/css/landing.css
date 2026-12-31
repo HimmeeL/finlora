@@ -414,13 +414,13 @@ html:not(.lp-js) .lp-ways__own { position: relative; display: grid; justify-item
 .lp-app .scan img { width: 11rem; height: 11rem; border-radius: 1.5rem; }
 .lp-app__phone { align-self: end; justify-self: center; width: min(100%, 18.5rem); border: .5rem solid #10172E; border-bottom: 0; border-radius: 2.75rem 2.75rem 0 0; overflow: hidden; background: #10172E; box-shadow: 0 2.5rem 4rem -2rem rgba(26, 46, 112, .6); }
 .lp-app__phone img { display: block; width: 100%; height: auto; border-radius: 2.25rem 2.25rem 0 0; }
-.lp-app--windows { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); padding-right: 0; background: radial-gradient(80% 120% at 100% 0, #DCD3FF 0, transparent 60%), radial-gradient(90% 130% at 0 100%, #BDEBFF 0, transparent 60%), #EEF6FF; }
-.lp-app--windows .ai-steps { max-width: 30rem; }
+.lp-app--computer { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); padding-right: 0; background: radial-gradient(80% 120% at 100% 0, #DCD3FF 0, transparent 60%), radial-gradient(90% 130% at 0 100%, #BDEBFF 0, transparent 60%), #EEF6FF; }
+.lp-app--computer .ai-steps { max-width: 30rem; }
 .lp-app__window { align-self: end; width: 140%; border: 1px solid rgba(20, 60, 90, .16); border-bottom: 0; border-radius: .875rem 0 0 0; overflow: hidden; background: #fff; box-shadow: 0 2.5rem 4rem -1.5rem rgba(20, 50, 110, .5); }
 .lp-app__window > img { display: block; width: 100%; height: auto; }
 .lp-app__window div { display: flex; align-items: center; gap: .5rem; height: 2.125rem; padding: 0 .75rem; font-size: .75rem; font-weight: 600; }
-.lp-app--windows + .lp-app { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); margin-top: 1.5rem; }
-.lp-app--windows + .lp-app .lp-app__phone { order: -1; }
+.lp-app--computer + .lp-app { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); margin-top: 1.5rem; }
+.lp-app--computer + .lp-app .lp-app__phone { order: -1; }
 
 /* The end: the coin takes its place in the sign, more of them rain down (landing.ts) */
 .lp-cta-wrap { padding-top: 7.5rem; padding-bottom: 4.5rem; }
@@ -473,8 +473,8 @@ html:not(.lp-js) .lp-ways__own { position: relative; display: grid; justify-item
     .lp-tile--accounts, .lp-tile--ahead, .lp-tile--debt { grid-column: span 6; }
     .lp-tile--health, .lp-tile--goal, .lp-tile--budget, .lp-tile--cal { grid-column: span 3; }
     .lp-sim { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .lp-app, .lp-app--windows, .lp-app--windows + .lp-app { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .lp-app--windows + .lp-app .lp-app__phone { order: 0; }
+    .lp-app, .lp-app--computer, .lp-app--computer + .lp-app { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .lp-app--computer + .lp-app .lp-app__phone { order: 0; }
 }
 @media (max-width: 45em) {
     .lp-container { padding: 0 1.25rem; }

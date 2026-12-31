@@ -1,7 +1,8 @@
 /* =============================================================================
    Finlora for Windows: the Finlora website in a program of its own (Electron: the engine is inside,
    so neither Edge nor Chrome is opened). desktop/build.ps1 makes desktop/Finlora-Setup.exe from this
-   file and desktop/page.html, and people download that from the website (/download).
+   file and desktop/page.html. The website no longer offers it, because browsers warn about such a file: there the browser
+   makes the app (src/server/apps.ts). This program goes on for whoever has it, and for the Microsoft Store.
 
    Pages, numbers and new versions come from the website; this program is only their window. So a
    change of the website is in here at once, and a new Finlora-Setup.exe is needed only when this

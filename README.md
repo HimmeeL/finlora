@@ -1,6 +1,6 @@
 # Finlora — personal finance tracker
 
-**https://finlora.onrender.com** · free for everybody, in English and Indonesian, on the web, on phones and as a Windows app.
+**https://finlora.onrender.com** · free for everybody, in English and Indonesian, on the web and as an app on phones and computers.
 
 **TypeScript** from one end to the other: the server (Node.js, without a framework), the pages in the browser, the phone app and
 the Windows app. The data is in **PostgreSQL** at Supabase, the website runs at Render.
@@ -106,7 +106,8 @@ ever as well: Windows apps and bookmarks have them (`oldAddress()` in `routes.ts
 - **Other countries' money and crypto** next to rupiah (see *Other currencies*), and for the owner the
   balance on Hyperliquid (see *Hyperliquid balance*).
 - **Every screen size**, from a small phone to a 4K monitor (see *Screen sizes*).
-- **An app on the phone and on Windows**, with its own icon and window (see *Phone app*, *Windows app*).
+- **An app on phones and computers**, with its own icon and window. One button, nothing to download, and nothing warns (see
+  *Finlora as an app*).
 - **English and Indonesian**: English by default; *Settings -> Language* inside the app, an *EN | ID*
   switch on the landing and sign-in pages. The choice is kept in a cookie for a year. Every sign-in opens the Dashboard.
 - **Reports**: monthly/yearly view, spending-pace chart vs last month, spending calendar heatmap with
@@ -402,7 +403,7 @@ settings are in `firebase-link/`; after changing them, run `npx firebase-tools d
 folder. (`finlora.web.app` belongs to somebody else's project, so it cannot be used.)
 
 Notes: Render's free service sleeps after 15 minutes without visitors (the first visit then takes
-about a minute; whoever visited before sees Finlora's own waiting screen, see *Phone app*). A free workspace has 750 hours a
+about a minute; whoever visited before sees Finlora's own waiting screen, see *Finlora as an app*). A free workspace has 750 hours a
 month for all its services together (Finote's too), enough as long as they may sleep. A Supabase free project pauses
 after a week without activity; open the Supabase dashboard to wake it.
 
@@ -415,7 +416,7 @@ after a week without activity; open the Supabase dashboard to wake it.
 | `tests/pages.test.ts` | Every page of the demo account, on the same morning and in both languages, has exactly the words and figures that are written down in `tests/pages/`. So a change in the money maths, a text or a translation shows up as a difference there. The landing page's window shows nothing that is gone from the app |
 | `tests/money.test.ts` | Nothing drops below zero, nothing is saved twice, other currencies keep their own amounts, and nobody gets at somebody else's notes |
 | `tests/sign-in.test.ts` | Getting in, staying in and staying out: passwords, *Keep me signed in*, reset links, AI apps |
-| `tests/outside.test.ts` | From outside, like a browser: pages open, private files stay private, every kind of phone gets the app its own way, old addresses still work, and what one page saves another open page hears at once |
+| `tests/outside.test.ts` | From outside, like a browser: pages open, private files stay private, every device gets the app its own way and never a file that warns, the program for Windows gets its updates, old addresses still work, and what one page saves another open page hears at once |
 
 GitHub does all this after every push on its own computers, free for a public repository (`.github/workflows/check.yml`). It also
 builds the container, starts it with an empty PostgreSQL, and lets the last of these tests visit it; once with no more than
@@ -528,17 +529,30 @@ with *Disconnect*.
 - **Render's free server sleeps** after 15 minutes; Claude waits only 10 seconds for the sign-in
   steps. Open Finlora in the browser first if connecting fails, then try again.
 
-## Phone app (Android, iPhone)
+## Finlora as an app (phones and computers)
 
-The website installs as an app: its own icon, full screen, no app store, and always the newest version.
-A phone gets it at **finlora-app.web.app/app** (`src/server/pages/get-app.ts`), without going past the landing page. On a
-computer, *Settings -> App* and the landing page (`#app`) show the QR code that leads there.
+The browser makes an app of the website: its own icon, its own window (full screen on a phone), no app store, and always the
+newest version. Nothing is downloaded, so **nothing warns**: the browser asks once whether to install Finlora, and that is all.
 
-- **Android:** one button, *Install Finlora*. Chrome then asks whether to install it, but lets a website do that only once somebody
-  has been there for half a minute and has touched it. Before that the button shows how it is done by hand, in two taps:
-  ⋮ -> *Install and create shortcut* -> *Install*.
-- **iPhone, iPad:** Apple lets no website install itself, so there are two steps instead of a button: Share ->
-  *Add to Home Screen*, with *Open as Web App* on.
+*Settings -> App* and the landing page (`#app`) have it for the device they are read on. For a phone, a computer shows a QR code
+there that leads to **finlora-app.web.app/app** (`src/server/pages/get-app.ts`), without going past the landing page. Everywhere
+it is the same function that knows what each device needs: `installHere()` in `src/server/apps.ts`, with "Finlora as an app" in
+`src/page/app.ts`.
+
+- **Computer:** one button, *Install Finlora*. Chrome and Edge let a website ask for that at any time (`navigator.install()`, since
+  version 158). In a browser that can't, the button says how it goes instead.
+- **Android:** the same button. On a phone Chrome lets a website ask only once somebody has been there for half a minute and has
+  touched it. Before that the button shows how it is done by hand, in two taps: ⋮ -> *Install and create shortcut* -> *Install*;
+  and as soon as Chrome is ready, it says so.
+- **Every other browser on Android** has *Install with Chrome*, which goes on there: the ones that Samsung, Xiaomi, OPPO, vivo,
+  Infinix, Tecno and Huawei put on their phones, Opera, Edge, Firefox, and the ones inside other apps. An app is wrapped by the
+  browser that installs it. Samsung's wrapping is made for an Android so old that
+  [the phone blocks the app as unsafe](https://github.com/SamsungInternet/support/issues/123); Chrome's is
+  [up to date](https://chromium.googlesource.com/chromium/src/+/main/chrome/android/webapk/shell_apk/BUILD.gn)
+  (`target_sdk_version`). So these browsers get no manifest and offer nothing themselves (`besideChrome()`). Where Chrome doesn't
+  open, or isn't there, `/app?here` says how to go on.
+- **iPhone, iPad, Safari on a Mac:** Apple lets no website install itself, so there are two steps instead of a button: Share ->
+  *Add to Home Screen*, with *Open as Web App* on, or *Add to Dock*. Inside another app it has to be opened in Safari first.
 - The app opens the Dashboard, or the page to sign in (`start_url`), never the landing page.
 
 How it works:
@@ -566,9 +580,13 @@ How it works:
 
 ## Windows app
 
-People download it from the website after signing in: the landing page (`#app`) or *Settings -> App*. It is
-a program of its own ([Electron](https://www.electronjs.org): the engine is inside, so neither Edge nor
-Chrome is opened). It installs for one Windows user, without an administrator, and shows the website.
+A program of its own ([Electron](https://www.electronjs.org): the engine is inside, so neither Edge nor Chrome is opened). It
+installs for one Windows user, without an administrator, and shows the website.
+
+**The website doesn't offer it any more.** Browsers and Windows warn about every program that comes from a website without a paid
+certificate, and even with one until enough people have installed it, from the start again with every new version
+([Microsoft](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)). The app that the browser
+makes needs none of that. The program goes on for whoever has it, and for the Microsoft Store, where nothing warns either.
 
 - **It updates by itself.** Pages, numbers and new versions come from the website, so every new version of that is in the
   app at once. The program around them changes rarely and renews itself: open and signed in, it asks
@@ -582,11 +600,8 @@ Chrome is opened). It installs for one Windows user, without an administrator, a
   few months for a newer Electron, whose engine gets security fixes like any browser; the script says how.
   Not more often: every build stays in the repository's history for good, about 93 MB each.
   The signing key stays in the Windows account that built it first and can't be copied out.
-- **Downloads are counted** (`pages/download.ts`): 3 a day per person and 40 a month for everybody, because
-  Render's free plan includes 5 GB of traffic a month and the file is almost 100 MB.
-- **Browser and Windows warn** when it is installed the first time, because it has no paid certificate; the
-  website says which buttons to press. A PC with Windows' *Smart App Control* switched on refuses such
-  programs altogether: use the website there.
+- **Only the program itself gets the file** (`pages/download.ts`); a browser is sent to the button. It is counted, 3 a day per
+  person and 40 a month for everybody, because Render's free plan includes 5 GB of traffic a month and the file is almost 100 MB.
 - `Finlora.exe --site=http://127.0.0.1:8090` shows a copy on the laptop instead, with a sign-in of its own.
   To remove the app: Windows *Settings -> Apps*; its sign-in goes with it, the notes stay on the server.
 - **Beside Finote:** it has a folder, a sign-in, a shortcut and an ID of its own (`ID` in `main.ts`), so both can be installed.
@@ -617,6 +632,7 @@ phone and Windows app, or *On this computer* for a local copy) and the commit. W
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
+| 2.6.0   | 31 Dec 2026 | **Installing Finlora never warns.** On a computer nothing has to be downloaded any more: with *Install Finlora*, in *Settings -> App* and on the landing page, Chrome or Edge make the app themselves, with its own window and icon. The program for Windows, which browsers warned about, is no longer offered; whoever has it keeps it, and it still renews itself. On Android, whatever the brand, every other browser goes on in Chrome, because a phone can block what they make as unsafe (Samsung's does); and the button says when Chrome is ready |
 | 2.5.0   | 31 Dec 2026 | **Finlora on a phone with one button**: the QR code leads to a small page of its own with *Install Finlora* on it, and the way on in the browser below. An iPhone gets two short steps instead, because Apple allows no such button. On a computer the long lists of steps are gone. The window on the landing page shows *Budgets* and *Savings goals* the way they look now |
 | 2.4.0   | 31 Dec 2026 | **Rupiah with sen**: type a comma and the decimals follow (12.500,75); they show only where there are any. **Budgets** say how much money there is, how much of it is promised already and what is left to plan with; a budget at its limit moves below the others, and one over it to the very end. **Debts** are easy to tell apart: everybody has a colour of their own, and one line says who, what for and how much. The form for a repayment starts at 0. Signing up is one straight column again, and the dashed "New ..." boxes are gone: the button at the top does the same |
 | 2.3.0   | 30 Dec 2026 | Signing in, signing up and a new password have **a card in the middle** now, on silk that flows in the logo's colours, with the gold coin on its edge. From one of these pages to the next only the card changes. **Everything that moves is smooth**, also on a screen that shows 120 pictures a second, and rests when nobody has touched the page for three minutes. The Windows app is new as well: its waiting screen and its installer wear the logo's colours, and its engine is the newest (Electron 45.8.3). Whoever has it gets that by itself |

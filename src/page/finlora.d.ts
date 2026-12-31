@@ -73,6 +73,10 @@ interface FinoteTools {
 
 /** The browser's own "Install?" question. */
 interface InstallQuestion extends Event { prompt(): Promise<unknown> }
+interface Navigator {
+    /** Asks that question at once. Only in Chrome and Edge on a computer, since version 158. */
+    install?(): Promise<unknown>;
+}
 
 interface Window {
     Finote: FinoteTools;
