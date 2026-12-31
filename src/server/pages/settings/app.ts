@@ -1,10 +1,8 @@
 /** Settings -> App: Finlora on Windows (desktop/, pages/download.ts) and on phones (manifest.webmanifest, src/sw/, "Finlora as an app" in src/page/app.ts). */
-import { inWindowsApp, onPhone, phoneSteps, visitorDevice, windowsApp, windowsAppSteps } from '../../apps.ts';
-import { SHORT_LINK } from '../../config.ts';
+import { installHere, inWindowsApp, onPhone, scanForPhone, visitorDevice, windowsApp, windowsAppSteps } from '../../apps.ts';
 import { html, type Html } from '../../html.ts';
-import { t, th } from '../../i18n.ts';
+import { t } from '../../i18n.ts';
 import { cardHead, icon } from '../../ui.ts';
-import { asset } from '../../web.ts';
 import type { Tab } from './index.ts';
 
 const inApp = (): Html => html`<div class="callout callout--income only-app" role="status">${icon('circle-check')}<span>${t('This is the app. It updates by itself.')}</span></div>`;
@@ -17,12 +15,7 @@ async function show(): Promise<Html> {
         <div class="card">
             ${cardHead(t('Finlora on your phone'), { sign: 'device-mobile', about: t('The same Finlora with its own icon, full screen, and always the newest version. No app store needed.') })}
             <div class="card__body stack-lg">
-                ${phone ? html`${inApp()}
-                <div class="only-browser" data-install hidden><button type="button" class="btn btn-primary btn-lg btn-block">${icon('download')} ${t('Install Finlora')}</button></div>` : html`<div class="scan">
-                    <img src="${asset('images/app/qr.svg')}" width="132" height="132" alt="${t('QR code for {site}', { site: SHORT_LINK })}">
-                    <p><strong>${t("Point your phone's camera at this code")}</strong><br>${th("or type {site} in your phone's browser.", { site: html`<strong class="nowrap">${SHORT_LINK}</strong>` })}</p>
-                </div>`}
-                <div${phone && html` class="only-browser"`}>${phoneSteps()}</div>
+                ${phone ? html`${inApp()}<div class="only-browser">${installHere()}</div>` : scanForPhone()}
             </div>
         </div>
         </div>

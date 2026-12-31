@@ -257,8 +257,8 @@ as nothing can be loaded there.
 
 ### The pages in front of the app
 
-Sign in, sign up, a forgotten password and *Allow access* (`authPage()` in `src/server/layout.ts`): a white card in the middle, the
-gold coin on its upper edge, and behind it silk in the logo's colours. `src/page/door.ts` lets both move.
+Sign in, sign up, a forgotten password, *Allow access* and the app for a phone (`authPage()` in `src/server/layout.ts`): a white
+card in the middle, the gold coin on its upper edge, and behind it silk in the logo's colours. `src/page/door.ts` lets both move.
 
 - The silk is one small program for the graphics chip. It paints at most 230,000 points, and the browser stretches them: it is
   soft anyway. Where even that is too much, it takes fewer by itself. Without a chip the colours lie still (`theme.css`), and the
@@ -281,7 +281,8 @@ Its way is one list of places in `measureCoin()`. The sky behind the headline is
   holds per language one recording for wide screens and one for phones (about 45 seconds, some 25 KB on the way): the HTML
   of a few pages and what then happens on them, step by step. `src/page/show.ts` does it again, over and over, in a frame
   that wears the app's own `app.css` and `theme.css`. Nothing in it can be clicked, and it asks the server for nothing.
-  It runs while it is in sight. After a change to the look of those pages, check it, and record it again if it differs.
+  It runs while it is in sight. After a change to the look of those pages, check it, and record it again if it differs
+  (`npm test` only notices when it shows something that is gone from the app).
 - Without WebGL the headline keeps a ready-made picture of the coin. With *reduce motion* the page stands still and
   finished; a click on a chapter shows it at its best moment. Without scripts, or when `landing.js` does not arrive,
   everything is there too.
@@ -411,10 +412,10 @@ after a week without activity; open the Supabase dashboard to wake it.
 
 | File | What it makes sure of |
 |---|---|
-| `tests/pages.test.ts` | Every page of the demo account, on the same morning and in both languages, has exactly the words and figures that are written down in `tests/pages/`. So a change in the money maths, a text or a translation shows up as a difference there |
+| `tests/pages.test.ts` | Every page of the demo account, on the same morning and in both languages, has exactly the words and figures that are written down in `tests/pages/`. So a change in the money maths, a text or a translation shows up as a difference there. The landing page's window shows nothing that is gone from the app |
 | `tests/money.test.ts` | Nothing drops below zero, nothing is saved twice, other currencies keep their own amounts, and nobody gets at somebody else's notes |
 | `tests/sign-in.test.ts` | Getting in, staying in and staying out: passwords, *Keep me signed in*, reset links, AI apps |
-| `tests/outside.test.ts` | From outside, like a browser: pages open, private files stay private, old addresses still work, and what one page saves another open page hears at once |
+| `tests/outside.test.ts` | From outside, like a browser: pages open, private files stay private, every kind of phone gets the app its own way, old addresses still work, and what one page saves another open page hears at once |
 
 GitHub does all this after every push on its own computers, free for a public repository (`.github/workflows/check.yml`). It also
 builds the container, starts it with an empty PostgreSQL, and lets the last of these tests visit it; once with no more than
@@ -530,9 +531,17 @@ with *Disconnect*.
 ## Phone app (Android, iPhone)
 
 The website installs as an app: its own icon, full screen, no app store, and always the newest version.
-*Settings -> App* and the landing page (`#app`) show the steps and, on a computer, a QR code for
-finlora-app.web.app. In short: **Android** Chrome -> ⋮ -> *Install and create shortcut* -> *Install*;
-**iPhone** Safari -> Share -> *Add to Home Screen*, with *Open as Web App* on.
+A phone gets it at **finlora-app.web.app/app** (`src/server/pages/get-app.ts`), without going past the landing page. On a
+computer, *Settings -> App* and the landing page (`#app`) show the QR code that leads there.
+
+- **Android:** one button, *Install Finlora*. Chrome then asks whether to install it, but lets a website do that only once somebody
+  has been there for half a minute and has touched it. Before that the button shows how it is done by hand, in two taps:
+  ⋮ -> *Install and create shortcut* -> *Install*.
+- **iPhone, iPad:** Apple lets no website install itself, so there are two steps instead of a button: Share ->
+  *Add to Home Screen*, with *Open as Web App* on.
+- The app opens the Dashboard, or the page to sign in (`start_url`), never the landing page.
+
+How it works:
 
 - `manifest.webmanifest` (English) and `manifest.id.webmanifest` (Indonesian): name, icons, colours, the
   three shortcuts behind a long press on the icon, and the pictures on the install screen
@@ -608,6 +617,7 @@ phone and Windows app, or *On this computer* for a local copy) and the commit. W
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
+| 2.5.0   | 31 Dec 2026 | **Finlora on a phone with one button**: the QR code leads to a small page of its own with *Install Finlora* on it, and the way on in the browser below. An iPhone gets two short steps instead, because Apple allows no such button. On a computer the long lists of steps are gone. The window on the landing page shows *Budgets* and *Savings goals* the way they look now |
 | 2.4.0   | 31 Dec 2026 | **Rupiah with sen**: type a comma and the decimals follow (12.500,75); they show only where there are any. **Budgets** say how much money there is, how much of it is promised already and what is left to plan with; a budget at its limit moves below the others, and one over it to the very end. **Debts** are easy to tell apart: everybody has a colour of their own, and one line says who, what for and how much. The form for a repayment starts at 0. Signing up is one straight column again, and the dashed "New ..." boxes are gone: the button at the top does the same |
 | 2.3.0   | 30 Dec 2026 | Signing in, signing up and a new password have **a card in the middle** now, on silk that flows in the logo's colours, with the gold coin on its edge. From one of these pages to the next only the card changes. **Everything that moves is smooth**, also on a screen that shows 120 pictures a second, and rests when nobody has touched the page for three minutes. The Windows app is new as well: its waiting screen and its installer wear the logo's colours, and its engine is the newest (Electron 45.8.3). Whoever has it gets that by itself |
 | 2.2.0   | 29 Dec 2026 | **A new look**: Finlora wears its logo now, outside and inside. The gradient runs from green over blue to violet, and a gold coin marks where you are, today, and how far something has come. Signing in and signing up have new pages, the charts have the same colours, and the dark mode is a deep navy. *Money health* gives no score before there are income, spending and a week of notes, and says what is still missing; averages, no-spend days and comparisons count only from the first note. A tap on a day of the spending calendar tells what was spent, and an old or mistyped address has a page with a way back |

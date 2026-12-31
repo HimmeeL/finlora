@@ -5,6 +5,7 @@
  *   npm run accept     the new words and numbers are right: writes them down (git diff shows what is different)
  */
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test, type TestContext } from 'node:test';
 import { Visitor, startSite, wordsOf } from './site.ts';
 
@@ -35,3 +36,14 @@ for (const lang of ['en', 'id']) {
         }
     });
 }
+
+test('the window on the front page shows nothing that is gone from the app', () => {   // assets/show/ is recorded from it: README.md, "The landing page"
+    const read = (folder: string, kind: string): string[] => (readdirSync(folder, { recursive: true }) as string[]).filter((file) => file.endsWith(kind)).map((file) => readFileSync(`${folder}/${file}`, 'utf8'));
+    const app = [...read('src', '.ts'), ...read('assets/css', '.css')].join('\n'), recordings = read('assets/show', '.js');
+    assert.equal(recordings.length, 4);
+    for (const recording of recordings) {
+        const looks = new Set([...recording.matchAll(/class=\\"([^"\\]*)/g)].flatMap(([, names]) => names.split(/\s+/)).filter((name) => name && !name.startsWith('ti-')));
+        assert.ok(looks.size > 200);
+        assert.deepEqual([...looks].filter((name) => !app.includes(name.replace(/--.*/, '--'))), [], 'record it again');
+    }
+});

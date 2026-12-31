@@ -7,9 +7,10 @@ import path from 'node:path';
 import { currentUser } from './auth.ts';
 import { ROOT, SHORT_LINK } from './config.ts';
 import { ctx } from './ctx.ts';
-import { each, html, type Html } from './html.ts';
+import { html, type Html, type Put } from './html.ts';
 import { t, th } from './i18n.ts';
-import { icon } from './ui.ts';
+import { callout, icon } from './ui.ts';
+import { asset } from './web.ts';
 
 /** This page is for the Windows app's own window (src/desktop/main.ts puts its name in the User-Agent). */
 export const inWindowsApp = (): boolean => ctx().header('user-agent').includes(' FinoteApp/');
@@ -39,23 +40,32 @@ export async function windowsAppSteps(button: string): Promise<Html> {
 <p class="hint">${t('They ask because Finlora is a student project without a paid certificate.')}</p></div>`;
 }
 
+/** Where a phone gets the app (pages/get-app.ts). The QR code leads there, and it is short enough to type. */
+export const PHONE_PAGE = SHORT_LINK + '/app';
+
+/** On a computer: the way to a phone. The phone itself then shows what to press. */
+export const scanForPhone = (): Html => html`<div class="scan">
+    <img src="${asset('images/app/qr.svg')}" width="132" height="132" alt="${t('QR code for {site}', { site: PHONE_PAGE })}">
+    <p><strong>${t("Point your phone's camera at this code")}</strong><br>${th('Your phone shows the rest. Or type {site} in its browser.', { site: html`<strong class="nowrap">${PHONE_PAGE}</strong>` })}</p>
+</div>`;
+
 /**
- * How to put Finlora on a phone, in the words the phones use themselves (Chrome's help "Use web apps", Apple's "Turn a website
- * into an app"). On a phone only the steps for that phone.
+ * On a phone: puts Finlora among its apps. Chrome lets our button do it (app.ts), but only once somebody has been on the site for
+ * half a minute and has touched it. Until then, and always on an iPhone, it is done by hand: two taps, in the words the phones use
+ * themselves (Chrome's help "Use web apps", Apple's "Turn a website into an app").
  */
-export function phoneSteps(): Html {
-    const site = html`<strong class="nowrap">${SHORT_LINK}</strong>`;
-    const phones = {
-        android: { name: 'Android', sign: 'brand-android', steps: [
-            th('Open {site} in Chrome.', { site }),
-            t('Tap ⋮ next to the address, then "Install and create shortcut" (older phones: "Add to Home screen").'),
-            t('Choose "Install". Finlora is now among your apps.')] },
-        iphone: { name: 'iPhone', sign: 'brand-apple', steps: [
-            th('Open {site} in Safari.', { site }),
-            t('Tap ⋯ and then Share, or the Share button itself.'),
-            t('Choose "Add to Home Screen", leave "Open as Web App" on, and tap Add.')] },
-    };
-    const device = visitorDevice();
-    return html`<div class="how-tos">${each(device === 'android' || device === 'iphone' ? [phones[device]] : Object.values(phones), ({ name, sign, steps }) =>
-        html`<div class="how-to"><h3>${icon(sign)} ${name}</h3><ol class="ai-steps">${steps.map((step) => html`<li>${step}</li>`)}</ol></div>`)}</div>`;
+export function installHere(): Html {
+    const byHand = (steps: Put[]): Html => html`<ol class="ai-steps">${steps.map((step) => html`<li>${step}</li>`)}</ol>`;
+    if (/iPhone|iPad|iPod|Macintosh/.test(ctx().header('user-agent'))) {   // (an iPad says it is a Mac)
+        return byHand([
+            th('Tap ⋯ and then {icon} Share, or that button itself.', { icon: icon('share-2') }),
+            th('Choose {icon} "Add to Home Screen", leave "Open as Web App" on, and tap Add.', { icon: icon('square-plus') })]);
+    }
+    return html`<div class="install">
+    <button type="button" class="btn btn-primary btn-lg btn-block" data-install-now>${icon('download')} ${t('Install Finlora')}</button>
+    <div data-by-hand role="status" hidden><p>${t('This browser needs two taps for it:')}</p>${byHand([
+        t('Tap ⋮ next to the address, then "Install and create shortcut" (older phones: "Add to Home screen").'),
+        t('Choose "Install". Finlora is now among your apps.')])}</div>
+    <div data-installed hidden>${callout('income', 'circle-check', t('Finlora is installed. Open it from its own icon.'), 'status')}</div>
+</div>`;
 }

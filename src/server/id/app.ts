@@ -11,15 +11,17 @@ export default {
     'Install Finlora': 'Pasang Finlora',
     'QR code for {site}': 'Kode QR untuk {site}',
     "Point your phone's camera at this code": 'Arahkan kamera HP-mu ke kode ini',
-    "or type {site} in your phone's browser.": 'atau ketik {site} di browser HP-mu.',
+    'Your phone shows the rest. Or type {site} in its browser.': 'Sisanya muncul di HP-mu. Atau ketik {site} di browsernya.',
 
-    // The steps
-    'Open {site} in Chrome.': 'Buka {site} di Chrome.',
+    // On the phone (pages/get-app.ts)
+    'Its own icon, full screen, always the newest version.': 'Ikon sendiri, layar penuh, selalu versi terbaru.',
+    'or go on in the browser': 'atau lanjut di browser',
+    'Open Finlora': 'Buka Finlora',
+    'This browser needs two taps for it:': 'Di browser ini perlu dua ketukan:',
     'Tap ⋮ next to the address, then "Install and create shortcut" (older phones: "Add to Home screen").': 'Ketuk ⋮ di samping alamat, lalu "Instal dan buat pintasan" (HP lama: "Tambahkan ke layar utama").',
     'Choose "Install". Finlora is now among your apps.': 'Pilih "Instal". Finlora sekarang ada di antara aplikasimu.',
-    'Open {site} in Safari.': 'Buka {site} di Safari.',
-    'Tap ⋯ and then Share, or the Share button itself.': 'Ketuk ⋯ lalu Bagikan, atau langsung tombol Bagikan.',
-    'Choose "Add to Home Screen", leave "Open as Web App" on, and tap Add.': 'Pilih "Tambah ke Layar Utama", biarkan "Buka sebagai App Web" menyala, lalu ketuk Tambah.',
+    'Tap ⋯ and then {icon} Share, or that button itself.': 'Ketuk ⋯ lalu {icon} Bagikan, atau langsung tombol itu.',
+    'Choose {icon} "Add to Home Screen", leave "Open as Web App" on, and tap Add.': 'Pilih {icon} "Tambah ke Layar Utama", biarkan "Buka sebagai App Web" menyala, lalu ketuk Tambah.',
 
     // Windows
     'Finlora for Windows': 'Finlora untuk Windows',

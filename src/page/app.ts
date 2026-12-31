@@ -21,6 +21,7 @@
    - <select data-autosubmit>           submits its form on change
    - <button data-copy="id">            copies what is in that field, or that element's text (toast "Copied.")
    - <button data-install>              installs Finlora as an app; hidden while the browser doesn't offer that
+   - <button data-install-now>          the same on a phone, always there: [data-by-hand] says how it goes when the browser doesn't offer it
    - <div class="dropdown"><button data-dropdown>..</button><div class="dropdown__menu">..</div></div>
    - [data-tx-form]                     expense / income / transfer form (fields toggle by kind)
    - .tx-list .list-row                 a click shows everything about that entry (#entry-detail)
@@ -1302,11 +1303,17 @@ import { $, $$, target } from './lib/dom';
         installer = null;
         showInstall();
         $('#install-hint')?.remove();
-        toast('success', t('Finlora is installed. Open it from its own icon.'));
+        const said = $('[data-installed]');
+        $$('[data-install-now], [data-by-hand]').forEach((el) => { el.hidden = true; });
+        if (said) said.hidden = false; else toast('success', t('Finlora is installed. Open it from its own icon.'));
     });
     document.addEventListener('click', (e) => {
-        const b = target(e).closest('[data-install] button, [data-install-link]');
-        if (!b || !installer) return;   // the link then opens Settings -> App with the steps
+        const b = target(e).closest('[data-install] button, [data-install-link], [data-install-now]');
+        if (!b) return;
+        if (!installer) {   // (a link then opens the page that has the button)
+            if (b.matches('[data-install-now]')) $('[data-by-hand]')!.hidden = false;
+            return;
+        }
         e.preventDefault();
         loadingLine(false);   // no page is on its way after all
         installer.prompt();

@@ -7,15 +7,7 @@ Install on this computer
 Finlora on your phone
 The same Finlora with its own icon, full screen, and always the newest version. No app store needed.
 Point your phone's camera at this code
-or type finlora-app.web.app in your phone's browser.
-Android
-Open finlora-app.web.app in Chrome.
-Tap ⋮ next to the address, then "Install and create shortcut" (older phones: "Add to Home screen").
-Choose "Install". Finlora is now among your apps.
-iPhone
-Open finlora-app.web.app in Safari.
-Tap ⋯ and then Share, or the Share button itself.
-Choose "Add to Home Screen", leave "Open as Web App" on, and tap Add.
+Your phone shows the rest. Or type finlora-app.web.app/app in its browser.
 Good to know
 Sign in once. The app stays signed in until you sign out.
 Your notes are on the server, not on the device, so a lost phone or laptop loses nothing.

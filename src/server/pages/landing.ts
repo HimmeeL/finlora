@@ -5,9 +5,8 @@
  * How it looks: assets/css/landing.css. What moves: src/page/landing.ts, and the coin src/page/coin.ts. Without scripts, or with
  * "reduce motion", everything stands there finished.
  */
-import { onPhone, phoneSteps, visitorDevice, windowsApp, windowsAppSteps } from '../apps.ts';
+import { onPhone, scanForPhone, visitorDevice, windowsApp, windowsAppSteps } from '../apps.ts';
 import { currentUser, type User } from '../auth.ts';
-import { SHORT_LINK } from '../config.ts';
 import { cut } from '../ctx.ts';
 import { CURRENCIES } from '../currency.ts';
 import { sum } from '../finance.ts';
@@ -392,12 +391,7 @@ async function asAnApp(): Promise<Html> {
                 <div class="lp-app__copy">
                     <h2>${heading(t('Finlora on your phone'))}</h2>
                     <p>${t('The same Finlora with its own icon, full screen, and always the newest version. No app store needed.')}</p>
-                    ${onPhone() ? html`<div class="only-browser" data-install hidden><button type="button" class="lp-btn">${icon('download')} ${t('Install Finlora')}</button></div>
-                    ${phoneSteps()}` : html`<div class="scan">
-                        <img src="${asset('images/app/qr.svg')}" width="132" height="132" alt="${t('QR code for {site}', { site: SHORT_LINK })}">
-                        <p><strong>${t("Point your phone's camera at this code")}</strong><br>${th("or type {site} in your phone's browser.", { site: html`<strong class="nowrap">${SHORT_LINK}</strong>` })}</p>
-                    </div>
-                    ${phoneSteps()}${!windows && html`
+                    ${onPhone() ? html`<div class="only-browser"><a class="lp-btn" href="/app" data-install-link>${icon('download')} ${t('Install Finlora')}</a></div>` : html`${scanForPhone()}${!windows && html`
                     <div class="only-browser" data-install hidden><button type="button" class="lp-btn lp-btn--sm lp-btn--glass">${icon('download')} ${t('Install on this computer')}</button></div>`}`}
                 </div>
                 <div class="lp-app__phone" data-lean aria-hidden="true"><img src="${asset(`images/app/phone-1-${lang()}.webp`)}" width="780" height="1560" alt="" loading="lazy"></div>

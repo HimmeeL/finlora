@@ -406,10 +406,12 @@ html:not(.lp-js) .lp-ways__own { position: relative; display: grid; justify-item
 
 /* Finlora as an app: Windows, phone */
 .lp-app { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 3rem; padding: 3.5rem 3.5rem 0; border-radius: 2.5rem; overflow: hidden; background: radial-gradient(90% 130% at 0 0, #C2F1E0 0, transparent 55%), radial-gradient(80% 120% at 100% 100%, #FFE6A0 0, transparent 60%), #EFF6FF; }
-.lp-app__copy { display: flex; flex-direction: column; gap: 1.5rem; padding-bottom: 3.5rem; }
+.lp-app__copy { display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding-bottom: 3.5rem; }
 .lp-app__copy h2 { font-size: clamp(2rem, 4vw, 3rem); }
 .lp-app__copy > p { color: #3F4A67; font-size: 1.0625rem; max-width: 34rem; margin-top: -.75rem; }
 .lp-app .ai-steps li::before { background: #fff; }
+.lp-app .scan { gap: 1.5rem; }
+.lp-app .scan img { width: 11rem; height: 11rem; border-radius: 1.5rem; }
 .lp-app__phone { align-self: end; justify-self: center; width: min(100%, 18.5rem); border: .5rem solid #10172E; border-bottom: 0; border-radius: 2.75rem 2.75rem 0 0; overflow: hidden; background: #10172E; box-shadow: 0 2.5rem 4rem -2rem rgba(26, 46, 112, .6); }
 .lp-app__phone img { display: block; width: 100%; height: auto; border-radius: 2.25rem 2.25rem 0 0; }
 .lp-app--windows { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); padding-right: 0; background: radial-gradient(80% 120% at 100% 0, #DCD3FF 0, transparent 60%), radial-gradient(90% 130% at 0 100%, #BDEBFF 0, transparent 60%), #EEF6FF; }

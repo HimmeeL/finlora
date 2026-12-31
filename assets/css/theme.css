@@ -561,6 +561,8 @@ article .callout { background: rgba(255, 255, 255, .7); }
 .auth__coin.is-live img { visibility: hidden; }
 .auth__title { font-size: 2rem; letter-spacing: -.045em; line-height: 1.12; text-align: center; text-wrap: balance; }
 .auth__sub { font-size: .9375rem; text-align: center; text-wrap: balance; }
+.auth__ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .625rem; }   /* pages/get-app.ts */
+.auth__ways .btn-lg { margin-top: 0; padding: 0 .75rem; }
 .auth__legal { margin-top: -.25rem; color: var(--text-3); line-height: 1.5; text-align: center; text-wrap: balance; }
 
 @media (min-width: 60em) { .at-door { font-size: max(100%, min(.9375vw, 1.6667vh)); } }   /* one form alone: on a big monitor it is as large as on a laptop */

@@ -54,6 +54,20 @@ test('private files stay private', async () => {
     }
 });
 
+test('getting the app: a button on Android, two steps on an iPhone, and on a computer the code for the phone', async () => {
+    const app = async (device: string) => guest.open('/app', undefined, { 'User-Agent': `Mozilla/5.0 (${device}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36` });
+    for (const [device, button] of [['Linux; Android 16; K', true], ['X11; Linux x86_64', true], ['iPhone; CPU iPhone OS 18_7 like Mac OS X', false], ['Macintosh; Intel Mac OS X 10_15_7', false]] as const) {   // (the second and the last are what tablets say)
+        const { status, text } = await app(device);
+        assert.equal(status, 200, device);
+        assert.equal(text.includes('data-install-now'), button, device);   // on an iPhone no website can do it, so there is no button that does nothing
+        assert.equal(text.match(/<li>/g)?.length, 2, device);
+        assert.match(text, /href="\/signup"[^]*href="\/login"/, device);
+    }
+    assert.equal((await app('Windows NT 10.0; Win64; x64')).headers.location, '/#app');
+    assert.equal((await guest.open('/app', undefined, { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0) FinoteApp/2.3.0' })).headers.location, '/dashboard');
+    assert.match((await guest.open('/')).text, /<section[^>]* id="app"[^]*\/images\/app\/qr\.svg[^]*finlora-app\.web\.app\/app</);
+});
+
 test('an unknown address: a page for people, a word for programs', async () => {
     const shown = await guest.open('/nothing-here', undefined, { Accept: 'text/html,application/xhtml+xml' }), told = await guest.open('/nothing-here');
     assert.deepEqual([shown.status, told.status, told.text], [404, 404, 'Not found']);

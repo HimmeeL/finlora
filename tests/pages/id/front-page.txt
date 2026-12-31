@@ -156,15 +156,7 @@ Anggaran, target, dan laporan terisi sendiri dari yang kamu catat.
 Finlora di HP-mu
 Finlora yang sama dengan ikonnya sendiri, layar penuh, dan selalu versi terbaru. Tidak perlu lewat Play Store atau App Store.
 Arahkan kamera HP-mu ke kode ini
-atau ketik finlora-app.web.app di browser HP-mu.
-Android
-Buka finlora-app.web.app di Chrome.
-Ketuk ⋮ di samping alamat, lalu "Instal dan buat pintasan" (HP lama: "Tambahkan ke layar utama").
-Pilih "Instal". Finlora sekarang ada di antara aplikasimu.
-iPhone
-Buka finlora-app.web.app di Safari.
-Ketuk ⋯ lalu Bagikan, atau langsung tombol Bagikan.
-Pilih "Tambah ke Layar Utama", biarkan "Buka sebagai App Web" menyala, lalu ketuk Tambah.
+Sisanya muncul di HP-mu. Atau ketik finlora-app.web.app/app di browsernya.
 Pasang di komputer ini
 Mulai dari koin pertamamu
 Penyiapannya cuma sekitar semenit.

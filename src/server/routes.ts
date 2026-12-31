@@ -13,6 +13,7 @@ import { debt } from './pages/debt.ts';
 import { debts } from './pages/debts.ts';
 import { download } from './pages/download.ts';
 import { forgotPassword, resetPassword } from './pages/forgot-password.ts';
+import { getApp } from './pages/get-app.ts';
 import { landing } from './pages/landing.ts';
 import { login, logout } from './pages/login.ts';
 import { missing } from './pages/missing.ts';
@@ -43,6 +44,7 @@ export const routes: Record<string, Route> = {
     '/': { page: landing },
     '/privacy': { page: privacy },
     '/terms': { page: terms },
+    '/app': { page: getApp },
 
     '/signup': { page: signup },
     '/login': { page: login },
