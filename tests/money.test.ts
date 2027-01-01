@@ -210,7 +210,7 @@ test('Budgets: what there is, less what is still to pay, is what is left', async
     const page = async (month = '2026-12') => {
         const { text } = await wati.open('/budgets?month=' + month), sums = /<section class="plan[\s\S]*?<\/section>/.exec(text)?.[0].match(/<div class="card[\s\S]*?(?=<div class="card|<\/section>)/g) ?? [];
         const parts = [...text.matchAll(/data-key="part-(\w+)"([\s\S]*?)<\/section>/g)].map(([, part, its]) => [part,
-            [...its.matchAll(/class="two-lines">([^<]*)<[\s\S]*?<span class="badge[^>]*>(?:<i[^>]*><\/i> )?([^<]*)</g)].map(([, name, state]) => `${name}: ${state}`)]);
+            [...its.matchAll(/<article[\s\S]*?<\/article>/g)].map(([card]) => [/class="two-lines">([^<]*)</.exec(card)![1], /class="badge[^>]*>(?:<i[^>]*><\/i> )?([^<]*)</.exec(card)?.[1]].filter(Boolean).join(': '))]);
         return { sums: sums.map((box) => wordsOf(`<main>${box}</main>`).split('\n').filter(Boolean).join(' | ')), ...Object.fromEntries(parts) };
     };
     const left = (amount: string, day: string, what = 'everything that has no budget', days = 4) => `Left over | ${amount} | ≈ ${day}/day ${days} days left | For ${what}.`;
@@ -221,7 +221,8 @@ test('Budgets: what there is, less what is still to pay, is what is left', async
     // Three parts, one below the other: something left, at the limit, over it
     for (const [what, amount] of [['Food & drinks', '300.000'], ['Shopping', '200.000'], ['Transport', '100.000']]) assert.ok((await limit(what, amount)).done);
     await write('expense', '300.000,01', 'Food & drinks'); await write('expense', '200.000', 'Shopping'); await write('expense', '40.000,50', 'Transport');
-    const parts = { left: ['Transport: On track'], limit: ['Shopping: Limit reached'], over: ['Food &amp; drinks: Over'] }, used = (spent: string, of = 'Rp 600.000') => `Budgets: ${spent} of ${of} used`;
+    const parts: Record<string, string[]> = { left: ['Transport: On track'], limit: ['Shopping: Limit reached'], over: ['Food &amp; drinks: Over'] };
+    const used = (spent: string, of = 'Rp 600.000') => `Budgets: ${spent} of ${of} used`;
     assert.deepEqual(await page(), { ...parts, sums: ['Your money | Rp 459.999,49 | Cash | Rp 459.999,49', 'Still to pay | Rp 59.999,50 | Transport | Rp 59.999,50 | ' + used('Rp 540.000,51'), left('Rp 399.999,99', 'Rp 100 rb')] });
     // Written down for later: that money is still in the account but it is promised, and a salary to come is money as well
     await write('expense', '50.000', 'Transport', '2026-12-29'); await write('income', '500.000', '', '2026-12-30');
@@ -231,9 +232,10 @@ test('Budgets: what there is, less what is still to pay, is what is left', async
     // What was spent without a budget is there too, and an investment isn't there to be spent
     await write('expense', '9.000', 'Health'); await write('expense', '999,49', 'Health');
     assert.ok((await wati.save('/accounts', { action: 'save', name: 'Gold', type: 'investment', currency: 'IDR', initial_balance: '5.000.000', color: 'pink' })).done);
-    parts.left.push('Health: No budget yet');
+    parts.bare = ['Health'];
     const have = 'Your money | Rp 950.000 | Cash | Rp 450.000 | Salary 30 Dec | Rp 500.000', health = 'Health and everything else without a budget';
     assert.deepEqual(await page(), { ...parts, sums: [have, 'Still to pay | Rp 59.999,50 | Transport | Rp 9.999,50 | Written down 29 Dec | Rp 50.000 | ' + used('Rp 590.000,51'), left('Rp 890.000,50', 'Rp 222,5 rb', health)] });
+    assert.deepEqual(Object.keys(await page()), ['sums', 'left', 'bare', 'limit', 'over']);   // from the top down
 
     // A debt that is due this month is still to pay, all of it. With a plan it is as much as is planned; one that isn't due needs a plan.
     for (const [person, amount, due] of [['Tini', '100.000', '2026-12-31'], ['Tono', '25.000', '2027-01-10']]) {
@@ -278,15 +280,20 @@ test('Budgets: what there is, less what is still to pay, is what is left', async
     const plan = async (): Promise<string> => 'd' + await scalar("SELECT MAX(b.id) FROM debt_budgets b JOIN debts d ON d.id = b.debt_id WHERE d.person_name = 'Tono' AND b.month = 12");
     assert.deepEqual(await limit('Tini', '30.000', { id: await plan() }), { wrong: 'Tini already has a budget this month.' });
     assert.deepEqual(await limit('Education', '30.000', { id: await plan() }), { done: 'Education budget set to Rp 30.000.' });
-    assert.deepEqual((await page()).left, ['Education: On track', 'Transport: Careful', 'Health: No budget yet']);
+    assert.deepEqual((await page()).left, ['Education: On track', 'Transport: Careful']);
     assert.deepEqual(await limit('Tono', '10.000', { id: await scalar("SELECT b.id FROM budgets b JOIN categories c ON c.id = b.category_id WHERE c.name = 'Education' AND b.user_id = ?", [uid]) }), { done: 'Plan for Tono set to Rp 10.000.' });
     assert.deepEqual(await page(), { ...parts, sums: [paid, pays('Rp 69.999,50', 'Tono | Rp 10.000'), left('Rp 820.000,50', 'Rp 205 rb', health)] });
     assert.deepEqual(await wati.save('/budgets?month=2026-12', { action: 'delete', id: await plan() }), { done: 'Plan removed. The debt itself stays.' });
     assert.equal(await scalar("SELECT COUNT(*) FROM debts WHERE person_name = 'Tono' AND user_id = ?", [uid]), 1);
 
+    // What is left over is for what money goes to most often. "Other expense" says nothing about that.
+    for (const amount of ['1', '2', '3']) await write('expense', amount, 'Other expense');
+    const last = await page();
+    assert.deepEqual([last.bare, last.sums[2].split(' | ').at(-1)], [['Health', 'Other expense'], `For ${health}.`]);
+
     // More is promised than there is
     assert.ok((await limit('Bills & utilities', '900.000')).done);
-    assert.match((await page()).sums[2], /^Short by \| Rp 69.999,50 \| You still have to pay more than you have.$/);
+    assert.match((await page()).sums[2], /^Short by \| Rp 70.005,50 \| You still have to pay more than you have.$/);
     // Starting anew takes the plans along
     await (await import('../src/server/entries.ts')).clearUserData(uid);
     assert.equal(await scalar('SELECT COUNT(*) FROM debt_budgets WHERE user_id = ?', [uid]), 0);

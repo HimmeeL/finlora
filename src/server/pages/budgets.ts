@@ -140,7 +140,8 @@ ${plan && plan.ready > 0 ? monthPlan(plan, shown, its, bare) : all.length > 0 &&
 
 ${!all.length && !debts.length && !bare.length && html`<div class="card">${emptyState('chart-donut', t('No budgets for {month}', { month: monthName(month) }), t('Pick a category and a monthly limit. Finlora tracks the rest as you spend.'), add)}</div>`}
 
-${part('left', '', [...all.filter((b) => b.remaining > 0).map((b) => budgetCard(b, shown)), ...debts.filter((b) => b.remaining > 0).map((b) => debtCard(b, color(b.debt))), ...bare.map((c) => bareCard(c, shown))])}
+${part('left', '', [...all.filter((b) => b.remaining > 0).map((b) => budgetCard(b, shown)), ...debts.filter((b) => b.remaining > 0).map((b) => debtCard(b, color(b.debt)))])}
+${part('bare', t('No budget yet'), bare.map((c) => bareCard(c, shown)))}
 ${part('limit', t('Limit'), [...all.filter((b) => !b.remaining).map((b) => budgetCard(b, shown)), ...debts.filter((b) => !b.remaining).map((b) => debtCard(b, color(b.debt)))])}
 ${part('over', t('Over'), all.filter((b) => b.remaining < 0).map((b) => budgetCard(b, shown)))}
 
@@ -171,7 +172,7 @@ function monthPlan({ have, ready, pay, promised, free, days }: MoneyPlan, { name
     /** The first ones, and the others together: the box stays as large as a card. */
     const lines = (all: PlanLine[], most = 7): Put => all.length <= most ? all.map(line)
         : [...all.slice(0, most - 1).map(line), html`<div class="text-3"><dt>${tn(all.length - most + 1, '{n} more', '{n} more')}</dt><dd>${money(sum(all.slice(most - 1).map((l) => l.amount)))}</dd></div>`];
-    const often = bare.filter((c) => c.category_id && c.count > 1).sort((a, b) => b.count - a.count)[0];   // what money goes to every few days, such as food
+    const often = bare.filter((c) => c.category_id && c.count > 1 && c.name !== 'Other expense').sort((a, b) => b.count - a.count)[0];   // what money goes to every few days, such as food
     return html`<div class="plan-box"><section class="plan num" aria-label="${t('Plan for {month}', { month: name })}">
     <div class="card plan__box">
         <span class="stat__label">${icon('wallet')} ${t('Your money')}</span>
@@ -193,7 +194,7 @@ function monthPlan({ have, ready, pay, promised, free, days }: MoneyPlan, { name
 </section></div>`;
 }
 
-/** The budgets stand in parts, one below the other: those with something left, those at their limit, and those over it. */
+/** The budgets stand in parts, one below the other: those with something left, spending that has none, those at their limit, and those over it. */
 const part = (key: string, name: string, cards: Html[]): Html | '' => cards.length ? html`<section class="budget-part" data-key="part-${key}">
     ${name && html`<h2 class="budget-part__name">${name}</h2>`}
     <div class="cards-box"><div class="cards">
@@ -209,7 +210,6 @@ const bareCard = (c: Slice, { year, month }: Shown): Html => html`<article class
                 <a class="acc-card__open fw-800" href="${url('/transactions', { month: ym(year, month), category: c.category_id })}"><span class="two-lines">${dn(c.name)}</span></a>
                 <span class="text-xs text-3">${tn(c.count, '{n} transaction', '{n} transactions')}</span>
             </div>
-            ${badge(t('No budget yet'))}
         </div>
         <div class="row-between"><span class="fw-800 num">${money(c.total)}</span><span class="text-sm text-3">${t('used')}</span></div>
         ${c.category_id && html`<button type="button" class="btn btn-soft btn-sm" data-open="budget-modal" data-title="${t('New budget')}" data-fill="${JSON.stringify({ category_id: c.category_id })}">${icon('plus')} ${t('Set a budget')}</button>`}

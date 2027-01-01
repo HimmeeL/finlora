@@ -63,8 +63,9 @@ situsnya di Render. Susunan foldernya ada di `README.md`, bagian *Try it, change
   Finlora. Daftar baru cukup diberi `class="select"`, ikon pilihannya lewat `optionLook()` (`src/page/pick.ts`).
   Formulir di layar "tidak ada koneksi" punya versi kecilnya sendiri di `src/sw/sw.ts`.
 - Halaman yang sudah muat tidak boleh punya scrollbar, dan tidak boleh bisa digeser ke samping.
-- Anggaran berdiri dalam tiga bagian yang menurun ke bawah: yang masih ada sisanya (tanpa judul), *Limit*, lalu *Over*. Di atasnya
-  uang saat ini dikurangi yang masih harus dibayar, dan sisanya besar-besar: itu yang dipakai untuk uang makan.
+- Anggaran berdiri dalam bagian-bagian yang menurun ke bawah: yang masih ada sisanya (tanpa judul), *No budget yet*, *Limit*, lalu
+  *Over*. Di atasnya, dipisahkan sebuah garis, uang saat ini dikurangi yang masih harus dibayar, dan sisanya besar-besar: itu yang
+  dipakai untuk uang makan.
 - Tidak ada kotak putus-putus "tambah satu lagi" di antara kartu: tombolnya sudah ada di atas halaman. Form pembayaran tidak
   mengisi jumlahnya sendiri, mulainya selalu 0.
 - Ukuran memakai `rem`, dari HP kecil sampai monitor 4K.

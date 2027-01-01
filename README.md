@@ -117,9 +117,9 @@ ever as well: Windows apps and bookmarks have them (`oldAddress()` in `routes.ts
   isn't over is compared with the same days of the one before.
 - **Budgets**: at the top stands the month as a sum on paper (`moneyToPlan()`): the money in bank, e-wallet and cash with a
   salary that is written down for later, less what is still to pay (what the budgets still need, debts that are planned or due,
-  what is scheduled), and what is left over, also per day. Below it come three parts: what still has something left, *Limit*, and
-  *Over*. Spending in a category without a budget has a card as well, and a debt can be planned for a month like a budget
-  (`debt_budgets`): what is paid back fills it by itself. Press a budget and its details open (what is left, six months against
+  what is scheduled), and what is left over, also per day. Below it, under a line, come the budgets in parts: what still has
+  something left, *No budget yet* (spending in a category that has none), *Limit*, and *Over*. A debt can be planned for a month
+  like a budget (`debt_budgets`): what is paid back fills it by itself. Press a budget and its details open (what is left, six months against
   the limit, what the money went to), with *Edit* and *Remove* below; copy last month; suggested budgets from your 3-month
   average.
 - **Debts and receivables**: everybody has a colour of their own; what is due first is on top, then whom you owe most. Paid back
@@ -646,6 +646,7 @@ phone and Windows app, or *On this computer* for a local copy) and the commit. W
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
+| 2.7.1   | 1 Jan 2027  | **Budgets are easier to tell apart**: a line between the month's sum and the budgets below it, and spending without a budget stands in a part of its own, *No budget yet* |
 | 2.7.0   | 1 Jan 2027  | **Budgets begin with the month as a sum**: your money, account by account and with the salary to come, less what is still to pay, and what is left for food, also per day. Below it the budgets stand in three parts, one under the other: something left, *Limit*, and *Over*. What was spent in a category without a budget is there too, and a debt can be planned for a month. **The fee of a transfer** can come out of the account it goes to, as with GoPay and OVO. **Reports** draw the first days of a month as well, and compare a month that isn't over with the same days of the one before |
 | 2.6.1   | 1 Jan 2027  | **Smoother on computers whose browser draws without the graphics chip**, because that is switched off or not possible there. The silk behind the sign-in card moves there as well now instead of standing still. A dialog opens with about twice as many pictures, and a change of page with three times as many. Everywhere else it looks and moves as before |
 | 2.6.0   | 31 Dec 2026 | **Installing Finlora never warns.** On a computer nothing has to be downloaded any more: with *Install Finlora*, in *Settings -> App* and on the landing page, Chrome or Edge make the app themselves, with its own window and icon. The program for Windows, which browsers warned about, is no longer offered; whoever has it keeps it, and it still renews itself. On Android, whatever the brand, every other browser goes on in Chrome, because a phone can block what they make as unsafe (Samsung's does); and the button says when Chrome is ready |

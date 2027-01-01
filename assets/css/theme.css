@@ -808,8 +808,9 @@ a.dash-health { display: flex; }
 .budget-card .row-between { flex-wrap: wrap; gap: .125rem .75rem; }
 .budget-card .debt__who { width: 2.5rem; height: 2.5rem; font-size: .9375rem; }
 .budget-card--bare > .btn { margin-top: auto; }
-/* The parts of the budgets: at their limit and over it each begin on a new line, under their name */
+/* The parts of the budgets: each begins on a new line, under its name, and a line keeps the first one apart from the sum above */
 .budget-part { display: grid; gap: .875rem; }
+.plan-box + .budget-part, .card-hero + .budget-part { margin-top: .5rem; padding-top: 2rem; border-top: .0625rem solid var(--border-strong); }
 .budget-part__name { display: flex; align-items: center; gap: .5rem; margin: .375rem 0 0 .25rem; font-size: 1.1875rem; font-weight: 800; letter-spacing: var(--tight); }
 .budget-part__name > .count { font-size: .8125rem; font-weight: 700; color: var(--text-2); }
 @media (max-width: 22.5em) { .health-steps li { gap: .5rem; padding: .5rem; } .health-steps .btn .ti { display: none; } }
