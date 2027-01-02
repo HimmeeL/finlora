@@ -6,7 +6,7 @@ export default {
     'App': 'Aplikasi',
     'Finlora on your phone': 'Finlora di HP-mu',
     'The same Finlora with its own icon, full screen, and always the newest version. No app store needed.': 'Finlora yang sama dengan ikonnya sendiri, layar penuh, dan selalu versi terbaru. Tidak perlu lewat Play Store atau App Store.',
-    'This is the app. It updates by itself.': 'Ini aplikasinya. Pembaruannya otomatis.',
+    'This is the app, version {version}. It updates by itself.': 'Ini aplikasinya, versi {version}. Pembaruannya otomatis.',
     'Install Finlora': 'Pasang Finlora',
     'QR code for {site}': 'Kode QR untuk {site}',
     "Point your phone's camera at this code, then tap the link it shows": 'Arahkan kamera HP-mu ke kode ini, lalu ketuk tautan yang muncul',

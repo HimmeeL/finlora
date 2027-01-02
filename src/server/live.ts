@@ -4,7 +4,8 @@
  *
  *   the page asks    GET /live, with X-Finote-Seen: what it has seen (its meta "seen", see forms.ts)
  *   and hears        data: 3f9a01bc    how the account's mark begins now (src/page/live.ts compares it with its own)
- *                    data: old         it is out of date already: it fetches itself, and comes back with what it has seen then
+ *                    data: old         it is out of date already, or Finlora is another version now: it fetches itself, and comes
+ *                                      back with what it has seen then
  *                    :                 nothing new; it keeps the line open
  *
  * forms.ts calls announce() after everything that was saved. Eight of the mark's 32 digits are enough to compare it and too
@@ -34,7 +35,7 @@ export function announce(account: number, mark: string): void {
 export async function line(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const no = (status: number): void => { if (!res.destroyed) res.writeHead(status, { 'Cache-Control': 'no-store', 'Retry-After': '30' }).end(); };
     const seen = String(req.headers['x-finote-seen'] ?? '');
-    const [, id, mark] = /^(\d{1,9})-([0-9a-f]{32})-\d{4}-\d\d-\d\d$/.exec(seen) ?? [];
+    const [, id, mark] = /^(\d{1,9})-([0-9a-f]{32})-\d{4}-\d\d-\d\d(-[\w.]+)?$/.exec(seen) ?? [];
     if (!id) return no(400);
     const account = Number(id);
     if (open >= MOST || (lines.get(account)?.pages.size ?? 0) >= MOST_OF_ONE) return no(503);

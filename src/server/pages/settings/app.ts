@@ -1,11 +1,12 @@
 /** Settings -> App: Finlora as an app, on this device and on a phone (../../apps.ts, and "Finlora as an app" in src/page/app.ts). */
 import { installHere, onPhone, scanForPhone } from '../../apps.ts';
+import { VERSION } from '../../config.ts';
 import { html, type Html } from '../../html.ts';
 import { t } from '../../i18n.ts';
 import { cardHead, icon } from '../../ui.ts';
 import type { Tab } from './index.ts';
 
-const inApp = (): Html => html`<div class="callout callout--income only-app" role="status">${icon('circle-check')}<span>${t('This is the app. It updates by itself.')}</span></div>`;
+const inApp = (): Html => html`<div class="callout callout--income only-app" role="status">${icon('circle-check')}<span>${t('This is the app, version {version}. It updates by itself.', { version: VERSION })}</span></div>`;
 
 async function show(): Promise<Html> {
     const phone = onPhone();

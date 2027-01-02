@@ -142,6 +142,18 @@ test('addresses of the earlier Finlora still work', async () => {
     }
 });
 
+test('a page that was opened before a new version hears that it is out of date, and the menu says which version it is', async () => {
+    const { VERSION } = await import('../src/server/config.ts');   // (not at the top: the site sets its settings first)
+    const me = await signUp(site, 'old' + Date.now() % 1e9), page = (await me.open('/dashboard')).text, seen = /<meta name="seen" content="([^"]+)"/.exec(page)![1];
+    assert.ok(seen.endsWith('-' + VERSION) && page.includes(`<span class="sidebar__version">Version ${VERSION}</span>`));
+    const changed = async (from: string): Promise<number> => (JSON.parse((await me.open('/changes', undefined, { 'X-Finote-Seen': from })).text) as { changed: number }).changed;
+    assert.equal(await changed(seen), 0);
+    for (const before of [seen.replace(/[^-]+$/, '2.8.0'), seen.replace(/-[^-]+$/, '')]) {   // (until 2.8.0 there was no version in it)
+        assert.equal(await changed(before), 1);
+        assert.equal((await me.open('/live', undefined, { 'X-Finote-Seen': before })).text, 'data: old\n\n');
+    }
+});
+
 test('somebody signs up and writes something down, and their other open page hears of it', async () => {
     const me = new Visitor(site), name = 'test' + String(Date.now()).slice(-9), password = 'only for this test';
     assert.equal((await me.send('/signup', 'name="username"', { fullname: 'Test Person', username: name, email: name + '@example.com', password })).headers.location, '/dashboard');

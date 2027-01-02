@@ -130,10 +130,10 @@ export function cardHead(title: Put, { sign = '', about, right }: { sign?: strin
     const name = html`<h2 class="card__title">${sign && html`${icon(sign)} `}${title}</h2>`;
     return html`<div class="card__head">${about ? html`<div>${name}<p class="card__sub">${about}</p></div>` : name}${right}</div>`;
 }
-/** A row of tabs. count: how many things are behind it. */
-export const tabs = (label: string, all: { to: string; name: Put; active: boolean; count?: number }[]): Html =>
-    html`<nav class="tabs" aria-label="${label}">${each(all, ({ to, name, active, count }) =>
-        html`<a class="tab${active && ' is-active'}" href="${to}">${name}${count !== undefined && html` <span class="count">${count}</span>`}</a>`)}</nav>`;
+/** A row of tabs. count: how many things are behind it. tone: a colour of its own instead of the brand's. quiet: a second row under another one. */
+export const tabs = (label: string, all: { to: string; name: Put; active: boolean; count?: number; tone?: 'expense' | 'income' }[], quiet = false): Html =>
+    html`<nav class="tabs${quiet && ' tabs--quiet'}" aria-label="${label}">${each(all, ({ to, name, active, count, tone }) =>
+        html`<a class="tab${tone && ' tab--' + tone}${active && ' is-active'}" href="${to}">${name}${count !== undefined && html` <span class="count">${count}</span>`}</a>`)}</nav>`;
 /** The ⋮ of a card and what it opens: links and buttons with the class dropdown__item. */
 export const moreMenu = (...items: Put[]): Html => html`<div class="dropdown">
         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dropdown aria-label="${t('More options')}">${icon('dots-vertical')}</button>

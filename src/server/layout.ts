@@ -9,6 +9,7 @@
  */
 import { besideChrome, inWindowsApp } from './apps.ts';
 import { currentUser } from './auth.ts';
+import { VERSION } from './config.ts';
 import { ctx, setCookie } from './ctx.ts';
 import { CURRENCIES } from './currency.ts';
 import { scalar } from './db.ts';
@@ -139,6 +140,7 @@ export async function appPage({ title, active = '', subtitle, actions, charts, s
     <aside class="sidebar" id="sidebar" aria-label="${t('Main navigation')}">
         <div class="sidebar__head">
             ${brand('/dashboard')}
+            <span class="sidebar__version">${t('Version {version}', { version: VERSION })}</span>
             <button type="button" class="sidebar__fold" data-fold="${JSON.stringify([t('Collapse menu'), t('Expand menu')])}" aria-controls="sidebar" aria-expanded="${String(!folded)}" aria-label="${t(folded ? 'Expand menu' : 'Collapse menu')}">${icon(`layout-sidebar-left-${folded ? 'expand' : 'collapse'}`)}</button>
         </div>
         <nav class="nav">${each(MENU, (pages, group) => html`

@@ -2,7 +2,7 @@ Settings · Finlora
 Profile Categories 17 Security App AI
 Finlora on this computer
 Its own window and its own icon, and always the newest version. Nothing to download.
-This is the app. It updates by itself.
+This is the app, version (this one). It updates by itself.
 Install Finlora
 Click the install icon at the right end of the address bar. No icon there? Open Finlora in Chrome or Edge.
 Ready now. Tap the button once more.

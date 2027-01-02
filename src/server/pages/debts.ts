@@ -46,10 +46,10 @@ export async function debts(): Promise<Html> {
 
 <div class="row-between wrap">
     ${tabs(t('Type'), [
-        { to: '?tab=debt', name: html`${icon('arrow-up-right')} ${t('I owe')}`, active: type === 'debt', count: all.debt_count },
-        { to: '?tab=receivable', name: html`${icon('arrow-down-left')} ${t('Owed to me')}`, active: type === 'receivable', count: all.receivable_count },
+        { to: '?tab=debt', name: html`${icon('arrow-up-right')} ${t('I owe')}`, active: type === 'debt', count: all.debt_count, tone: 'expense' },
+        { to: '?tab=receivable', name: html`${icon('arrow-down-left')} ${t('Owed to me')}`, active: type === 'receivable', count: all.receivable_count, tone: 'income' },
     ])}
-    ${tabs(t('Status'), Object.entries({ active: t('Active'), settled: t('Settled'), cancelled: t('Cancelled') }).map(([key, name]) => ({ to: `?tab=${type}&status=${key}`, name, active: key === status })))}
+    ${tabs(t('Status'), Object.entries({ active: t('Active'), settled: t('Settled'), cancelled: t('Cancelled') }).map(([key, name]) => ({ to: `?tab=${type}&status=${key}`, name, active: key === status })), true)}
 </div>
 
 ${!list.length ? html`<div class="card">${status === 'active'

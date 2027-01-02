@@ -22,6 +22,7 @@
  */
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { currentUser, REMEMBER_DAYS, userId } from './auth.ts';
+import { VERSION } from './config.ts';
 import { answerJson, ctx, input, isPost, known, onlyAhead, perRequest, Refused, type Flash } from './ctx.ts';
 import { alreadyThere, isDbError, q, scalar, transaction } from './db.ts';
 import { withinBalances } from './entries.ts';
@@ -251,8 +252,9 @@ export async function formSaved(): Promise<void> {
 const changedMark = async (id: number): Promise<string> => await scalar("SELECT detail FROM form_keys WHERE user_id = ? AND form_key = 'changed'", [id]) ?? '';
 
 /**
- * What a page has seen: its account, the mark and the day ("today" and "yesterday" are other days tomorrow). requireLogin() asks
- * for it before the page reads its figures: what is saved in between then counts as new.
+ * What a page has seen: its account, the mark, the day ("today" and "yesterday" are other days tomorrow) and the version of
+ * Finlora: a page that is open when a new one starts fetches itself. requireLogin() asks for it before the page reads its
+ * figures: what is saved in between then counts as new.
  */
 export async function seenNow(id: number): Promise<string> {
     let mark = await changedMark(id);
@@ -260,11 +262,11 @@ export async function seenNow(id: number): Promise<string> {
         await markChanged(id);
         mark = await changedMark(id);
     }
-    return mark && `${id}-${mark}-${today()}`;
+    return mark && `${id}-${mark}-${today()}-${VERSION}`;
 }
 
 /** Is a page that has seen this still up to date? Without the right mark the answer is always no, whoever asks. */
 export async function stillSeen(seen: string): Promise<boolean> {
-    const m = /^(\d{1,9})-([0-9a-f]{32})-(\d{4}-\d\d-\d\d)$/.exec(seen);
-    return !!m && m[3] === today() && sameText(await changedMark(Number(m[1])), m[2]);
+    const [, id, mark, rest] = /^(\d{1,9})-([0-9a-f]{32})-([\w.-]+)$/.exec(seen) ?? [];
+    return rest === `${today()}-${VERSION}` && sameText(await changedMark(Number(id)), mark);
 }

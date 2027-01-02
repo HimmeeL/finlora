@@ -13,7 +13,7 @@ export async function health(): Promise<Answer> {
 }
 
 /**
- * /changes: has anything changed since this page was sent? A page asks it every few seconds when it has no line to the server
+ * /changes: has anything changed since this page was sent, Finlora itself included? A page asks it every few seconds when it has no line to the server
  * (live.ts), and after a "yes" it fetches itself again and shows what is new.
  *
  * X-Finote-Seen: what the page has seen (its meta "seen"). Only who has the account's current mark, 32 random digits that are

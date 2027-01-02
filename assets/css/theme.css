@@ -288,6 +288,10 @@ article.card.c-amber .icon-tile { color: #5A3C00; }
 .tab, .seg span { border-radius: 999px; }
 .tab.is-active { background: var(--g-brand); color: #fff; }
 .tab.is-active .count { background: rgba(9, 20, 84, .3); color: #fff; }
+.tab--expense.is-active { background: linear-gradient(105deg, #B8235A, #D43A78); }   /* Debts: the colours of the two sums above them */
+.tab--income.is-active { background: linear-gradient(105deg, #0A7A54, #0E8A60); }
+.tab:is(.tab--expense, .tab--income).is-active .count { background: rgba(0, 0, 0, .22); }
+.tabs--quiet .tab.is-active { background: var(--primary-soft); color: var(--primary-ink); }   /* a second row: it only narrows down what the first one chose */
 .progress { height: .6875rem; background: rgba(28, 44, 96, .09); }
 .progress--sm { height: .5rem; }
 .progress__bar { background: linear-gradient(90deg, #17BF86, #2D8CF0); }
@@ -1360,9 +1364,9 @@ button.acc-card__open { display: block; max-width: 100%; padding: 0; border: 0; 
     .list-row__actions .btn-sm:not(.btn-icon) { height: 1.875rem; padding: 0 .5rem; font-size: .78125rem; }
     .list-row__end .amount { white-space: nowrap; }
 
-    /* Tabs: a full-width segmented control. */
-    .tabs { display: flex; width: 100%; }
-    .tab { flex: 1 0 auto; justify-content: center; padding: 0 .625rem; gap: .3125rem; }
+    /* Tabs: a full-width segmented control, its parts equally wide as long as their names fit. */
+    .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); width: 100%; }
+    .tab { justify-content: center; padding: 0 .625rem; gap: .3125rem; }
 
     /* Transactions: the search stands on the page itself, and a button beside it opens the menus
        (choosing in one of them is enough, so no Apply). */

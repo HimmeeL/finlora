@@ -354,7 +354,9 @@ open stay as they are. Pages are written as always; whatever a page shows is fol
 - **`redirect()` marks the account as changed** after every form. Code that writes in another way calls `markChanged()`,
   as `mcp.ts` does.
 - **Loaded as usual** when it has to be: another page, account or language, or a new version of Finlora. Never while
-  something is typed or a dialog is open.
+  something is typed or a dialog is open. What a page has seen names the version as well (`seenNow()` in `forms.ts`), so one
+  that is open when a new version starts comes over within seconds, or as soon as somebody looks at it again. On a phone the
+  version stands in the menu, beside the name; everywhere it stands at the end of *Settings*.
 - A card or row that is repeated and has no id or address of its own needs a `data-key`. A chart is a `chart()`. A
   script that draws something into the page does it again on `page:renewed`.
 
@@ -583,7 +585,8 @@ How it works:
   `web.ts`): Chrome on Android paints the bar with the phone's own buttons in the `theme_color` of the installed app
   ([`getNavigationBarColor()`](https://chromium.googlesource.com/chromium/src/+/main/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebappIntentDataProvider.java))
   and never asks the page. It looks once a day whether the manifest is another one, and changes the app while the phone charges on
-  Wi-Fi; who installs the app again has it at once.
+  Wi-Fi. At once: `chrome://webapks` in Chrome on the phone, *Update Finlora*, then open the app and close it again (while the
+  server is awake, or Chrome finds no manifest and forgets the request), or install it again.
 - `sw.js`, the service worker, **stores no page**. It only steps in when a page can't come: while
   Render's free server wakes up (its answers then: 503 `hibernate-pending-wake`, 429
   `hibernate-rate-limited` or 502 `no-deploy`) or without internet, it shows Finlora's own screen, which
@@ -656,6 +659,7 @@ phone and Windows app, or *On this computer* for a local copy) and the commit. W
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
+| 2.8.1   | 3 Jan 2027  | **A page that is open comes over to a new version by itself**, on the phone as well: within seconds instead of up to half an hour. On a phone the version stands in the menu, beside the name. The tabs on a phone are equally wide. On Debts *I owe* and *Owed to me* have the colours of their sums, and the row below them (*Active*, *Settled*, *Cancelled*) is a quieter one |
 | 2.8.0   | 2 Jan 2027  | **A debt is paid on Budgets itself**: *Pay* opens its form there, and the payment counts for the month of that card, also when its day is in another one. *Back* on a debt leads to the page somebody came from. **The way to a phone**: the QR code also works while the server sleeps (a page that is always awake waits for it and goes on), without a camera the link goes there by WhatsApp, and a phone has the button to install at the top of the landing page. **The bar with an Android phone's own buttons is dark** where Finlora is. The transactions of a category that is deleted can go to another one |
 | 2.7.1   | 1 Jan 2027  | **Budgets are easier to tell apart**: a line between the month's sum and the budgets below it, and spending without a budget stands in a part of its own, *No budget yet* |
 | 2.7.0   | 1 Jan 2027  | **Budgets begin with the month as a sum**: your money, account by account and with the salary to come, less what is still to pay, and what is left for food, also per day. Below it the budgets stand in three parts, one under the other: something left, *Limit*, and *Over*. What was spent in a category without a budget is there too, and a debt can be planned for a month. **The fee of a transfer** can come out of the account it goes to, as with GoPay and OVO. **Reports** draw the first days of a month as well, and compare a month that isn't over with the same days of the one before |
