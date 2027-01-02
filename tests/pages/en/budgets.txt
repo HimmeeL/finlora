@@ -217,9 +217,24 @@ Rp
 Rp 17.388.500 of your money is not planned yet.
 Cancel
 Save
+Pay
+Amount
+Rp
+Account
+BCA · Rp 16.722.500
+Bibit · Rp 2.085.000
+Cash · Rp 1.422.000
+GoPay · Rp 579.000
+No account
+Date
+(field) 2026-12-28
+Note
+Cancel
+Save
 [budget-5]
 [budget-4]
 [budget-1]
 [budget-2]
 [budget-3]
 [budget-modal]
+[pay-modal]

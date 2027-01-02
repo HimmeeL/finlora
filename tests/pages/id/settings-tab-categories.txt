@@ -48,4 +48,28 @@ Plum Bunga matahari Limau Daun Mint Biru Mawar Merah muda Anggur Ungu muda Batu
 Jenis kategori yang sudah ada tidak bisa diubah.
 Batal
 Simpan
+Hapus kategori
+Transaksinya pindah ke
+Tanpa kategori
+Belanja
+Biaya admin
+Hiburan
+Keluarga
+Kesehatan
+Makan & minum
+Pendidikan
+Pengeluaran lain
+Tagihan rutin
+Tempat tinggal
+Transportasi
+Bonus
+Freelance
+Gaji
+Hadiah
+Hasil investasi
+Pemasukan lain
+Anggaran kategori ini ikut dihapus.
+Batal
+Hapus
 [cat-modal]
+[cat-delete-modal]

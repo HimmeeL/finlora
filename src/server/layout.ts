@@ -67,7 +67,7 @@ export const head = ({ title, dark = false, door = false, styles = [], googleFon
     <script nonce="${nonce()}">try { if (sessionStorage.getItem('finote-chip') === 'no') document.documentElement.classList.add('no-chip'); } catch (e) { /* src/page/lib/chip.ts */ }</script>
     <link rel="icon" href="${asset('images/favicon.svg')}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="${asset('images/app/apple-touch-icon.png')}">
-    ${!besideChrome() && html`<link rel="manifest" href="${lang() === 'id' ? '/manifest.id.webmanifest' : '/manifest.webmanifest'}">`}
+    ${!besideChrome() && html`<link rel="manifest" href="/manifest${lang() === 'id' && '.id'}${dark && '.dark'}.webmanifest">`}
     <meta name="apple-mobile-web-app-title" content="Finlora">
     <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -276,6 +276,8 @@ import { $, $$, target } from './lib/dom';
         if (trigger?.dataset.fill) {
             try { fillForm(modal, JSON.parse(trigger.dataset.fill)); } catch (e) { console.error('Bad data-fill', e); }
         }
+        const others = $<HTMLSelectElement>('select[data-others]', modal), its = new FormData(form || undefined);   // where the entries of a category can go: another one of its type
+        if (others) [...others.options].forEach((o) => { o.hidden = o.disabled = !!o.value && (o.dataset.type !== its.get('type') || o.value === its.get('id')); });
         if (trigger?.dataset.title) {
             const t = $('[data-modal-title]', modal);
             if (t) t.textContent = trigger.dataset.title;
@@ -510,6 +512,17 @@ import { $, $$, target } from './lib/dom';
         f.src = '/health';
         document.body.append(f);
         setTimeout(() => f.remove(), 15000);
+    }
+
+    // The code for a phone is on the screen: then the server is awake by the time the phone comes. Without this the phone would get
+    // the host's own page, which says "502 Bad Gateway" and stays like that.
+    const code = $('.scan');
+    if (code && window.IntersectionObserver) {
+        let inView = false;
+        const knock = () => { if (inView && !document.hidden) wake(); };
+        new IntersectionObserver(([it]) => { inView = it.isIntersecting; knock(); }).observe(code);
+        document.addEventListener('visibilitychange', knock);
+        setInterval(knock, QUIET);
     }
 
     async function sendWhenAwake(form: HTMLFormElement, button: HTMLButtonElement | null) {
@@ -1119,6 +1132,19 @@ import { $, $$, target } from './lib/dom';
         loadingLine(true);
     });
     document.addEventListener('submit', (e) => { if (!e.defaultPrevented) loadingLine(true); });
+
+    // "Back" leads to the page somebody came from, as they left it: a debt is opened from Debts, Budgets, the Dashboard and
+    // Transactions. The address in the link is for whoever came another way.
+    const back = $<HTMLAnchorElement>('a[data-back]'), before = back && document.referrer ? new URL(document.referrer) : null;
+    if (back && before?.origin === location.origin && ['/account', ...$$<HTMLAnchorElement>('.nav__item').map((a) => a.pathname)].includes(before.pathname)) {
+        back.href = before.href;
+        back.addEventListener('click', (e) => {
+            if (history.length < 2 || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // a tab of its own has nothing to go back to
+            e.preventDefault();
+            loadingLine(true);
+            history.back();
+        });
+    }
     window.addEventListener('pageshow', () => loadingLine(false));   // back to a page the browser kept
     window.addEventListener('finote-in-browser', () => {   // the Windows app opened Google's page there (src/desktop/main.ts)
         loadingLine(false);
@@ -1370,22 +1396,19 @@ import { $, $$, target } from './lib/dom';
     }
 
     // What an address opens: #add the form for a new transaction ("Add a transaction", held on the app's icon),
-    // #entry-tx-12 the details of that entry (a click on it on the Dashboard), #budget-3 of that budget, #adjust-3 "Adjust balance" of that account,
-    // #pay a repayment of that debt ("Pay" on Budgets).
+    // #entry-tx-12 the details of that entry (a click on it on the Dashboard), #budget-3 of that budget, #adjust-3 "Adjust balance" of that account.
     function openFromAddress() {
         const form = document.getElementById('tx-modal'), entry = /^#(entry-[a-z]+-\d+)$/.exec(location.hash)?.[1];
         const adjust = /^#adjust-\d+$/.test(location.hash) && $(location.hash);
         const budget = /^#budget-\d+$/.test(location.hash) && $('[data-open="' + location.hash.slice(1) + '"]');
-        const pay = location.hash === '#pay' && $('[data-open="entry-modal"]');
-        if (!(location.hash === '#add' && form) && !(entry && detail) && !adjust && !budget && !pay) return;
+        if (!(location.hash === '#add' && form) && !(entry && detail) && !adjust && !budget) return;
         history.replaceState(null, '', location.pathname + location.search);   // or it would open again after saving
         if (budget) {
             budget.closest('.card')!.scrollIntoView({ block: 'center', behavior: 'instant' });
             openModal(document.getElementById(budget.dataset.open!), budget);
             return;
         }
-        const button = adjust || pay;
-        if (!entry) { openModal(button ? document.getElementById(button.dataset.open!) : form, button || $('.fab')); return; }
+        if (!entry) { openModal(adjust ? document.getElementById(adjust.dataset.open!) : form, adjust || $('.fab')); return; }
         const row = document.getElementById(entry);
         if (!row) { toast('warning', t('That entry is not in this list.')); return; }
         row.scrollIntoView({ block: 'center', behavior: 'instant' });

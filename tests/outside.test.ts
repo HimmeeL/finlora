@@ -41,6 +41,19 @@ test('what everybody may see opens', async () => {
         const { status, text } = await guest.open(path);
         assert.ok(status === 200 && text.length > 200, path);
     }
+    assert.equal((await guest.open('/health')).headers['access-control-allow-origin'], '*', 'the page behind the short link may ask whether Finlora is awake (firebase-link/public/go.js)');
+});
+
+test('an installed app is dark where Finlora is: the phone takes the colour of its buttons bar from the manifest', async () => {
+    for (const name of ['/manifest', '/manifest.id']) {
+        const [light, dark] = await Promise.all([name, name + '.dark'].map(async (path) => JSON.parse((await guest.open(path + '.webmanifest')).text) as Record<string, string>));
+        assert.deepEqual([light.theme_color, light.background_color, dark.theme_color, dark.background_color], ['#E8F5F8', '#E8F5F8', '#17233C', '#0B1020']);
+        assert.deepEqual({ ...dark, theme_color: '', background_color: '' }, { ...light, theme_color: '', background_color: '' }, 'the same app otherwise');
+    }
+    const someone = await signUp(site, 'dark' + Date.now() % 1e9), linked = async () => /rel="manifest" href="([^"]+)"/.exec((await someone.open('/dashboard')).text)![1];
+    assert.equal(await linked(), '/manifest.webmanifest');
+    await someone.save('/settings', { action: 'theme', theme: 'dark' });
+    assert.equal(await linked(), '/manifest.dark.webmanifest');
 });
 
 test('private files stay private', async () => {
@@ -85,6 +98,8 @@ test('getting the app: every device its own way, and nowhere a file that makes a
     const windows = on('Windows NT 10.0; Win64; x64', '', ''), front = (await app(windows, '/')).text;
     assert.deepEqual([(await app(windows)).headers.location, (await app(windows + ' FinoteApp/2.3.0')).headers.location], ['/#app', '/dashboard']);
     assert.match(front, /<section[^>]* id="app"[^]*data-install-now[^]*\/images\/app\/qr\.svg[^]*finlora-app\.web\.app\/app</);
+    assert.match(front, /href="https:\/\/wa\.me\/\?text=[^"]*finlora-app\.web\.app%2Fapp"[^]*data-copy="phone-page"[^]*value="https:\/\/finlora-app\.web\.app\/app"/, 'and a way for a phone whose camera is broken');
+    assert.match((await app(on(android), '/')).text, /lp-hero__ctas[^]*?href="\/app" data-install-link[^]*?<\/div>/, 'a phone has the button at the top of the front page');
     assert.ok(!front.includes('/download') && !front.includes('.exe'));
     assert.deepEqual(offers((await app(on('Windows NT 10.0; Win64; x64', samsung, ''), '/')).text).slice(0, 3), [true, false, true], "Samsung's browser on a laptop");
 });

@@ -157,7 +157,8 @@ function hero(user: User | null): Html {
             <p>${t('Accounts, budgets, savings goals and debts in one calm place. You write it down, Finlora does the math.')}</p>
             <div class="lp-hero__ctas">
                 <a class="lp-btn" href="${user ? '/dashboard' : '/signup'}">${t(user ? 'Open dashboard' : 'Get started')} ${icon('arrow-right')}</a>
-                <a class="lp-btn lp-btn--glass" href="#tour" data-tour>${t('See it in action')} ${icon('arrow-down')}</a>${user && html`
+                ${onPhone() ? html`<a class="lp-btn lp-btn--glass only-browser" href="/app" data-install-link>${icon('download')} ${t('Install Finlora')}</a>`
+                    : html`<a class="lp-btn lp-btn--glass" href="#tour" data-tour>${t('See it in action')} ${icon('arrow-down')}</a>`}${user && html`
                 <span class="text-2 lp-hero__who">${th('Signed in as {name}', { name: html`<strong>${user.fullname}</strong>` })}</span>`}
             </div>
         </div>

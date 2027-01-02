@@ -315,7 +315,7 @@ interface Answer {
         const choice = usable.find((f) => f.matches('select[name="category_id"]')) as HTMLSelectElement | undefined;
         return [
             said(amount && $('.seg input:checked', form)?.closest('label')) || said($('.modal__title', modal || form)) || form.dataset.title,
-            said($('[data-text]', form)),
+            !live.get(form)?.title && said($('[data-text]', form)),
             amount && (/^(Rp|US\$)$/.test(cur) ? cur + '\u00A0' + amount.value : amount.value + '\u00A0' + cur),
             text ? text.value.trim() : said(choice?.selectedOptions[0]).split(' · ')[0],
         ].filter(Boolean).join(' · ').slice(0, 120);

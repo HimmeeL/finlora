@@ -119,9 +119,11 @@ ever as well: Windows apps and bookmarks have them (`oldAddress()` in `routes.ts
   salary that is written down for later, less what is still to pay (what the budgets still need, debts that are planned or due,
   what is scheduled), and what is left over, also per day. Below it, under a line, come the budgets in parts: what still has
   something left, *No budget yet* (spending in a category that has none), *Limit*, and *Over*. A debt can be planned for a month
-  like a budget (`debt_budgets`): what is paid back fills it by itself. Press a budget and its details open (what is left, six months against
-  the limit, what the money went to), with *Edit* and *Remove* below; copy last month; suggested budgets from your 3-month
-  average.
+  like a budget (`debt_budgets`): what is paid back fills it by itself. *Pay* on its card opens the form right there, and what is
+  paid that way counts for the month of the card, whatever its day (`debt_entries.for_month`). Press a budget and its details open
+  (what is left, six months against the limit, what the money went to), with *Edit* and *Remove* below; copy last month; suggested
+  budgets from your 3-month average.
+- **Categories** of your own (*Settings -> Categories*). When one goes, its transactions can go to another one.
 - **Debts and receivables**: everybody has a colour of their own; what is due first is on top, then whom you owe most. Paid back
   in parts, on a day to come as well: that is *Scheduled*, and Budgets keep it apart. How much of a debt is for this month is
   planned on *Budgets*.
@@ -410,11 +412,14 @@ The public site runs on **Render** (free web service, Docker, region Singapore) 
 The user `finlora` owns those tables and has no other rights. Every push to `main` becomes a new version by itself, in about a
 minute (if it ever doesn't: *Manual Deploy* → *Deploy latest commit*). Render builds the container
 (`Dockerfile`), which holds one file for Node and the files it hands out, and sends people there once it answers. A new table goes
-into `tables.sql` and makes itself at the next start; a table that has data already is only ever added to.
+into `tables.sql` and makes itself at the next start. A table that has data already is only ever added to: a new column stands
+below its table as `ALTER TABLE ... ADD COLUMN IF NOT EXISTS ... NULL`, and makes itself as well.
 
-Short link: **https://finlora-app.web.app** (Firebase Hosting) only redirects to the Render address, keeping the path. Its
-settings are in `firebase-link/`; after changing them, run `npx firebase-tools deploy --only hosting:finlora-app` in that
-folder. (`finlora.web.app` belongs to somebody else's project, so it cannot be used.)
+Short link: **https://finlora-app.web.app** (Firebase Hosting) is a small page that is always awake (`firebase-link/`). It wakes
+Finlora and goes on there, to the same path; with an awake server that takes a blink. Somebody new who came straight to a sleeping
+server would get Render's own "502 Bad Gateway", and that page stays like that. After changing it, run
+`npx firebase-tools deploy --only hosting:finlora-app` in that folder. (`finlora.web.app` belongs to somebody else's project, so
+it cannot be used.)
 
 Notes: Render's free service sleeps after 15 minutes without visitors (the first visit then takes
 about a minute; whoever visited before sees Finlora's own waiting screen, see *Finlora as an app*). A free workspace has 750 hours a
@@ -549,8 +554,9 @@ The browser makes an app of the website: its own icon, its own window (full scre
 newest version. Nothing is downloaded, so **nothing warns**: the browser asks once whether to install Finlora, and that is all.
 
 *Settings -> App* and the landing page (`#app`) have it for the device they are read on. For a phone, a computer shows a QR code
-there that leads to **finlora-app.web.app/app** (`src/server/pages/get-app.ts`), without going past the landing page. Everywhere
-it is the same function that knows what each device needs: `installHere()` in `src/server/apps.ts`, with "Finlora as an app" in
+there that leads to **finlora-app.web.app/app** (`src/server/pages/get-app.ts`), without going past the landing page. Where the
+camera can't read it, the same link goes to the phone by WhatsApp, or is copied. As long as the code is in view, that page keeps the
+server awake, so that the phone doesn't have to wait. On a phone the landing page has the button at its top. Everywhere it is the same function that knows what each device needs: `installHere()` in `src/server/apps.ts`, with "Finlora as an app" in
 `src/page/app.ts`.
 
 - **Computer:** one button, *Install Finlora*. Chrome and Edge let a website ask for that at any time (`navigator.install()`, since
@@ -573,7 +579,11 @@ How it works:
 
 - `manifest.webmanifest` (English) and `manifest.id.webmanifest` (Indonesian): name, icons, colours, the
   three shortcuts behind a long press on the icon, and the pictures on the install screen
-  (`assets/images/app/`, demo data only).
+  (`assets/images/app/`, demo data only). Who has Finlora dark gets the same in dark colours (`manifest.dark.webmanifest`, made in
+  `web.ts`): Chrome on Android paints the bar with the phone's own buttons in the `theme_color` of the installed app
+  ([`getNavigationBarColor()`](https://chromium.googlesource.com/chromium/src/+/main/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebappIntentDataProvider.java))
+  and never asks the page. It looks once a day whether the manifest is another one, and changes the app while the phone charges on
+  Wi-Fi; who installs the app again has it at once.
 - `sw.js`, the service worker, **stores no page**. It only steps in when a page can't come: while
   Render's free server wakes up (its answers then: 503 `hibernate-pending-wake`, 429
   `hibernate-rate-limited` or 502 `no-deploy`) or without internet, it shows Finlora's own screen, which
@@ -646,6 +656,7 @@ phone and Windows app, or *On this computer* for a local copy) and the commit. W
 
 | Version | Released    | What changed |
 |---------|-------------|--------------|
+| 2.8.0   | 2 Jan 2027  | **A debt is paid on Budgets itself**: *Pay* opens its form there, and the payment counts for the month of that card, also when its day is in another one. *Back* on a debt leads to the page somebody came from. **The way to a phone**: the QR code also works while the server sleeps (a page that is always awake waits for it and goes on), without a camera the link goes there by WhatsApp, and a phone has the button to install at the top of the landing page. **The bar with an Android phone's own buttons is dark** where Finlora is. The transactions of a category that is deleted can go to another one |
 | 2.7.1   | 1 Jan 2027  | **Budgets are easier to tell apart**: a line between the month's sum and the budgets below it, and spending without a budget stands in a part of its own, *No budget yet* |
 | 2.7.0   | 1 Jan 2027  | **Budgets begin with the month as a sum**: your money, account by account and with the salary to come, less what is still to pay, and what is left for food, also per day. Below it the budgets stand in three parts, one under the other: something left, *Limit*, and *Over*. What was spent in a category without a budget is there too, and a debt can be planned for a month. **The fee of a transfer** can come out of the account it goes to, as with GoPay and OVO. **Reports** draw the first days of a month as well, and compare a month that isn't over with the same days of the one before |
 | 2.6.1   | 1 Jan 2027  | **Smoother on computers whose browser draws without the graphics chip**, because that is switched off or not possible there. The silk behind the sign-in card moves there as well now instead of standing still. A dialog opens with about twice as many pictures, and a change of page with three times as many. Everywhere else it looks and moves as before |

@@ -299,6 +299,67 @@ test('Budgets: what there is, less what is still to pay, is what is left', async
     assert.equal(await scalar('SELECT COUNT(*) FROM debt_budgets WHERE user_id = ?', [uid]), 0);
 });
 
+test('a database of an earlier version gets the column that is new, and keeps what is in it', async () => {
+    const { makeReady } = await import('../src/server/start.ts'), { q } = await import('../src/server/db.ts'), had = await count('debt_entries');
+    const column = (): Promise<number> => scalar("SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'debt_entries' AND column_name = 'for_month'");
+    await q('ALTER TABLE debt_entries DROP COLUMN IF EXISTS for_month');
+    await makeReady();
+    assert.ok(had > 0);
+    assert.deepEqual([await column(), await count('debt_entries')], [1, had]);
+});
+
+test('a payment from the card of a debt on Budgets counts for the month of that card, whatever its day', async () => {
+    const yuni = await signUp(site, 'yuni'), purse = await idOf('accounts', 'Cash');
+    assert.ok((await yuni.save('/transactions', entry('income', '900.000', { account_id: purse, date: '2026-11-20' }))).done);
+    assert.ok((await yuni.save('/debts', { action: 'save', type: 'debt', person_name: 'Yoga', amount: '500.000', description: '', date: '2026-11-20', due_date: '', account_id: '' })).done);
+    const debt = await idOf('debts', 'Yoga'), plan = async (month: string, amount: string): Promise<string> => {
+        assert.ok((await yuni.save('/budgets?month=' + month, { action: 'save', id: '', category_id: 'd' + debt, amount })).done);
+        return 'd' + await scalar('SELECT MAX(id) FROM debt_budgets');
+    };
+    /** The card of a month: its part, what its badge says, and what is paid of the plan. */
+    const card = async (month: string): Promise<string> => {
+        const { text } = await yuni.open('/budgets?month=' + month), [, part, its] = [...text.matchAll(/data-key="part-(\w+)"([\s\S]*?)<\/section>/g)].find(([, , its]) => its.includes('Yoga'))!;
+        const words = wordsOf(`<main>${its}</main>`).split('\n');
+        return [part, words.find((w) => /^(Debt|Paid)$/.test(w)), words.find((w) => / of Rp/.test(w)) ?? words.filter((w) => /Rp/.test(w)).slice(0, 2).join(' ')].join(' | ');
+    };
+    const pay = (month: string, id: string, amount: string, date = TODAY) => yuni.save('/budgets?month=' + month, { action: 'pay', id, amount, account_id: purse, date, note: 'First part' });
+    const december = await plan('2026-12', '200.000'), january = await plan('2027-01', '100.000');
+    assert.deepEqual([await card('2026-12'), await card('2027-01')], ['left | Debt | Rp 0 of Rp 200.000', 'left | Debt | Rp 0 of Rp 100.000']);
+
+    // Paid on the last day of November, for December
+    assert.deepEqual(await pay('2026-12', december, '200.000', '2026-11-30'), { done: 'Rp 200.000 paid to Yoga.' });
+    assert.deepEqual([await card('2026-12'), await card('2027-01')], ['limit | Paid | Rp 200.000 of Rp 200.000', 'left | Debt | Rp 0 of Rp 100.000']);
+    // The part for January, paid in December already: it counts there, and not in December a second time
+    assert.deepEqual(await pay('2027-01', january, '60.000'), { done: 'Rp 60.000 paid to Yoga.' });
+    assert.deepEqual([await card('2026-12'), await card('2027-01')], ['limit | Paid | Rp 200.000 of Rp 200.000', 'left | Debt | Rp 60.000 of Rp 100.000']);
+    // The record itself says what these two were for. One that is paid in its own month needs no word about it, and on the debt's page a payment counts by its day.
+    assert.deepEqual(await pay('2026-12', december, '10.000'), { done: 'Rp 10.000 paid to Yoga.' });
+    assert.ok((await yuni.save('/debt?id=' + debt, { action: 'entry', kind: 'payment', amount: '30.000', account_id: purse, date: TODAY, note: '' })).done);
+    assert.equal(await card('2026-12'), 'limit | Paid | Rp 240.000 of Rp 200.000');
+    const history = wordsOf((await yuni.open('/debt?id=' + debt)).text);
+    assert.deepEqual([...new Set(history.match(/for \w+ 2\d{3}/g))], ['for January 2027', 'for December 2026']);
+
+    // More than there is to pay back, and a plan that isn't there
+    assert.deepEqual(await pay('2027-01', january, '200.000,01'), { wrong: 'Only Rp 200.000 is left. Enter that amount or less.' });
+    assert.deepEqual(await pay('2026-12', january, '1.000'), { wrong: 'That budget no longer exists.' });
+    assert.deepEqual(await pay('2027-01', january, '200.000'), { done: 'All settled! 🎉' });
+    assert.equal(await balance(yuni, 'Cash'), 'Rp 400.000');
+});
+
+const categoryOf = (who: string, name: string): Promise<number> => scalar('SELECT c.id FROM categories c JOIN users u ON u.id = c.user_id WHERE u.email = ? AND c.name = ?', [who + '@example.com', name]);
+test('a category goes, and its transactions go to another one of its type, or stay without one', async () => {
+    const tuti = await signUp(site, 'tuti'), of = (name: string) => categoryOf('tuti', name), gone = (name: string, move_to: number | string) => of(name).then((id) => tuti.save('/settings', { action: 'delete_category', tab: 'categories', id, move_to }));
+    assert.ok((await tuti.save('/accounts', { action: 'save', name: 'BNI', type: 'bank', currency: 'IDR', initial_balance: '500.000', color: 'blue' })).done);
+    const account_id: number = await scalar("SELECT MAX(id) FROM accounts WHERE name = 'BNI'"), food = await of('Food & drinks');
+    for (const [name, amount] of [['Entertainment', '20.000'], ['Entertainment', '15.000'], ['Food & drinks', '5.000'], ['Shopping', '9.000']]) assert.ok((await tuti.save('/transactions', entry('expense', amount, { account_id, category_id: await of(name) }))).done);
+    assert.ok((await tuti.save('/budgets', { action: 'save', id: '', category_id: await of('Entertainment'), amount: '50.000' })).done);
+    for (const wrong of [await of('Entertainment'), await of('Salary'), 999999]) assert.equal((await gone('Entertainment', wrong)).wrong, 'Choose another category.');
+    assert.equal((await gone('Entertainment', food)).done, 'Category deleted. 2 transactions are now in Food & drinks.');
+    assert.equal(Number(await scalar('SELECT SUM(amount) FROM transactions WHERE category_id = ?', [food])), 40000);
+    assert.equal((await gone('Shopping', '')).done, 'Category deleted. 1 transaction is now uncategorized.');
+    assert.deepEqual([await of('Entertainment') ?? null, await of('Shopping') ?? null, await scalar('SELECT COUNT(*) FROM budgets WHERE user_id = (SELECT user_id FROM accounts WHERE id = ?)', [account_id])], [null, null, 0]);
+});
+
 test("nobody gets at somebody else's notes", async () => {
     const other = await signUp(site, 'budi'), mine = (await row("SELECT id, amount FROM transactions WHERE description = 'Sent twice'"))!;
     const goal = await idOf('savings_goals', 'Laptop'), debt = await idOf('debts', 'Budi'), bca = await idOf('accounts', 'BCA'), things = ['accounts', 'transactions', 'transfers', 'savings_entries', 'debt_entries', 'debt_budgets'];
@@ -312,6 +373,8 @@ test("nobody gets at somebody else's notes", async () => {
         ['/accounts', { action: 'delete', id: bca }], ['/accounts', { action: 'adjust', id: bca, actual: '0', date: TODAY }],
         ['/savings', { action: 'delete', id: goal }], ['/savings', { action: 'entry', id: goal, type: 'withdraw', amount: '1', account_id: '', date: TODAY }],
         ['/debt?id=' + debt, { action: 'delete' }], ['/budgets', { action: 'save', id: '', category_id: 'd' + open, amount: '1' }], ['/budgets', { action: 'delete', id: 'd' + plan }],
+        ['/budgets', { action: 'pay', id: 'd' + plan, month: TODAY.slice(0, 7), amount: '1', account_id: '', date: TODAY, note: '' }],
+        ['/settings', { action: 'delete_category', tab: 'categories', id: await categoryOf('budi', 'Shopping'), move_to: await categoryOf('rina', 'Shopping') }],
     ] as [string, Record<string, string | number>][]) {
         const { wrong } = await other.save(path, form);
         assert.ok(wrong, `${path} ${JSON.stringify(form)} was refused`);

@@ -9,8 +9,13 @@ Ready now. Tap the button once more.
 Finlora is installed. Open it from its own icon.
 Finlora on your phone
 The same Finlora with its own icon, full screen, and always the newest version. No app store needed.
-Point your phone's camera at this code
-Your phone shows the rest. Or type finlora-app.web.app/app in its browser.
+Point your phone's camera at this code, then tap the link it shows
+No camera? Send the link to your phone:
+WhatsApp
+Copy link
+Or type
+finlora-app.web.app/app
+in its browser.
 Good to know
 Sign in once. The app stays signed in until you sign out.
 Your notes are on the server, not on the device, so a lost phone or laptop loses nothing.

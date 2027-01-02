@@ -81,4 +81,5 @@ export default {
     'Choose a category or a debt': 'Pilih kategori atau utang',
     'Pay a debt': 'Bayar utang',
     'Amount for this month': 'Jumlah untuk bulan ini',
+    '{amount} paid to {name}.': '{amount} dibayar ke {name}.',
 };

@@ -9,8 +9,10 @@ export default {
     'This is the app. It updates by itself.': 'Ini aplikasinya. Pembaruannya otomatis.',
     'Install Finlora': 'Pasang Finlora',
     'QR code for {site}': 'Kode QR untuk {site}',
-    "Point your phone's camera at this code": 'Arahkan kamera HP-mu ke kode ini',
-    'Your phone shows the rest. Or type {site} in its browser.': 'Sisanya muncul di HP-mu. Atau ketik {site} di browsernya.',
+    "Point your phone's camera at this code, then tap the link it shows": 'Arahkan kamera HP-mu ke kode ini, lalu ketuk tautan yang muncul',
+    'No camera? Send the link to your phone:': 'Kameranya tidak bisa? Kirim tautannya ke HP-mu:',
+    'Copy link': 'Salin tautan',
+    'Or type {site} in its browser.': 'Atau ketik {site} di browsernya.',
 
     // On the phone (pages/get-app.ts)
     'Its own icon, full screen, always the newest version.': 'Ikon sendiri, layar penuh, selalu versi terbaru.',

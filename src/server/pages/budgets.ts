@@ -12,6 +12,7 @@ import { csrfField, flash, handleForm, saveOnce } from '../forms.ts';
 import { each, eachAsync, html, type Html, type Put } from '../html.ts';
 import { dn, fmtDayMonth, monthName, t, tn } from '../i18n.ts';
 import { appPage } from '../layout.ts';
+import { addEntry, entryFields } from './debt.ts';
 import { colors, letters } from './debts.ts';
 import { money, moneyShort, NBSP, pct, round } from '../money.ts';
 import { dayOf, daysIn, parseYm, shiftMonth, today, ym, yearMonth } from '../time.ts';
@@ -57,6 +58,14 @@ async function planDebt(uid: number, debtId: number): Promise<void> {
               ON CONFLICT (user_id, debt_id, year, month) DO UPDATE SET amount = EXCLUDED.amount`, [uid, debtId, amount, year, month]);
     });
     flash('success', t('Plan for {name} set to {amount}.', { name: debt.person_name, amount: money(amount) }));
+}
+
+/** A payment of a debt, from its card: it counts for the month of that card. */
+async function pay(uid: number): Promise<void> {
+    const [year, month] = parseYm(input('month')), plan = (await debtBudgets(uid, year, month)).find((b) => b.id === planId());
+    if (!plan) throw new Refused(t('That budget no longer exists.'));
+    const { amount, debt: { status, person_name: name } } = await addEntry(uid, plan.debt, 'payment', ym(year, month));
+    flash('success', status === 'settled' ? t('All settled! 🎉') : t('{amount} paid to {name}.', { amount: money(amount), name }));
 }
 
 async function remove(uid: number): Promise<void> {
@@ -107,7 +116,7 @@ interface Shown {
 
 export async function budgets(): Promise<Html> {
     const { id: uid } = await requireLogin(), [year, month] = parseYm(input('month')), to = url('/budgets', { month: ym(year, month) });
-    if (isPost()) return handleForm({ save, copy, delete: remove }, uid, to);
+    if (isPost()) return handleForm({ save, copy, pay, delete: remove }, uid, to);
 
     const all = await budgetStatus(uid, year, month), its = budgetTotals(all), debts = await debtBudgets(uid, year, month), bare = await withoutBudget(uid, all, year, month), now = ym(year, month) === ym(...yearMonth());
     const shown: Shown = { year, month, name: `${monthName(month)} ${year}`, now, daysLeft: budgetDaysLeft(year, month), over: now ? dayOf() / daysIn() * 100 : null, to };
@@ -140,9 +149,9 @@ ${plan && plan.ready > 0 ? monthPlan(plan, shown, its, bare) : all.length > 0 &&
 
 ${!all.length && !debts.length && !bare.length && html`<div class="card">${emptyState('chart-donut', t('No budgets for {month}', { month: monthName(month) }), t('Pick a category and a monthly limit. Finlora tracks the rest as you spend.'), add)}</div>`}
 
-${part('left', '', [...all.filter((b) => b.remaining > 0).map((b) => budgetCard(b, shown)), ...debts.filter((b) => b.remaining > 0).map((b) => debtCard(b, color(b.debt)))])}
+${part('left', '', [...all.filter((b) => b.remaining > 0).map((b) => budgetCard(b, shown)), ...debts.filter((b) => b.remaining > 0).map((b) => debtCard(b, color(b.debt), shown))])}
 ${part('bare', t('No budget yet'), bare.map((c) => bareCard(c, shown)))}
-${part('limit', t('Limit'), [...all.filter((b) => !b.remaining).map((b) => budgetCard(b, shown)), ...debts.filter((b) => !b.remaining).map((b) => debtCard(b, color(b.debt)))])}
+${part('limit', t('Limit'), [...all.filter((b) => !b.remaining).map((b) => budgetCard(b, shown)), ...debts.filter((b) => !b.remaining).map((b) => debtCard(b, color(b.debt), shown))])}
 ${part('over', t('Over'), all.filter((b) => b.remaining < 0).map((b) => budgetCard(b, shown)))}
 
 ${ideas.length > 0 && html`<div class="card card--warm">
@@ -160,7 +169,8 @@ ${ideas.length > 0 && html`<div class="card card--warm">
 
 <form method="post" id="budget-delete" action="${to}" hidden>${csrfField()}<input type="hidden" name="action" value="delete"></form>
 ${await eachAsync(all, (b) => details(uid, b, shown, spending.get(b.category_id), usual.get(b.category_id) ?? 0, entries.get(b.category_id)!))}
-${budgetDialog(shown, categories, about, open.map((d) => ({ value: 'd' + d.id, label: `${d.person_name}${d.description ? ', ' + d.description : ''} · ${money(d.remaining)}`, look: optionLook('file-invoice', color(d)) })), plan && plan.ready > 0 ? plan.free : null)}`);
+${budgetDialog(shown, categories, about, open.map((d) => ({ value: 'd' + d.id, label: `${d.person_name}${d.description ? ', ' + d.description : ''} · ${money(d.remaining)}`, look: optionLook('file-invoice', color(d)) })), plan && plan.ready > 0 ? plan.free : null)}
+${open.length > 0 && formDialog({ id: 'pay-modal', title: t('Pay'), about: html`<span data-text="pay_left"></span>`, does: 'pay', ids: ['id'], small: true, to }, await entryFields(uid, 'pay'))}`);
 }
 
 /**
@@ -216,7 +226,7 @@ const bareCard = (c: Slice, { year, month }: Shown): Html => html`<article class
     </article>`;
 
 /** A debt with what is planned for it this month. */
-const debtCard = ({ id, amount, paid, pct: done, remaining, debt }: DebtBudget, color: string): Html => html`<article class="card card__body stack budget-card acc-card--link c-${color}" data-key="d${id}">
+const debtCard = ({ id, amount, paid, pct: done, remaining, debt }: DebtBudget, color: string, { name }: Shown): Html => html`<article class="card card__body stack budget-card acc-card--link c-${color}" data-key="d${id}">
         <div class="row">
             <span class="debt__who" aria-hidden="true">${letters(debt.person_name)}</span>
             <div class="grow">
@@ -231,7 +241,7 @@ const debtCard = ({ id, amount, paid, pct: done, remaining, debt }: DebtBudget, 
         </div>
         <div class="row-between text-sm"><span class="text-2">${t('{amount} left', { amount: money(remaining) })}</span>${debt.remaining > remaining && html`<span class="text-3">${t('Whole debt {amount}', { amount: money(debt.remaining) })}</span>`}</div>
         <div class="row" style="justify-content:flex-end;gap:.25rem">
-            ${remaining > 0 && html`<a class="btn btn-ghost btn-sm" href="${url('/debt', { id: debt.id })}#pay">${icon('cash')} ${t('Pay')}</a>`}
+            ${remaining > 0 && html`<button type="button" class="btn btn-ghost btn-sm" data-open="pay-modal" data-title="${t('Pay {name}', { name: debt.person_name })}" data-fill="${JSON.stringify({ id: 'd' + id, pay_left: `${t('{amount} left', { amount: money(remaining) })} · ${name}` })}">${icon('cash')} ${t('Pay')}</button>`}
             <button type="button" class="btn btn-ghost btn-sm" data-open="budget-modal" data-title="${t('Edit budget')}" data-fill="${JSON.stringify({ id: 'd' + id, category_id: 'd' + debt.id, amount })}">${icon('pencil')} ${t('Edit')}</button>
             <button type="submit" class="btn btn-danger-ghost btn-icon btn-sm" form="budget-delete" name="id" value="d${id}" data-confirm="${t('Remove the plan for {name}? The debt itself stays.', { name: debt.person_name })}" aria-label="${t('Remove')}">${icon('trash')}</button>
         </div>

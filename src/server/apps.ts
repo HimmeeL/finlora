@@ -32,10 +32,18 @@ export const windowsApp = (): { version: string; sha256: string; signature: stri
 /** Where a phone gets the app (pages/get-app.ts). The QR code leads there, and it is short enough to type. */
 export const PHONE_PAGE = SHORT_LINK + '/app';
 
-/** On a computer: the way to a phone. The phone itself then shows what to press. */
+/** On a computer: the way to a phone, with its camera or without one. The phone itself then shows what to press. */
 export const scanForPhone = (): Html => html`<div class="scan">
-    <img src="${asset('images/app/qr.svg')}" width="132" height="132" alt="${t('QR code for {site}', { site: PHONE_PAGE })}">
-    <p><strong>${t("Point your phone's camera at this code")}</strong><br>${th('Your phone shows the rest. Or type {site} in its browser.', { site: html`<strong class="nowrap">${PHONE_PAGE}</strong>` })}</p>
+    <img src="${asset('images/app/qr.svg')}" width="152" height="152" alt="${t('QR code for {site}', { site: PHONE_PAGE })}">
+    <div>
+        <p><strong>${t("Point your phone's camera at this code, then tap the link it shows")}</strong></p>
+        <p>${t('No camera? Send the link to your phone:')}</p>
+        <div class="scan__send">
+            <a class="btn btn-secondary btn-sm" href="https://wa.me/?text=${encodeURIComponent(`${t('Finlora on your phone')}: https://${PHONE_PAGE}`)}" target="_blank" rel="noopener noreferrer">${icon('brand-whatsapp')} WhatsApp</a>
+            <button type="button" class="btn btn-secondary btn-sm" data-copy="phone-page">${icon('copy')} ${t('Copy link')}</button>
+        </div>
+        <p>${th('Or type {site} in its browser.', { site: html`<data class="nowrap" id="phone-page" value="https://${PHONE_PAGE}">${PHONE_PAGE}</data>` })}</p>
+    </div>
 </div>`;
 
 /**

@@ -160,6 +160,8 @@ const isElement = (n: Node): n is HTMLElement => n.nodeType === 1;
         const had = all(document), has = all(now);
         has.forEach((m, name) => { if (!had.has(name)) document.head.append(document.importNode(m, true)); else if (had.get(name)!.content !== m.content) had.get(name)!.content = m.content; });
         had.forEach((m, name) => { if (!has.has(name)) m.remove(); });
+        const [app, its] = [document, now].map((page) => $('link[rel="manifest"]', page.head));   // (light and dark have one each: web.ts)
+        if (app && its && app.getAttribute('href') !== its.getAttribute('href')) app.setAttribute('href', its.getAttribute('href')!);
         root.dataset.theme = now.documentElement.dataset.theme;
         F.keep('finote-theme', root.dataset.theme!);
     }

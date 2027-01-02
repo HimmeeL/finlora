@@ -277,6 +277,8 @@ CREATE TABLE IF NOT EXISTS debt_entries (
 CREATE INDEX IF NOT EXISTS idx_de_debt ON debt_entries (debt_id);
 CREATE INDEX IF NOT EXISTS idx_de_user_date ON debt_entries (user_id, date);
 CREATE INDEX IF NOT EXISTS idx_de_account ON debt_entries (account_id);
+-- The month a payment is for (its first day), when that isn't the month of its date: the part for January, paid on 31 December
+ALTER TABLE debt_entries ADD COLUMN IF NOT EXISTS for_month DATE NULL;
 
 -- How much of a debt somebody plans to pay back in a month, beside the budgets of that month. What was paid always follows from
 -- debt_entries.

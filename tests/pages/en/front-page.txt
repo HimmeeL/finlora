@@ -162,8 +162,13 @@ Finlora is installed. Open it from its own icon.
 Finlora
 Finlora on your phone
 The same Finlora with its own icon, full screen, and always the newest version. No app store needed.
-Point your phone's camera at this code
-Your phone shows the rest. Or type finlora-app.web.app/app in its browser.
+Point your phone's camera at this code, then tap the link it shows
+No camera? Send the link to your phone:
+WhatsApp
+Copy link
+Or type
+finlora-app.web.app/app
+in its browser.
 Start with your first coin
 Setting up takes about a minute.
 Create your account

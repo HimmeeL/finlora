@@ -1,6 +1,6 @@
 {
     "name": "finlora",
-    "version": "2.7.1",
+    "version": "2.8.0",
     "private": true,
     "description": "Personal finance manager: a website, a phone app and a Windows app.",
     "type": "module",

@@ -4,7 +4,7 @@
  *  1. The database has to know Finlora's password. Render makes it up (render.yaml: generateValue), so nobody ever sees it or
  *     copies it. While the database doesn't know it, the log shows what its administrator has to run there. That holds only what
  *     a database keeps to check a password (SCRAM), not the password, and it can't be worked out from that.
- *  2. A table that isn't there yet is made: database/tables.sql. That file never changes or deletes anything.
+ *  2. A table or a column that isn't there yet is made: database/tables.sql. That file never changes or deletes anything.
  */
 import { createHash, createHmac, pbkdf2Sync, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -56,14 +56,16 @@ async function reach(): Promise<boolean> {
 export async function makeReady(): Promise<void> {
     if (!await reach()) return;
     const file = readFileSync(path.join(ROOT, 'database/tables.sql'), 'utf8');
-    const names = [...file.matchAll(/^CREATE TABLE IF NOT EXISTS (\w+)/gm)].map((m) => m[1]);
-    const missing = (): Promise<number> => scalar('SELECT COUNT(*) FROM unnest(CAST(? AS text[])) AS name WHERE to_regclass(name) IS NULL', [names]);
+    // "debts" for a table, "debt_entries.for_month" for a column that a table got later
+    const parts = [...file.matchAll(/^(?:CREATE TABLE|ALTER TABLE (\w+) ADD COLUMN) IF NOT EXISTS (\w+)/gm)].map(([, table, name]) => table ? `${table}.${name}` : name);
+    const missing = (): Promise<number> => scalar(`SELECT COUNT(*) FROM (SELECT to_regclass(split_part(part, '.', 1)) AS its_table, split_part(part, '.', 2) AS its_column FROM unnest(CAST(? AS text[])) AS part) p
+              WHERE its_table IS NULL OR its_column <> '' AND NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = its_table AND attname = its_column AND NOT attisdropped)`, [parts]);
     if (!await missing()) return;
     await transaction(async () => {
         await scalar('SELECT pg_advisory_xact_lock(20261228)');   // two of these at the same moment: the second one waits, and finds the tables
         const some = await missing();
         if (!some) return;
         await q(file);
-        say(some === names.length ? 'the database was empty, its tables are ready now.' : 'new tables are ready.');
+        say(some === parts.length ? 'the database was empty, its tables are ready now.' : 'what is new in its tables is ready.');
     });
 }

@@ -217,9 +217,24 @@ Rp
 Rp 17.388.500 uangmu belum dibagi.
 Batal
 Simpan
+Bayar
+Jumlah
+Rp
+Akun
+BCA · Rp 16.722.500
+Bibit · Rp 2.085.000
+GoPay · Rp 579.000
+Tunai · Rp 1.422.000
+Tanpa akun
+Tanggal
+(field) 2026-12-28
+Catatan
+Batal
+Simpan
 [budget-4]
 [budget-1]
 [budget-5]
 [budget-2]
 [budget-3]
 [budget-modal]
+[pay-modal]

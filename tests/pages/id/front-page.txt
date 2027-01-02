@@ -162,8 +162,13 @@ Finlora sudah terpasang. Buka dari ikonnya sendiri.
 Finlora
 Finlora di HP-mu
 Finlora yang sama dengan ikonnya sendiri, layar penuh, dan selalu versi terbaru. Tidak perlu lewat Play Store atau App Store.
-Arahkan kamera HP-mu ke kode ini
-Sisanya muncul di HP-mu. Atau ketik finlora-app.web.app/app di browsernya.
+Arahkan kamera HP-mu ke kode ini, lalu ketuk tautan yang muncul
+Kameranya tidak bisa? Kirim tautannya ke HP-mu:
+WhatsApp
+Salin tautan
+Atau ketik
+finlora-app.web.app/app
+di browsernya.
 Mulai dari koin pertamamu
 Penyiapannya cuma sekitar semenit.
 Buat akunmu

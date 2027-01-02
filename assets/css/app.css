@@ -737,9 +737,10 @@ body.modal-open { overflow: hidden; }
 .install p + ol { margin-top: .625rem; }
 .ai-steps li .ti { color: var(--primary-ink); font-size: 1.125em; vertical-align: -.125em; }   /* the sign the phone itself shows there */
 .scan { display: flex; align-items: center; gap: 1.125rem; }
-.scan img { flex: none; width: 8.25rem; height: 8.25rem; padding: .25rem; border-radius: 1.125rem; background: #fff; border: 1px solid var(--border); }
+.scan img { flex: none; width: 9.5rem; height: 9.5rem; padding: .25rem; border-radius: 1.125rem; background: #fff; border: 1px solid var(--border); }
 .scan p { color: var(--text-2); }
-.scan strong { color: var(--text); }
+.scan strong, .scan data { color: var(--text); font-weight: 700; }
+.scan__send { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 .625rem; }
 .app-side { align-content: start; }
 /* The Dashboard's "as an app" card (phones, until it is closed) */
 /* What is typed but not saved yet (src/page/forms.ts): the list at the top of the page, and the line in a form */

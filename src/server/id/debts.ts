@@ -43,6 +43,7 @@ export default {
     'The original amount cannot be deleted. Delete the whole record instead.': 'Jumlah awal tidak bisa dihapus. Hapus seluruh catatannya saja.',
     'More than that has already been paid. Delete the payment first.': 'Yang sudah dibayar lebih dari itu. Hapus pembayarannya dulu.',
     'Entry deleted.': 'Catatan dihapus.',
+    'for {month}': 'untuk {month}',
     'Enter a name.': 'Masukkan nama.',
     'Details updated.': 'Detail diperbarui.',
     'Marked as cancelled (forgiven). It no longer counts as outstanding.': 'Ditandai dibatalkan (diikhlaskan). Tidak lagi dihitung sebagai sisa.',

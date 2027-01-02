@@ -1,13 +1,50 @@
 <!doctype html>
-<!-- Only shown if the redirect in firebase.json is ever switched off. -->
+<!-- finlora-app.web.app, where the QR code leads. This page is always there. Render's free server isn't: after 15 quiet minutes it sleeps,
+     and whoever comes then gets the host's own "502 Bad Gateway". go.js wakes Finlora and goes on there, to the same path. -->
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="refresh" content="0; url=https://finlora.onrender.com/">
-    <title>Finlora</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E83B8">
+<meta name="robots" content="noindex">
+<title>Finlora</title>
+<meta name="description" content="Accounts, budgets, savings goals and debts in one calm place.">
+<meta property="og:title" content="Finlora">
+<meta property="og:description" content="Accounts, budgets, savings goals and debts in one calm place.">
+<meta property="og:image" content="https://finlora-app.web.app/icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://finlora.onrender.com" crossorigin>
+<noscript><meta http-equiv="refresh" content="0; url=https://finlora.onrender.com/app"></noscript>
+<style>
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+/* the same colours as the page that comes next (.auth__scene in assets/css/theme.css) */
+body {
+    display: grid; place-items: center; padding: 1.25rem; color: #121A33; font: 500 1rem/1.55 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center;
+    background: radial-gradient(55% 70% at 0 40%, rgba(32, 206, 150, .85), transparent 74%), radial-gradient(60% 90% at 100% 90%, rgba(138, 90, 250, .95), transparent 76%), linear-gradient(115deg, #0C8F72, #1B6FDC 52%, #4A45D2) fixed;
+}
+main { width: 100%; max-width: 23rem; padding: 2rem 1.5rem 1.75rem; border-radius: 1.75rem; background: #fff; box-shadow: 0 3rem 5.5rem -2.25rem rgba(9, 20, 84, .65); animation: show .35s .7s both; }   /* (an awake server is faster than that) */
+img { display: block; margin: 0 auto 1.25rem; border-radius: 22.7%; animation: breathe 2.6s ease-in-out infinite; }
+h1 { margin: 0; font-size: 1.375rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+p { margin: .625rem 0 0; color: #4A5572; text-wrap: pretty; }
+.bar { height: .375rem; width: 11rem; margin: 1.5rem auto 0; border-radius: 99px; background: #E5EAF6; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #17BF86, #2D8CF0, #8A5CF0); transform-origin: 0 50%; animation: fill 55s cubic-bezier(.15, .6, .3, 1) both; }
+a { display: inline-block; margin-top: 1.5rem; padding: .75rem 1.5rem; border-radius: 99px; background: linear-gradient(105deg, #0C7F57, #1B6BC9 56%, #6F3FDB 118%); color: #fff; font-weight: 700; text-decoration: none; }
+a:focus-visible { outline: .1875rem solid rgba(47, 91, 222, .45); outline-offset: .1875rem; }
+[hidden] { display: none !important; }
+@keyframes show { from { opacity: 0; transform: translateY(.5rem); } }
+@keyframes breathe { 50% { transform: scale(1.05); } }
+@keyframes fill { from { transform: scaleX(.02); } to { transform: scaleX(.94); } }
+@media (prefers-reduced-motion: reduce) { main, img { animation: none; } }
+</style>
 </head>
 <body>
-    <p><a href="https://finlora.onrender.com/">Open Finlora</a></p>
+<main>
+<img src="/icon.png" width="80" height="80" alt="">
+<div role="status"><h1 id="title">Finlora</h1><p id="text"></p></div>
+<div class="bar" id="bar" aria-hidden="true"><i></i></div>
+<a id="open" href="https://finlora.onrender.com/app" hidden></a>
+</main>
+<script src="/go.js"></script>
 </body>
 </html>

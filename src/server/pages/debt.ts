@@ -8,7 +8,7 @@ import { deletePlanEntry } from '../entries.ts';
 import { accountsWithBalance, debtWithBalance, refreshDebtStatus, type Debt } from '../finance.ts';
 import { flash, handleForm, saveMoney, saveOnce } from '../forms.ts';
 import { html, type Html } from '../html.ts';
-import { dn, fmtDate, t, tn } from '../i18n.ts';
+import { dn, fmtDate, monthName, t, tn } from '../i18n.ts';
 import { appPage } from '../layout.ts';
 import { money, pct } from '../money.ts';
 import { today } from '../time.ts';
@@ -19,16 +19,24 @@ import { redirect } from '../web.ts';
 // ---------------------------------------------------------------------------
 // The forms
 // ---------------------------------------------------------------------------
-/** A payment, or more that was borrowed or lent. */
-async function entry(uid: number, d: Debt): Promise<void> {
+/**
+ * Writes down a payment, or more that was borrowed or lent. month: the plan it is paid from on Budgets, "2027-01"; it counts for
+ * that month, whatever its day.
+ */
+export async function addEntry(uid: number, d: Debt, kind: 'payment' | 'addition', month = ''): Promise<{ amount: number; debt: Debt }> {
     if (d.status !== 'active') throw new Refused(t('Only an active record can get new entries. Reactivate it first.'));
-    const kind = input('kind') === 'addition' ? 'addition' : 'payment', amount = amountTyped(), account = await rupiahAccountTyped(uid);
+    const amount = amountTyped(), account = await rupiahAccountTyped(uid), date = dayTyped();
     if (kind === 'payment' && amount > d.remaining) throw new Refused(t('Only {amount} is left. Enter that amount or less.', { amount: money(d.remaining) }));
     await saveMoney(async () => {
-        await q('INSERT INTO debt_entries (debt_id, user_id, kind, amount, account_id, note, date) VALUES (?, ?, ?, ?, ?, ?, ?)', [d.id, uid, kind, amount, account?.id ?? null, noteTyped(), dayTyped()]);
+        await q('INSERT INTO debt_entries (debt_id, user_id, kind, amount, account_id, note, date, for_month) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [d.id, uid, kind, amount, account?.id ?? null, noteTyped(), date, month && !date.startsWith(month) ? month + '-01' : null]);
         await refreshDebtStatus(uid, d.id);
     });
-    const { status, remaining } = (await debtWithBalance(uid, d.id))!;
+    return { amount, debt: (await debtWithBalance(uid, d.id))! };
+}
+
+async function entry(uid: number, d: Debt): Promise<void> {
+    const { amount, debt: { status, remaining } } = await addEntry(uid, d, input('kind') === 'addition' ? 'addition' : 'payment');
     flash('success', status === 'settled' ? t('All settled! 🎉') : t('{amount} recorded. {left} left.', { amount: money(amount), left: money(remaining) }));
 }
 
@@ -82,7 +90,7 @@ export async function debt(): Promise<Html> {
 
     return appPage({
         title: name, active: 'debts', subtitle: t(owe ? 'Money you owe' : 'Money owed to you'),
-        actions: html`<a class="btn btn-secondary" href="${url('/debts', { tab: type })}">${icon('arrow-left')} ${t('Back')}</a>`,
+        actions: html`<a class="btn btn-secondary" href="${url('/debts', { tab: type })}" data-back>${icon('arrow-left')} ${t('Back')}</a>`,
     }, html`
 ${heroCard(html`<div class="row wrap">${badge(t(owe ? 'You owe' : 'Owes you'), 'glass', owe ? 'arrow-up-right' : 'arrow-down-left')}${stands}</div>
             ${figure(money(d.remaining), 'stat__value--lg num', 'div')}
@@ -124,10 +132,11 @@ ${await planDialog(uid)}`);
 function entryRow(e: Row, d: Debt): Html {
     const paid = e.kind === 'payment', owe = d.type === 'debt';
     const kind = t(paid ? owe ? 'Repaid' : 'Received' : e.kind === 'addition' ? owe ? 'Borrowed more' : 'Lent more' : owe ? 'Borrowed' : 'Lent');
+    const plan = e.for_month && html`<div class="text-xs text-3">${t('for {month}', { month: `${monthName(Number(e.for_month.slice(5, 7)))} ${e.for_month.slice(0, 4)}` })}</div>`;
     return html`
                     <tr data-key="e${e.id}">
-                        <td class="text-2 hide-sm">${fmtDate(e.date)}</td>
-                        <td>${badge(kind, paid ? 'income' : 'warning')}<div class="text-xs text-3 show-sm">${fmtDate(e.date)}</div></td>
+                        <td class="text-2 hide-sm">${fmtDate(e.date)}${plan}</td>
+                        <td>${badge(kind, paid ? 'income' : 'warning')}<div class="text-xs text-3 show-sm">${fmtDate(e.date)}${plan}</div></td>
                         <td class="hide-sm">${e.account_name !== null ? dn(e.account_name) : '-'}</td>
                         <td class="text-2 hide-sm">${e.note}</td>
                         <td class="num fw-700">${paid ? '-' : '+'}${money(e.amount)}</td>
@@ -142,12 +151,15 @@ const entryDialog = async (uid: number, d: Debt): Promise<Html> => formDialog({ 
                     <label class="seg--income"><input type="radio" name="kind" value="payment" checked><span>${t(d.type === 'debt' ? 'Repayment' : 'Received')}</span></label>
                     <label class="seg--expense"><input type="radio" name="kind" value="addition"><span>${t(d.type === 'debt' ? 'Borrowed more' : 'Lent more')}</span></label>
                 </div>
-                ${field('en-amount', t('Amount'), bigMoney('en-amount'))}
-                ${field('en-acc', t('Account'), html`<select class="select" id="en-acc" name="account_id">${await accountOptions(rupiahAccounts(await accountsWithBalance(uid)), null, null)}<option value="">${t('No account')}</option></select>`)}
+                ${await entryFields(uid, 'en')}`);
+
+/** What a payment asks for. of: what the ids of its fields begin with. */
+export const entryFields = async (uid: number, of: string): Promise<Html> => html`${field(of + '-amount', t('Amount'), bigMoney(of + '-amount'))}
+                ${field(of + '-acc', t('Account'), html`<select class="select" id="${of}-acc" name="account_id">${await accountOptions(rupiahAccounts(await accountsWithBalance(uid)), null, null)}<option value="">${t('No account')}</option></select>`)}
                 <div class="form-row">
-                    ${field('en-date', t('Date'), html`<input class="input" type="date" id="en-date" name="date" value="${today()}" data-default-today>`)}
-                    ${field('en-note', t('Note'), html`<input class="input" id="en-note" name="note" maxlength="255" placeholder="${t('Optional')}">`)}
-                </div>`);
+                    ${field(of + '-date', t('Date'), html`<input class="input" type="date" id="${of}-date" name="date" value="${today()}" data-default-today>`)}
+                    ${field(of + '-note', t('Note'), html`<input class="input" id="${of}-note" name="note" maxlength="255" placeholder="${t('Optional')}">`)}
+                </div>`;
 
 const editDialog = (): Html => formDialog({ id: 'edit-modal', title: t('Edit details'), does: 'edit', small: true }, html`${field('ed-person', t('Person'), html`<input class="input" id="ed-person" name="person_name" maxlength="100" required>`)}
                 ${field('ed-desc', t('Description'), html`<input class="input" id="ed-desc" name="description" maxlength="255">`)}

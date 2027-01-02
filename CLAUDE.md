@@ -47,7 +47,10 @@ situsnya di Render. Susunan foldernya ada di `README.md`, bagian *Try it, change
   `chart()`, dan yang menyimpan data di luar form memanggil `markChanged()`: tanpa itu perubahannya tidak muncul di perangkat lain.
 - Teks baru ditulis dalam bahasa Inggris lewat `t()`, terjemahannya di `src/server/id/`.
 - Tabel baru ditambahkan di `database/tables.sql` dengan `IF NOT EXISTS` dan Row Level Security, lalu dibuat sendiri saat server
-  mulai. Tabel yang sudah berisi hanya boleh ditambah, misalnya kolom baru yang boleh kosong.
+  mulai. Tabel yang sudah berisi hanya boleh ditambah: kolom baru yang boleh kosong, ditulis di bawah tabelnya sebagai
+  `ALTER TABLE ... ADD COLUMN IF NOT EXISTS ... NULL`, juga dibuat sendiri.
+- `firebase-link/` adalah halaman di balik tautan pendek dan kode QR. Setelah diubah harus di-deploy sendiri (README, "Putting it
+  online"); push ke `main` tidak menyentuhnya.
 - Alamat lama dari versi PHP (`/pages/dashboard.php`) tetap dijawab: aplikasi Windows yang sudah terpasang memakainya.
 
 ## Tampilan ("Koin")

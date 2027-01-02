@@ -7,7 +7,7 @@ import { flash, saveOnce } from '../../forms.ts';
 import { each, html, type Html } from '../../html.ts';
 import { dataNameIn, dn, t, tn } from '../../i18n.ts';
 import type { User } from '../../auth.ts';
-import { cardHead, CATEGORY_ICONS, colorPicker, field, icon, iconPicker, iconTile, paletteKey } from '../../ui.ts';
+import { cardHead, CATEGORY_ICONS, colorPicker, field, icon, iconPicker, iconTile, optionLook, paletteKey } from '../../ui.ts';
 import type { Tab } from './index.ts';
 
 const NEW = { type: 'expense', icon: 'tag', color: 'green' };
@@ -27,13 +27,18 @@ async function save(uid: number): Promise<void> {
     flash('success', id ? t('Category updated.') : t('Category "{name}" added.', { name: dn(name) }));
 }
 
+/** A category goes. What is in it goes to another one of the same type (move_to), or stays without one. */
 async function remove(uid: number): Promise<void> {
-    const its = await owned('categories', inputId('id'), uid);
+    const its = await owned('categories', inputId('id'), uid), to = inputId('move_to') ? await owned('categories', inputId('move_to'), uid) : null;
     if (!its) return;
     if (its.is_system) throw new Refused(t('This category is used by transfer fees and cannot be deleted.'));
+    if (inputId('move_to') && (!to || to.id === its.id || to.type !== its.type)) throw new Refused(t('Choose another category.'));
     const n: number = await scalar('SELECT COUNT(*) FROM transactions WHERE category_id = ?', [its.id]);
-    await saveOnce(() => q('DELETE FROM categories WHERE id = ? AND user_id = ?', [its.id, uid]));
-    flash('success', n ? tn(n, 'Category deleted. {n} transaction is now uncategorized.', 'Category deleted. {n} transactions are now uncategorized.') : t('Category deleted.'));
+    await saveOnce(async () => {
+        if (to) await q('UPDATE transactions SET category_id = ? WHERE category_id = ? AND user_id = ?', [to.id, its.id, uid]);
+        await q('DELETE FROM categories WHERE id = ? AND user_id = ?', [its.id, uid]);
+    });
+    flash('success', n && to ? tn(n, 'Category deleted. {n} transaction is now in {name}.', 'Category deleted. {n} transactions are now in {name}.', { name: dn(to.name) }) : n ? tn(n, 'Category deleted. {n} transaction is now uncategorized.', 'Category deleted. {n} transactions are now uncategorized.') : t('Category deleted.'));
 }
 
 async function show({ id: uid }: User): Promise<Html> {
@@ -57,7 +62,11 @@ async function show({ id: uid }: User): Promise<Html> {
                 ${field('c-name', t('Name'), html`<input class="input" id="c-name" name="name" maxlength="50" required>`)}
                 <div class="field"><span class="label">${t('Icon')}</span>${iconPicker('icon', CATEGORY_ICONS, NEW.icon)}</div>
                 <div class="field"><span class="label">${t('Colour')}</span>${colorPicker('color', NEW.color)}</div>
-                <span class="hint">${t("The type of an existing category can't be changed.")}</span>`)}`;
+                <span class="hint">${t("The type of an existing category can't be changed.")}</span>`)}
+    ${formDialog({ id: 'cat-delete-modal', title: t('Delete category'), does: 'delete_category', ids: ['id', 'type'], small: true, save: html`${icon('trash')} ${t('Delete')}` }, html`<input type="hidden" name="tab" value="categories">
+                ${field('c-to', t('Its transactions go to'), html`<select class="select" id="c-to" name="move_to" data-others><option value="">${t('Uncategorized')}</option>${each(all, (c) => html`
+                    <option value="${c.id}" data-type="${c.type}"${optionLook(c.icon, c.color)}>${dn(c.name)}</option>`)}</select>`)}
+                <span class="hint">${t('The budgets of this category are removed.')}</span>`)}`;
 }
 
 function listRow({ id, name, type, icon: sign, color, is_system }: Row, entries: number): Html {
@@ -69,7 +78,8 @@ function listRow({ id, name, type, icon: sign, color, is_system }: Row, entries:
         </div>
         <div class="list-row__actions">
             <button type="button" class="btn btn-ghost btn-icon btn-sm" data-open="cat-modal" data-title="${t('Edit category')}" data-fill="${JSON.stringify({ id, name: dn(name), type, icon: sign, color: paletteKey(color) })}" aria-label="${t('Edit')}">${icon('pencil')}</button>
-            ${!is_system && binForm({ action: 'delete_category', tab: 'categories', id }, t('Delete {name}? Its transactions become uncategorized and its budgets are removed.', { name: dn(name) }))}
+            ${!is_system && (entries ? html`<button type="button" class="btn btn-danger-ghost btn-icon btn-sm" data-open="cat-delete-modal" data-title="${t('Delete {name}', { name: dn(name) })}" data-fill="${JSON.stringify({ id, type })}" aria-label="${t('Delete {name}', { name: dn(name) })}">${icon('trash')}</button>`
+                : binForm({ action: 'delete_category', tab: 'categories', id }, t('Delete {name}? Its budgets are removed as well.', { name: dn(name) })))}
         </div>
     </div>`;
 }

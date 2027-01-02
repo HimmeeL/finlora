@@ -48,4 +48,28 @@ Plum Sunflower Lime Leaf Mint Blue Rose Pink Grape Mauve Stone
 The type of an existing category can't be changed.
 Cancel
 Save
+Delete category
+Its transactions go to
+Uncategorized
+Bills & utilities
+Education
+Entertainment
+Family
+Fees & charges
+Food & drinks
+Health
+Housing
+Other expense
+Shopping
+Transport
+Bonus
+Freelance
+Gift
+Investment return
+Other income
+Salary
+The budgets of this category are removed.
+Cancel
+Delete
 [cat-modal]
+[cat-delete-modal]

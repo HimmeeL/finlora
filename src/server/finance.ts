@@ -403,7 +403,7 @@ export async function debtBudgets(uid: number, year: number, month: number): Pro
     return (await rows(`SELECT b.id, b.debt_id, b.amount, COALESCE(p.paid, 0) AS paid, COALESCE(p.count, 0) AS tx_count
               FROM debt_budgets b
               LEFT JOIN (SELECT debt_id, SUM(amount) AS paid, COUNT(*) AS count FROM debt_entries
-                          WHERE user_id = ? AND kind = 'payment' AND date BETWEEN ? AND ? GROUP BY debt_id) p ON p.debt_id = b.debt_id
+                          WHERE user_id = ? AND kind = 'payment' AND COALESCE(for_month, date) BETWEEN ? AND ? GROUP BY debt_id) p ON p.debt_id = b.debt_id
              WHERE b.user_id = ? AND b.year = ? AND b.month = ? ORDER BY b.id`, [uid, from, to, uid, year, month])).map((b): DebtBudget => {
         const debt = debts.get(b.debt_id)!, { id, amount, paid, tx_count } = b;
         return { id, amount, paid, tx_count, debt, pct: Math.min(100, paid / amount * 100), remaining: debt.status === 'active' ? Math.min(debt.remaining, Math.max(0, minus(amount, paid))) : 0 };

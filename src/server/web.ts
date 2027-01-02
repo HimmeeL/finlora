@@ -91,9 +91,18 @@ function findFiles(): void {
         .flatMap((f) => f.isDirectory() ? inside(folder + '/' + f.name) : [folder + '/' + f.name]);
     for (const name of [...inside('assets'), 'sw.js', 'manifest.webmanifest', 'manifest.id.webmanifest']) {
         const type = TYPES[path.extname(name)], body = readFileSync(path.join(ROOT, name));
-        if (type) files.set('/' + name, { body, type, version: createHash('sha256').update(body).digest('hex').slice(0, 10), packed: {} });
+        const put = (as: string, body: Buffer) => files.set('/' + as, { body, type, version: createHash('sha256').update(body).digest('hex').slice(0, 10), packed: {} });
+        if (type) put(name, body);
+        if (type === TYPES['.webmanifest']) put(name.replace('.webmanifest', '.dark.webmanifest'), inTheDark(body));
     }
 }
+/**
+ * The same app for who has Finlora dark. Chrome on Android paints the bar with the phone's own buttons in the theme_color of an
+ * installed app, and never asks the page for it. It looks once a day whether the manifest of the page is another one, and then
+ * changes the app while the phone is charging.
+ */
+const inTheDark = (manifest: Buffer): Buffer => Buffer.from(manifest.toString()
+    .replace(/("background_color": )"#\w+"/, '$1"#0B1020"').replace(/("theme_color": )"#\w+"/, '$1"#17233C"'));
 
 /** The address of a file in assets/. It carries the file's version: browsers may keep it for good, and a changed file is a new address. */
 export const asset = (name: string): string => `/assets/${name}?v=${files.get('/assets/' + name)?.version ?? 1}`;

@@ -3,10 +3,13 @@ import { Answer, answerJson, ctx } from '../ctx.ts';
 import { scalar } from '../db.ts';
 import { stillSeen } from '../forms.ts';
 
-/** /health: does Finlora run, and does it reach its database? For whoever watches the site, and for the apps (src/desktop/main.ts, app.ts). */
+/**
+ * /health: does Finlora run, and does it reach its database? For whoever watches the site, for the apps (src/desktop/main.ts, app.ts),
+ * and for the page behind the short link, which is on another address (firebase-link/): so any page may read the answer.
+ */
 export async function health(): Promise<Answer> {
     const good = await scalar('SELECT 1').then(() => true, () => false);
-    return new Answer(good ? 200 : 503, good ? 'ok\n' : 'database unavailable\n', { 'Cache-Control': 'no-store' });
+    return new Answer(good ? 200 : 503, good ? 'ok\n' : 'database unavailable\n', { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
 }
 
 /**
